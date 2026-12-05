@@ -1,5 +1,5 @@
 import { TRANSPARENT, LIGHT_LEVELS, SHADE_STEP } from '../config.js';
-import { F_SKY } from '../world/tilemap.js';
+import { F_SKY, F_SOLID } from '../world/tilemap.js';
 import { HAZE_STEPS, HAZE_ROW } from '../gfx/palette.js';
 
 /** Nearest depth drawn; polygons are clipped here. */
@@ -174,7 +174,11 @@ export function drawModels(view, things, map, textures, fb, fbW, colormaps, skip
     const tile = map.inBounds(t.x | 0, t.y | 0) ? (t.y | 0) * map.w + (t.x | 0) : -1;
     // (A thing may carry its own light: a tarp over the shade it makes.)
     const light = t.fixedLight >= 0 ? t.fixedLight : tile >= 0 && map.lightmap ? map.lightmap.sample(t.x, t.y, map.storeyAt(tile, (t.z ?? 0) + 0.5)) : 128;
-    const outdoor = tile >= 0 && (map.flags[tile] & F_SKY) !== 0;
+    // Outdoors or in, by the air it's seen through: its own tile, or for a
+    // thing centred in a solid one (a tree's crown on its trunk) the first
+    // open tile on the way back to the eye.
+    const air = tile >= 0 && (map.flags[tile] & F_SOLID) !== 0 ? airToward(map, t.x, t.y, px, py) : tile;
+    const outdoor = air >= 0 && (map.flags[air] & F_SKY) !== 0;
     // (Indoors with the haze reaching in: the share of the way to it that's
     // under the sky, so it fades as the walls round it do.)
     const skyShare = outdoor ? 0 : +view.skyShare(map, t.x, t.y);
@@ -474,4 +478,23 @@ export function drawModels(view, things, map, textures, fb, fbW, colormaps, skip
     }
   }
   return cleared;
+}
+
+/**
+ * The first tile that isn't solid on the way from (x, y) to the eye at
+ * (ex, ey), stepping half a tile at a time; -1 if there's none.
+ */
+function airToward(map, x, y, ex, ey) {
+  const dx = ex - x;
+  const dy = ey - y;
+  const n = Math.ceil(Math.sqrt(dx * dx + dy * dy) * 2);
+  for (let k = 1; k <= n; k++) {
+    const f = k / n;
+    const tx = (x + dx * f) | 0;
+    const ty = (y + dy * f) | 0;
+    if (!map.inBounds(tx, ty)) return -1;
+    const i = ty * map.w + tx;
+    if ((map.flags[i] & F_SOLID) === 0) return i;
+  }
+  return -1;
 }

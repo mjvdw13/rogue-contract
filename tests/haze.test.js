@@ -126,3 +126,29 @@ test('with `haze.indoors`, a thing in that room takes the haze of the street in 
   view.setup({ x: 1.5, y: 2.5, angle: 0 }, 0.05, plain.haze);
   assert.equal(view.skyShare(plain.map, 55.5, 2.5), 0);
 });
+
+test('outdoors, a model centred in a solid tile (a crown on its trunk) fades into the haze like the walls round it', () => {
+  // A pillar in the middle of a long street, a log laid across the street
+  // through it, its near side just in front of the pillar's face.
+  const row = '#' + '.'.repeat(60) + '#';
+  const mid = '#' + '.'.repeat(49) + '#' + '.'.repeat(10) + '#';
+  const level = (haze) => ({
+    ...room(['#'.repeat(62), row, mid, row, '#'.repeat(62)], ['', ' >'], {
+      legend: { '.': { floor: 'imp-floor', ceiling: 'sky', ceilZ: 6, light: 144 } },
+      sky: 'sky-night',
+      haze: haze ? { color: HAZE, half: 10 } : undefined,
+    }),
+    list: [{ type: 'log', x: 50.5, y: 2.5, z: 0.5, angle: 90 }],
+  });
+  const centre = (haze) => {
+    const px = shot(level(haze), { x: 1.5, y: 2.5, angle: 0, z: 1 });
+    const s = renderer.surface;
+    const out = [];
+    for (let y = s.h / 2 - 1; y < s.h / 2 + 1; y++) for (let x = s.w / 2 - 2; x < s.w / 2 + 2; x++) out.push(colour(px[y * s.w + x]));
+    return mean(out);
+  };
+  const hazed = centre(true);
+  const plain = centre(false);
+  assert.ok(near(hazed, HAZE) < 20, `the log in the haze (${hazed})`);
+  assert.ok(near(plain, HAZE) > near(hazed, HAZE) + 10, `without haze it's dark, not hazy (${plain})`);
+});
