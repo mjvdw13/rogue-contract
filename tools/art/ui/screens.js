@@ -310,6 +310,16 @@ function garrison(c, x0, base) {
   c.rect(x0 + 80, base - 36, 1, 6, C('gray', 0.35));
 }
 
+/** The logo and its line, on their own (transparent), as the title draws them over its running level. */
+function titleLogo() {
+  const logo = chromeLogo('ROGUE CONTRACT', 3, { seed: 9, stops: STEEL, side: [C('gray', 0.04), C('steel', 0.3)], grime: false });
+  const c = new PixelCanvas(logo.w, logo.h + 14);
+  c.blit(logo, 0, 0);
+  smallText(c, 'A MERCENARY. A REBELLION. ONE JOB.', logo.w / 2, logo.h + 4, (t) => mix(G('red', 1), G('red', 0), t), { align: 'center', shadow: [0, 0, 0] });
+  return c;
+}
+
+/** The title picture: the fallback without a running level, and the finale's last picture. */
 function title() {
   const c = new PixelCanvas(W, H);
   const seed = seedFrom('title');
@@ -320,9 +330,8 @@ function title() {
   mesas(c, seed + 1, { top: 156 });
   garrison(c, OX + 170, 172);
   mesas(c, seed + 2, { top: 176, col: C('rust', 0.05) });
-  const logo = chromeLogo('ROGUE CONTRACT', 3, { seed: 9, stops: STEEL, side: [C('gray', 0.04), C('steel', 0.3)], grime: false });
+  const logo = titleLogo();
   c.blit(logo, Math.round((W - logo.w) / 2), 8);
-  smallText(c, 'A MERCENARY. A REBELLION. ONE JOB.', W / 2, 52, (t) => mix(G('red', 1), G('red', 0), t), { align: 'center', shadow: [0, 0, 0] });
   return c;
 }
 
@@ -339,5 +348,6 @@ function intermission() {
 
 export default [
   { name: 'title', out: U('title'), draw: title, dither: 'fs' },
+  { name: 'title-logo', out: U('title-logo'), draw: titleLogo, dither: 'fs' },
   { name: 'intermission', out: U('intermission'), draw: intermission, dither: 'fs' },
 ];

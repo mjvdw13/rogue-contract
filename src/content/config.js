@@ -12,5 +12,23 @@ export default {
   /** Pixels every first-person weapon sits below its own offset, so it hides less of the view. */
   weaponDrop: 24,
   titleMusic: 'title',
+  /**
+   * Behind the title's logo: Mos Eisley's main street in its calm half,
+   * flown down slowly from the west end towards the blast doors, then round
+   * again. `path` is keyframes [x, y, z, angle, pitch]: z is the eye's
+   * height (the street's floor is 0), pitch in pixels up.
+   */
+  titleScene: {
+    level: 'm1',
+    speed: 1.4,
+    fade: 1.5,
+    path: [
+      [4, 69, 2.6, 0, -8],
+      [24, 68, 2.2, 8, -4],
+      [46, 70, 1.9, -6, 0],
+      [68, 69, 2.3, 5, -4],
+      [96, 68, 3, 0, -10],
+    ],
+  },
   intermissionMusic: 'intermission',
 };

@@ -28,6 +28,22 @@ MODDING.md, if content authors need it). Keep this file short.
 
 These need Mark to try something, or to decide. Don't start them without him.
 
+- **Ready to play** (2026-12-04; the game without `?map=`). New game
+  runs M1 to M5 in order (was only M3), then the finale; the
+  intermission map has the three Tatooine missions on the planet, the
+  station and Corellia in space. M4 before M5 is a guess (both docs left
+  it to you). The finale's text is a stand-in after M5 (the manifest,
+  the Arc Hammer, "nobody can file a moon"); the episode is called BAD
+  PAPER. M1's loud half now changes by skill as `docs/mission1.md`
+  planned (a sniper and the checkpoint's commander from 2, a probe droid
+  from 2, the bay door's trooper, a second sniper, a commander and the
+  customs officer from 3, two more at the derelict from 4); the other
+  four already did. The title: Mos Eisley's main street flown slowly
+  east behind the logo (66 s, fading round), calm troopers and Jawas
+  about, silent under the title music; it keeps flying behind the menu.
+  To judge: the path and its speed, the dark band behind the logo, and
+  whether you'd rather fly a different level (`config.titleScene`).
+
 - **Mission 3 refreshed** (`?map=m3`, 2026-11-20; `docs/mission3.md`).
   240 x 176, par 600, a route of 156 s at a walk (was 61). The canyon,
   reworked after your notes: a slot with chockstones, a ledge over a

@@ -976,9 +976,11 @@ export class World {
     this.grid.fresh = true;
 
     const pt = this.player;
-    playerThink(this, pt, input, dt, this.settings);
+    // A spectator (the title's flight) is placed from outside: it doesn't
+    // move itself, step on triggers or pick things up.
+    if (!this.settings.spectator) playerThink(this, pt, input, dt, this.settings);
     pt.health = pt.player.health;
-    if (!pt.player.dead) {
+    if (!pt.player.dead && !this.settings.spectator) {
       this._playerTile();
       this._pickups();
     }

@@ -137,8 +137,11 @@ export class Game {
     this.gamepad.poll();
     if (input.anyPressed || input.clicks.length) this.audio.unlock();
     if (this.scene instanceof LevelScene && !this.menu.active) this._cheats();
-    if (this.menu.active) this.menu.update(dt, input);
-    else this.scene?.update(dt, input);
+    if (this.menu.active) {
+      this.menu.update(dt, input);
+      // A scene can keep running behind a menu (the title's flight).
+      this.scene?.idle?.(dt);
+    } else this.scene?.update(dt, input);
     this.wipe.update(dt);
     input.endTick();
   }

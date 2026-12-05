@@ -633,12 +633,34 @@ export function validateContent(reg) {
   for (const ep of reg.episodes.values()) {
     for (const id of ep.levels) if (!reg.levels.has(id)) err(`Episode "${ep.id}": unknown level "${id}"`);
   }
+  checkTitleScene(reg, err);
   for (const f of ['small', 'big', 'hud', 'tiny']) if (!reg.fonts.has(f)) err(`Missing font "${f}"`);
   for (const c of reg.cheats) if (typeof c.run !== 'function') err(`Cheat "${c.code}" has no run()`);
   checkParticles(reg, err, warn);
   checkHangingTypes(reg, err);
 
   return { errors, warnings };
+}
+
+/** config.titleScene: a level that exists, and a path of two or more keyframes inside it. */
+function checkTitleScene(reg, err) {
+  const spec = reg.config?.titleScene;
+  if (spec === undefined || spec === null) return;
+  const owner = 'config.titleScene';
+  const level = reg.levels.get(spec.level);
+  if (!level) return err(`${owner}: unknown level "${spec.level}"`);
+  if (spec.speed !== undefined && !(spec.speed > 0)) err(`${owner}: speed must be above 0 (tiles a second)`);
+  if (spec.fade !== undefined && !(spec.fade >= 0)) err(`${owner}: fade must be 0 or more (seconds)`);
+  if (spec.skill !== undefined && !(Number.isInteger(spec.skill) && spec.skill >= 1 && spec.skill <= 5)) err(`${owner}: skill must be 1 to 5`);
+  if (!Array.isArray(spec.path) || spec.path.length < 2) return err(`${owner}: path needs two or more keyframes [x, y, z, angle, pitch?]`);
+  const w = level.tiles[0].length;
+  const h = level.tiles.length;
+  spec.path.forEach((k, i) => {
+    if (!Array.isArray(k) || k.length < 4 || k.length > 5 || !k.every(Number.isFinite)) return err(`${owner}: keyframe ${i} must be [x, y, z, angle, pitch?] (numbers)`);
+    if (k[0] < 0 || k[1] < 0 || k[0] >= w || k[1] >= h) err(`${owner}: keyframe ${i} (${k[0]}, ${k[1]}) is outside ${level.id}'s ${w}x${h}`);
+    return undefined;
+  });
+  return undefined;
 }
 
 /** What's wrong with a flight's path (the fly action's, a traffic lane's), or null. */

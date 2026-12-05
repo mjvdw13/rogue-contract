@@ -10,6 +10,7 @@ export const fonts = [
 
 export const images = [
   defineImage({ id: 'title', src: 'assets/ui/title.png' }),
+  defineImage({ id: 'title-logo', src: 'assets/ui/title-logo.png' }),
   defineImage({ id: 'hud-left', src: 'assets/ui/hud-left.png' }),
   defineImage({ id: 'hud-right', src: 'assets/ui/hud-right.png' }),
   defineImage({ id: 'intermission', src: 'assets/ui/intermission.png' }),

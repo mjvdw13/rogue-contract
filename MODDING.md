@@ -1819,6 +1819,18 @@ an audio file: `defineSong({ id, src: 'assets/music/theme.ogg' })`.
   body and `sounds` (`jump` and `land`).
 - `src/content/config.js` sets the key colours and names, the title and
   intermission music, and how far below the screen's edge weapons sit.
+- `titleScene` in `config.js` runs a level behind the title's logo
+  (`title-logo`), seen from a camera flown along a path:
+  `{ level, path: [[x, y, z, angle, pitch?], ...], speed?, fade?, skill?, noMonsters? }`.
+  The camera passes smoothly through each keyframe: `z` is the eye's
+  height in world units (not above the floor), `angle` content degrees,
+  `pitch` pixels up (0). It flies at `speed` tiles a second (1.2), fades
+  to black over `fade` seconds (1.5) at the path's end, and starts again.
+  The level runs as on `skill` (3), its start triggers and all, but the
+  player is a spectator: it steps on no triggers, picks nothing up, and
+  monsters can't see it. Nothing is heard but the title music. Without
+  `titleScene`, or if the level fails to build, the title shows the
+  `title` picture.
 - `src/content/palette.js` holds the colour ramps and the fitted colours
   after them. Change one and run `npm run art` to re-theme everything.
   `node tools/fit-palette.mjs` scores how well the palette fits the art
