@@ -359,7 +359,7 @@ def dark_forces(rgb, opaque, style, tones):
     return np.clip(rgb, 0, 255)
 
 
-def assemble(frames, scale, glow=None, draw=None, style=None, ramps=None):
+def assemble(frames, scale, glow=None, draw=None, style=None, ramps=None, tone_frames=None):
     """Scales the poses down into one strip of equal frames: each keeps its
     body centred and its base on the bottom row. Colours snap to the
     palette's lit colours (only those of `ramps`, a list of ramp names, when
@@ -369,7 +369,8 @@ def assemble(frames, scale, glow=None, draw=None, style=None, ramps=None):
     `widen` stretches them across, `median` smooths the source's fine
     texture first, `box` scales by area averaging instead of Lanczos,
     `threshold` is how covered a pixel must be to be opaque, and the rest
-    goes to dark_forces(). `draw(i, frame, box)` may paint on
+    goes to dark_forces(), with the tonal range measured on `tone_frames`
+    (by default the frames themselves). `draw(i, frame, box)` may paint on
     frame i (an RGBA array; `box` is its area on the sheet)."""
     lit, glows, ramp_colours = palette()
     if ramps:
@@ -384,7 +385,7 @@ def assemble(frames, scale, glow=None, draw=None, style=None, ramps=None):
     fw = int(np.ceil(2 * reach * sx)) + 2 & ~1
     fh = int(np.ceil(height * scale)) + 1
     if style:
-        tones = np.percentile(np.concatenate([f['rgb'][f['mask']] for f in frames]) @ LUMA, [3, 97])
+        tones = np.percentile(np.concatenate([f['rgb'][f['mask']] for f in tone_frames or frames]) @ LUMA, [3, 97])
     sheet = np.zeros((fh, fw * len(frames), 4), np.uint8)
     for i, f in enumerate(frames):
         box = (f['centre'] - fw / 2 / sx, f['base'] + 1 - fh / scale, f['centre'] + fw / 2 / sx, f['base'] + 1)

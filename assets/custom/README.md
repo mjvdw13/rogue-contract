@@ -224,7 +224,10 @@ finds the poses itself (splitting the few that touch) and cuts 14 frames
 of each into `assets/sprites/npcs/`: the front walk, a stand, a flinch, a
 hunch and a fall-back death, then the walk and the stand from the four
 other views (42 frames). The sheets mix up some front and back walk poses,
-so each villager lists its own. They are restyled toward the Dark Forces
+so each villager lists its own. The drifter and the hermit drew too few
+back poses for six, so their back walks end with the first half of the
+stride mirrored (the other leg forward), mirrored before the restyle so
+the light still falls from the same side. They are restyled toward the Dark Forces
 officer and Bossk (the realistic sprites, not the stormtrooper's hard
 armour): soft contrast, gentle side light, and the source's dark line work
 eased into shading, so nothing reads as a black outline (`STYLE` in

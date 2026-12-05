@@ -20,7 +20,11 @@ function prisoner({ id, name, glyph, sheet, frameWidth, frameHeight, lines }) {
     idleTime: [2, 6],
     anims: {
       idle: { frames: [6], fps: 1, loop: true, views: { frontSide: [38], side: [39], backSide: [40], back: [41] } },
-      walk: { frames: range(0, 6), fps: 7 },
+      walk: {
+        frames: range(0, 6),
+        fps: 7,
+        views: { frontSide: range(14, 6), side: range(20, 6), backSide: range(26, 6), back: range(32, 6) },
+      },
       react: { frames: [7, 8, 6], durations: [0.3, 0.7, 0.8] },
     },
     lines,
