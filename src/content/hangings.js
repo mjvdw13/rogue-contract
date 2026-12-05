@@ -15,6 +15,8 @@ export default [
   defineHanging({ id: 'cable', shape: 'rope', color: ['gray', 0.12], width: 0.05, breeze: 0.25, drag: 1 }),
   // A fuel hose: thick and stiff, hardly stirring in a hangar's air.
   defineHanging({ id: 'hose', shape: 'rope', color: ['gray', 0.08], width: 0.1, breeze: 0.05, drag: 0.5 }),
+  // A vine down from Yavin's canopy: thin, dark green, swaying a little.
+  defineHanging({ id: 'vine', shape: 'rope', color: ['olive', 0.22], width: 0.04, breeze: 0.4, drag: 1.5 }),
   // A rope: lighter, swings more.
   defineHanging({ id: 'rope', shape: 'rope', color: ['sand', 0.45], width: 0.035, breeze: 0.6 }),
   // A rust-red rag, its hem torn to tatters.

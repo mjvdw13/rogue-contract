@@ -34,7 +34,9 @@
 // texel u is (360 - azimuth) / 360 of it, the engine's angles running
 // clockwise), `width` its spread, strongest toward the bottom, and darkens
 // the far side by up to `dim`; `suns: [{ at, row, rx, ry, color }]` paints
-// soft discs (`row` their middle, the horizon 6 rows above the bottom), and
+// soft discs (`row` their middle, the horizon 6 rows above the bottom),
+// `planets: [{ at, row, r, bands, haze, hazeAmount }]` gas giants (banded
+// discs, darker at the rim, seen through the air: see planeted()), and
 // `skyline: { color, smoke, amount, items }` far shapes standing on the
 // horizon (see skylined()). With no `gradient` a texture keeps the source's own
 // colours (the bay's fuel pump panels).
@@ -598,6 +600,35 @@ export const CORELLIA_DECALS = [
   { out: 'puddle-2', df: 'CFWATER4', size: [64, 64], gradient: PUDDLE, keep: 0, contrast: 0.6, mask: 'blob', seed: 577 },
 ];
 
+// Yavin 4 (m0): the Massassi temple's stone, weathered warm grey with moss
+// in its joints; the jungle's floor, moss, mud and bark; the stream; and a
+// humid pale sky with Yavin itself, the gas giant, standing over the trees.
+// The plants are drawn by tools/art/textures/jungle.js (DF has none).
+const MOSS = (seed, amount = 0.55, from = 0.5) => [{ color: [34, 52, 20], amount, cell: 16, seed, from }, { color: [58, 76, 30], amount: amount * 0.5, cell: 8, seed: seed + 1, from: from + 0.1 }];
+const MASSASSI = [[14, 13, 10], [44, 41, 34], [80, 75, 62], [116, 108, 90], [152, 144, 122]];
+export const YAVIN = [
+  // The temple's walls: Generic's big dark blocks, warm grey, moss in the joints.
+  { out: 'massassi-block', df: 'ZPBRICK3', gradient: MASSASSI, keep: 0, contrast: 1, rust: MOSS(601) },
+  // Its weathered faces: the cliff's cracked slabs (the streaks kept as stains).
+  { out: 'massassi-face', df: 'ZWCLIFMD', gradient: MASSASSI, keep: 0.25, contrast: 1.05, rust: MOSS(605, 0.45, 0.55) },
+  // Its pavement: Talay's cracked flags, moss in the cracks.
+  { out: 'temple-flags', df: 'TPCRAKS1', gradient: [[18, 17, 13], [54, 50, 42], [88, 82, 68], [118, 110, 92], [144, 136, 116]], keep: 0, contrast: 1, rust: MOSS(609, 0.5) },
+  // The jungle's floor: dark leaf litter over earth (Generic's rock floor), and moss.
+  { out: 'jungle-floor', df: 'ZPROCK02', gradient: [[12, 11, 6], [32, 29, 16], [54, 48, 28], [80, 70, 42], [106, 92, 58]], keep: 0, contrast: 0.7, rust: [{ color: [84, 50, 22], amount: 0.3, cell: 16, seed: 613 }, { color: [36, 54, 20], amount: 0.4, cell: 8, seed: 615, from: 0.55 }] },
+  { out: 'jungle-moss', df: 'ZPGRASS3', smooth: 2, gradient: [[20, 30, 10], [40, 58, 20], [62, 86, 30], [86, 110, 42], [112, 134, 60]], keep: 0, contrast: 1.6, rust: [{ color: [20, 28, 10], amount: 0.5, cell: 16, seed: 617 }] },
+  // The stream's banks: Gromas' dirt, dark and wet.
+  { out: 'jungle-mud', df: 'GWDIRTMD', gradient: [[14, 11, 8], [36, 28, 19], [60, 48, 34], [86, 70, 50], [112, 94, 70]], keep: 0, contrast: 1, rust: MOSS(619, 0.35, 0.6) },
+  // A Massassi tree's trunk: the Test Base's grained granite, pale grey-brown, moss up from the foot.
+  { out: 'bark', df: 'IWGRAN5', gradient: [[12, 10, 8], [34, 30, 24], [58, 52, 42], [84, 76, 62], [110, 102, 84]], keep: 0, contrast: 1.3, rust: MOSS(621, 0.6, 0.45) },
+  // The stream: Talay's water, brown-green and dark.
+  { out: 'yavin-water', df: 'CFWATER4', gradient: [[8, 14, 10], [18, 30, 22], [30, 46, 34], [46, 64, 48], [72, 92, 70]], keep: 0, contrast: 1 },
+  // The sky, going round once: Robotics' pale cloud as a humid haze, greener
+  // toward the horizon (the haze's colour), and Yavin rising over the
+  // trees to the north-east (content angle 60): a banded orange disc.
+  { out: 'sky-yavin', df: 'RESKY01', tile: [4, 1], smooth: 1, gradient: [[128, 146, 140], [146, 162, 152], [166, 180, 166], [188, 200, 182], [212, 220, 200]], keep: 0, contrast: 0.9, fade: { color: [116, 130, 108], from: 0.5 },
+    planets: [{ at: 1 - 60 / 360, row: 190, r: 48, bands: [[214, 170, 112], [196, 120, 56], [228, 180, 120], [204, 140, 72], [182, 100, 48], [232, 196, 140], [210, 150, 84], [190, 110, 52], [226, 176, 112], [200, 132, 66], [174, 96, 46], [214, 160, 98]], haze: [176, 182, 160], hazeAmount: 0.35 }] },
+];
+
 // The canyon garrison (m3): its machinery in the dark blue-grey of its
 // panels (IWSECB2), so nothing pale glows in the generator's dark. None of
 // these glows but the conduits' lamps (src/content/textures.js).
@@ -922,6 +953,44 @@ function sunned(img, suns) {
 }
 
 /**
+ * Gas giants in a sky: a disc `r` rows across its radius, its middle at
+ * `at` (a share of the width) and `row`, in horizontal `bands` (colours from
+ * top to bottom, blended into each other and wavering a little), darker
+ * toward its rim, seen through the air: `hazeAmount` of the way to `haze`.
+ * It wraps across the sky's seam.
+ */
+function planeted(img, planets) {
+  const { width: w, data: d } = img;
+  for (const { at, row, r, bands, haze, hazeAmount = 0 } of planets) {
+    const cx = at * w;
+    for (let y = Math.floor(row - r); y <= Math.ceil(row + r); y++) {
+      if (y < 0 || y >= img.height) continue;
+      for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+        const dx = (x + 0.5 - cx) / r;
+        const dy = (y + 0.5 - row) / r;
+        const e = Math.hypot(dx, dy);
+        if (e > 1) continue;
+        // Which band: down the disc, the bands' edges wavering across it.
+        const v = ((dy + 1) / 2) * (bands.length - 1) + 0.18 * Math.sin(dx * 5 + dy * 2);
+        const k = Math.max(0, Math.min(bands.length - 2, Math.floor(v)));
+        const f = Math.max(0, Math.min(1, v - k));
+        const s = f * f * (3 - 2 * f);
+        let col = [0, 1, 2].map((c) => bands[k][c] + (bands[k + 1][c] - bands[k][c]) * s);
+        // Darker toward the rim, lit a little from the upper left.
+        const shade = 0.55 + 0.45 * Math.sqrt(1 - e * e) + 0.08 * (-dx - dy);
+        col = col.map((c) => c * Math.min(1.1, shade));
+        if (haze) col = col.map((c, i) => c + (haze[i] - c) * hazeAmount);
+        // A pixel's soft edge at the rim.
+        const a = Math.min(1, (1 - e) * r);
+        const i = (y * w + (((x % w) + w) % w)) * 4;
+        for (let c = 0; c < 3; c++) d[i + c] = Math.round(d[i + c] + (col[c] - d[i + c]) * a);
+      }
+    }
+  }
+  return img;
+}
+
+/**
  * Far shapes on a sky's horizon, faded into the air: `amount` of the way
  * to `color` (and `smoke` for the plumes). `items` are `{ stack: at, h, w,
  * plume }` (a smokestack `h` rows tall, its smoke `plume` rows long,
@@ -1020,6 +1089,7 @@ function worked(img, spec) {
   if (spec.fade) img = faded(img, spec.fade);
   if (spec.glow) img = glowed(img, spec.glow);
   if (spec.suns) img = sunned(img, spec.suns);
+  if (spec.planets) img = planeted(img, spec.planets);
   if (spec.skyline) img = skylined(img, spec.skyline);
   for (const r of [spec.rust ?? []].flat()) img = rusted(img, r);
   if (spec.lip) img = lipped(img, spec.lip);
@@ -1192,6 +1262,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     made.set(spec.out, img);
     fs.writeFileSync(path.join(texDir, `${spec.out}.png`), encodePNG(img.width, img.height, img.data));
     console.log(`${spec.out}.png from ${spec.df} (${img.width}x${img.height}, Corellia's)`);
+  }
+  for (const spec of YAVIN) {
+    const img = worked(decodePNG(fs.readFileSync(pack.get(spec.df))), spec);
+    fs.writeFileSync(path.join(texDir, `${spec.out}.png`), encodePNG(img.width, img.height, img.data));
+    console.log(`${spec.out}.png from ${spec.df} (${img.width}x${img.height}, Yavin's)`);
   }
   for (let m = 1; m < 15; m++) {
     const img = driftEdge(made.get(DRIFT_EDGES.sand), made.get(DRIFT_EDGES.drift), m);

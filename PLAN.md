@@ -28,6 +28,14 @@ MODDING.md, if content authors need it). Keep this file short.
 
 These need Mark to try something, or to decide. Don't start them without him.
 
+- **Yavin 4, the slice** (`?map=m0`, 2026-12-04; `docs/mission0.md`).
+  The jungle's kit on a small map: a clearing, a trail between Massassi
+  trees, a stream to wade, the temple's apron and first terrace, Yavin
+  in the sky. To judge: the kit's look (thicket, trunks and crowns,
+  canopy, ferns, vines, the temple's stone, the haze), and whether a
+  green ramp in the palette is worth a game-wide change. Then: the
+  story (a proposal in the doc) and the full flow.
+
 - **Ready to play** (2026-12-04; the game without `?map=`). New game
   runs M1 to M5 in order (was only M3), then the finale; the
   intermission map has the three Tatooine missions on the planet, the
@@ -1912,6 +1920,24 @@ discs. New garrison textures from the Dark Forces pack (derive.mjs,
 - [x] The rest: the back passage, detention's lane, the vault, the mess
       (a look in each, fix what's bare or glaring).
 - [ ] Waiting on Mark: the look.
+
+### 15. Mission 0: Yavin 4 (Mark, 2026-12-04)
+
+A jungle level on Yavin 4: the Massassi trees, a stream, mist, the
+temple's stone, the gas giant in the sky. Mark: start with a small slice
+to work out the Yavin kit before mapping the whole flow. The design is
+`docs/mission0.md`; playable at `?map=m0`, not in the episode yet.
+
+- [x] The slice: its design (`docs/mission0.md`), textures (derive.mjs
+      `YAVIN`; tools/art `jungle.js`), models (`models/jungle.js`), the
+      `vine` hanging, the map (`levels/m0.js`). Validates, tests pass,
+      snapshots looked at.
+- [ ] Frame time: 25 ms on average at 640 x 400 (Mission 5: 19), models
+      6.8 of it: the foliage. Fewer, smaller canopy faces, or ferns as
+      sprites, before the full level.
+- [ ] The palette's greens (only `olive` and 4 `toxic`): a green ramp is
+      a game-wide change for Mark to decide.
+- [ ] Waiting on Mark: the kit's look, then the full flow.
 
 ## Small fixes and known rough edges
 

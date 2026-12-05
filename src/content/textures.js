@@ -170,6 +170,14 @@ const CORELLIA_DECALS = ['berth-1', 'berth-2', 'berth-3', 'berth-4', 'puddle-1',
 // lamps and the test bay's floor lamps do.
 const GARRISON = ['gar-coupler', 'gar-hazard', 'gar-column-pipes', 'gar-pipes', 'gar-pipes-b', 'gar-pistons', 'gar-pit', 'gar-trim', 'gar-lift', 'gar-bay-wall', 'gar-warn-floor'];
 
+// Yavin 4 (m0): derive.mjs, YAVIN: the Massassi temple's stone, the
+// jungle's floor, moss, mud and bark, and the stream (it runs east). The
+// plants are drawn by tools/art/textures/jungle.js: leaves and ferns with
+// holes for models, the thicket solid for the jungle's walls; the leaves
+// again as a fence, a screen of foliage between two tiles.
+const YAVIN = ['massassi-block', 'massassi-face', 'temple-flags', 'jungle-floor', 'jungle-moss', 'jungle-mud', 'bark'];
+const JUNGLE = ['leaves', 'canopy', 'thicket', 'fern'];
+
 const ANIMATED = {
   'imp-computer': { frames: 3, fps: 3 },
 };
@@ -204,6 +212,11 @@ export default [
   defineTexture({ id: 'gar-bay-floor', src: 'assets/custom/textures/gar-bay-floor.png' }),
   defineTexture({ id: 'gar-railing', src: 'assets/custom/textures/gar-railing.png', fence: true, fullbright: false }),
   defineTexture({ id: 'sign-bottoms', src: 'assets/custom/textures/sign-bottoms.png', decal: true }),
+  ...YAVIN.map((id) => defineTexture({ id, src: `assets/custom/textures/${id}.png`, fullbright: false })),
+  defineTexture({ id: 'yavin-water', src: 'assets/custom/textures/yavin-water.png', fullbright: false, scroll: [0.4, 0] }),
+  ...JUNGLE.map((id) => defineTexture({ id, src: `assets/textures/${id}.png`, fullbright: false })),
+  defineTexture({ id: 'leaves-fence', src: 'assets/textures/leaves.png', fence: true, fullbright: false }),
+  defineTexture({ id: 'sky-yavin', src: 'assets/custom/textures/sky-yavin.png', sky: true }),
   defineTexture({ id: 'sky-space', src: 'assets/custom/textures/sky-space.png', sky: true }),
   defineTexture({ id: 'sky-night', src: 'assets/textures/sky-night.png', sky: true }),
   defineTexture({ id: 'sky-day', src: 'assets/custom/textures/sky-day.png', sky: true }),

@@ -36,6 +36,7 @@ import { GROW_BED, GARDEN_TANK } from './models/garden.js';
 import { RES_PILLAR, FLOOR_CABLES } from './models/reservoir.js';
 import { CAVE_IN } from './models/workshop.js';
 import { GENERATOR } from './models/yard.js';
+import { JUNGLE } from './models/jungle.js';
 
 // Scenery. Solid ones block movement; ones with health can be shot (and
 // `explode`).
@@ -197,6 +198,12 @@ export default [
   defineDecoration({ id: 'barricade', model: 'barricade', solid: true, height: 1.15 }),
   // Mos Eisley's, dusty and worn (models/barricade.js).
   defineDecoration({ id: 'barricade-worn', model: 'barricade-worn', solid: true, height: 1.15 }),
+  // Yavin 4's jungle (models/jungle.js): ferns and bushes you push through,
+  // a Massassi tree's roots round its trunk (the trunk is tiles), the
+  // canopy high overhead, and a fallen trunk that blocks the way.
+  ...Object.keys({ ...JUNGLE.ferns, ...JUNGLE.bushes }).map((id) => defineDecoration({ id, model: id, fixed: true })),
+  ...['tree-roots', 'tree-roots-big', 'canopy-a', 'canopy-b', 'crown', 'crown-big'].map((id) => defineDecoration({ id, model: id, fixed: true })),
+  defineDecoration({ id: 'log', model: 'log', solid: true, height: JUNGLE.log.radius * 1.85, fixed: true }),
   defineDecoration({ id: 'boulder-large', model: 'boulder-large', solid: true, height: 1.8 }),
   defineDecoration({ id: 'boulder-small', model: 'boulder-small', solid: true, height: 0.8 }),
   defineDecoration({ id: 'floodlight-tower', model: 'floodlight-tower', solid: true, radius: 0.5, height: 7 }),
