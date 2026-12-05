@@ -83,12 +83,13 @@ export default {
     { text: 'colored doors. Shield units absorb hits.', tint: 'steel' },
   ],
 
-  episodeName: 'THE CANYON GARRISON',
+  episodeName: 'BAD PAPER',
 
+  // A stand-in until Mark writes it: after Mission 5, the manifest aboard.
   finale:
-    'The exit door seals behind you, and the canyon wind carries the sound of alarms back down the ' +
-    'corridors.\n\n' +
-    'Somewhere above the mesas, a Rebel transport is already on its way. Your contact said the job would ' +
-    'be simple. They always say that.\n\n' +
-    'The data you came for is still inside. This was only the way in.',
+    "The Crow lifts off the Coronet docks with the manifest in Kyle's pocket and Bossk's bounty " +
+    'still unpaid.\n\n' +
+    "The Alliance files the garrison's records as unconfirmed. Nobody can file a moon.\n\n" +
+    "The manifest's last line names a ship Kyle has never heard of: the ARC HAMMER. Jan says " +
+    'the next job will be simple. They always say that.',
 };

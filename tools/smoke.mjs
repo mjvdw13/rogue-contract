@@ -101,8 +101,17 @@ const check = (cond, what) => {
     .waitForFunction(() => window.game.scene.constructor.name === 'LevelScene', null, { timeout: 20000 })
     .then(() => true, () => false);
   check(started, 'NEW GAME starts the first level');
+  const first = await p.evaluate(() => window.game.scene.level?.id);
+  check(first === 'm1', `the first level is Mos Eisley (got ${first})`);
+  await p.close();
+}
+
+// 2. Play a little in Mission 3 (Mos Eisley starts with the weapon holstered):
+// walk forward, check the blaster is out, and fire it.
+{
+  const p = await page('index.html?map=m3&mute');
+  await p.waitForFunction(() => window.game.scene.constructor.name === 'LevelScene', null, { timeout: 20000 }).catch(() => {});
   await p.waitForTimeout(1500); // let the screen melt finish and the weapon come up
-  // 2. Play a little: walk forward, check the blaster is out, and fire it.
   await p.keyboard.down('KeyW');
   await p.waitForTimeout(700);
   await p.keyboard.up('KeyW');

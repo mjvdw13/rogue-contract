@@ -16,7 +16,7 @@ test('the content pack validates without errors', () => {
 
 test('the episode lists every level once, in order', () => {
   const ep = registry.firstEpisode();
-  assert.deepEqual(ep.levels, ['m3']);
+  assert.deepEqual(ep.levels, ['m1', 'm2', 'm3', 'm4', 'm5']);
   assert.ok(ep.finale?.text);
 });
 

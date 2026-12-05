@@ -16,9 +16,11 @@ export const episodes = [
   defineEpisode({
     id: 'e1',
     name: strings.episodeName,
-    levels: ['m3'],
-    // Where each level is on the intermission picture.
-    map: { spots: { m3: [160, 100] } },
+    levels: ['m1', 'm2', 'm3', 'm4', 'm5'],
+    // Where each level is on the intermission picture: the first three on
+    // the planet in its bottom right (Tatooine), the station and Corellia
+    // out in space.
+    map: { spots: { m1: [232, 158], m2: [250, 128], m3: [284, 148], m4: [170, 70], m5: [70, 110] } },
     finale: { text: strings.finale, background: 'intermission', endImage: 'title', endText: 'TO BE CONTINUED', music: 'title' },
   }),
 ];

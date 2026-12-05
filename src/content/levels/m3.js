@@ -1076,7 +1076,7 @@ const list = [
 
 export default defineLevel({
   id: 'm3',
-  mapLabel: 'M1',
+  mapLabel: 'M3',
   name: 'THE CANYON GARRISON',
   music: 'garrison',
   sky: 'sky-night',
