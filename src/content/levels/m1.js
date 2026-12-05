@@ -2080,7 +2080,7 @@ const QUARTER_PATROL = [[153.5, 68], [165, 70], [178, 78], [185, 90]];
 list.push(
   at('sandtrooper', 144.6, 65.7, { angle: 180, calm: { wander: 0, lines: CHECKPOINT_LINES } }),
   at('sandtrooper', 144.6, 68.3, { angle: 180, calm: { wander: 0, lines: CHECKPOINT_LINES } }),
-  at('sandtrooper-commander', 142, 67, { angle: 180, calm: { wander: 0, lines: CHECKPOINT_LINES } }),
+  at('sandtrooper-commander', 142, 67, { angle: 180, skill: [2, 3, 4, 5], calm: { wander: 0, lines: CHECKPOINT_LINES } }),
   at('sandtrooper', 153.5, 68, { calm: { patrol: QUARTER_PATROL, idleTime: [3, 3] } }),
   at('sandtrooper', 155, 66.6, { calm: { patrol: QUARTER_PATROL.map(([x, y]) => [x + 1.5, y - 1.4]), idleTime: [3, 3] } }),
   at('sandtrooper', 171, 57.5, { angle: 270, calm: { wander: 0, lines: ['Move along.'] } }),
@@ -2088,6 +2088,8 @@ list.push(
   at('sandtrooper', 82.5, 113, { angle: 180, calm: { wander: 0 } }), at('sandtrooper', 61.5, 116, { angle: 0, calm: { wander: 0 } }),
   at('sandtrooper', 15.2, 102.4, { angle: 90, calm: { wander: 0, lines: ['Your papers check out, hunter.', 'Move along.'] } }),
   at('sandtrooper', 18.2, 102.2, { angle: 90, calm: { wander: 0, lines: ['Your papers check out, hunter.', 'Move along.'] } }),
+  // From skill 3 the customs officer stands with them, and fights.
+  at('officer', 16.7, 103.6, { angle: 90, skill: [3, 4, 5], calm: { wander: 0 } }),
   // The informant, in his den.
   at('villager-wanderer', 143, 55.5, { angle: 180, wander: 0, talk: [{ lines: ['Nothing for you, hunter.', 'Go on, before someone sees us talking.'] }] }),
   at('villager-man', 152, 73, { wander: 2 }),
@@ -2386,9 +2388,15 @@ export default defineLevel({
         { action: 'openDoors', tag: 'checkpoint' },
         { action: 'spawn', thing: 'sandtrooper', tag: 'lane-guard', fog: false, wake: false, angle: 90 },
         { action: 'spawn', thing: 'sandtrooper', tag: 'derelict-rim' },
-        { action: 'spawn', thing: 'sandtrooper', tag: 'derelict-gate' },
         { action: 'spawn', thing: 'sandtrooper', tag: 'quarter-north' },
-        { action: 'spawn', thing: 'sandtrooper', tag: 'roof-sniper' },
+        // By skill (docs/mission1.md, "Enemies and items by skill").
+        { action: 'spawn', thing: 'sandtrooper', tag: 'roof-sniper', skill: [2, 3, 4, 5] },
+        { action: 'spawn', thing: 'probe-droid', x: 189.5, y: 56.5, skill: [2, 3, 4, 5] },
+        { action: 'spawn', thing: 'sandtrooper', tag: 'derelict-gate', skill: [3, 4, 5] },
+        { action: 'spawn', thing: 'sandtrooper', x: 141.5, y: 110.5, skill: [3, 4, 5] },
+        { action: 'spawn', thing: 'sandtrooper-commander', x: 190.5, y: 58.5, skill: [3, 4, 5] },
+        { action: 'spawn', thing: 'sandtrooper', x: 172.5, y: 112.5, skill: [4, 5] },
+        { action: 'spawn', thing: 'sandtrooper-commander', x: 184.5, y: 107.5, skill: [4, 5] },
       ],
     },
     { on: 'enter', tag: 'checkpoint-foot', if: 'loud', do: [{ action: 'message', text: 'JAN: THE BACK LANE, UNDER THE CANTINA SIGN.' }] },

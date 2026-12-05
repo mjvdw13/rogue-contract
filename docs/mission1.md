@@ -570,19 +570,19 @@ troopers stand posts and walk patrols, everyone else wanders and talks.
 
 ## Enemies and items by skill
 
-The calm half has no fights; skills only change the loud half. Filled in
-when the level is populated. The plan:
+The calm half has no fights; skills only change the loud half (the
+switch's `spawn` actions with `skill`, and two calm placements). On every
+skill the monsters' damage and speed change too (`SKILLS` in
+`world/world.js`).
 
 | Area | Every skill | 2+ | 3+ | 4+ |
 |------|-------------|----|----|----|
-| Derelict bay | the squad that takes Rusk (left), 2 troopers on the rim | | a trooper at the bay door | |
-| Old quarter | the patrol that passed you | a probe droid | | |
-| Rooftops | | a sniper | 2 snipers | |
-| Checkpoint | its guards behind the barricades | a commander | | |
-| Old quarter's north street | reinforcements coming in | | more | |
-| Back alleys / cantina | an ambush on each way round | | | |
-| Market | the patrol, the probe droid | | | |
-| Bay 87 | customs troopers | | the customs officer fights | |
+| Derelict bay | the squad that takes Rusk, 2 troopers on the rim | | a trooper at the bay door | a third on the rim, a commander at the door |
+| Old quarter's north street | 2 reinforcements | a probe droid | a commander | |
+| Rooftops | | a sniper over the derelict's street | a second beside him | |
+| Checkpoint | its 2 guards | their commander | | |
+| Back lane | 2 troopers at the gate | | | |
+| Bay 87 | 2 customs troopers | | the customs officer | |
 
 Med kits and ammo along the way back west, more on skills 1-2, as in `m3`.
 Every dead end holds something (Mark's play test, 2026-11-03: an empty
