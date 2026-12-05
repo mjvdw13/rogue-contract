@@ -49,6 +49,7 @@ two troopers on the apron (one from skill 2), one on the terrace.
 | `massassi-block` | ZPBRICK3 | The temple's walls: big blocks, warm grey, moss in the joints |
 | `massassi-face` | ZWCLIFMD | Its weathered faces, fallen blocks, stepping stones |
 | `temple-flags` | TPCRAKS1 | Its paving: cracked flags, moss in the cracks |
+| `massassi-grey`, `-grey-face`, `temple-flags-grey` | the same three | The stone weathered pale cool grey, little moss: laid in patches over the warm (broad on walls, smaller in the paving) to balance the green |
 | `jungle-floor` | ZPROCK02 | The ground: leaf litter over earth |
 | `jungle-moss` | ZPGRASS3 | Moss on the paving; the thicket's top |
 | `jungle-mud` | GWDIRTMD | The stream's banks |

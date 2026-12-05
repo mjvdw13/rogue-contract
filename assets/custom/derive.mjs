@@ -606,11 +606,18 @@ export const CORELLIA_DECALS = [
 // The plants are drawn by tools/art/textures/jungle.js (DF has none).
 const MOSS = (seed, amount = 0.55, from = 0.5) => [{ color: [34, 52, 20], amount, cell: 16, seed, from }, { color: [58, 76, 30], amount: amount * 0.5, cell: 8, seed: seed + 1, from: from + 0.1 }];
 const MASSASSI = [[14, 13, 10], [44, 41, 34], [80, 75, 62], [116, 108, 90], [152, 144, 122]];
+const MASSASSI_GREY = [[18, 19, 19], [56, 58, 58], [96, 98, 97], [138, 140, 136], [176, 178, 172]];
 export const YAVIN = [
   // The temple's walls: Generic's big dark blocks, warm grey, moss in the joints.
   { out: 'massassi-block', df: 'ZPBRICK3', gradient: MASSASSI, keep: 0, contrast: 1, rust: MOSS(601) },
   // Its weathered faces: the cliff's cracked slabs (the streaks kept as stains).
   { out: 'massassi-face', df: 'ZWCLIFMD', gradient: MASSASSI, keep: 0.25, contrast: 1.05, rust: MOSS(605, 0.45, 0.55) },
+  // The same stone where it's weathered pale and cool grey, the moss only
+  // in its deepest joints (Mark, 2026-12-05: grey to balance the green).
+  // m0 lays it in patches over the warm, so no wall or floor is one stone.
+  { out: 'massassi-grey', df: 'ZPBRICK3', gradient: MASSASSI_GREY, keep: 0, contrast: 1, rust: MOSS(631, 0.3, 0.6) },
+  { out: 'massassi-grey-face', df: 'ZWCLIFMD', gradient: MASSASSI_GREY, keep: 0.2, contrast: 1.05, rust: MOSS(633, 0.25, 0.62) },
+  { out: 'temple-flags-grey', df: 'TPCRAKS1', gradient: [[22, 23, 23], [64, 66, 66], [102, 104, 102], [136, 138, 134], [166, 168, 162]], keep: 0, contrast: 1, rust: MOSS(635, 0.3, 0.58) },
   // Its pavement: Talay's cracked flags, moss in the cracks.
   { out: 'temple-flags', df: 'TPCRAKS1', gradient: [[18, 17, 13], [54, 50, 42], [88, 82, 68], [118, 110, 92], [144, 136, 116]], keep: 0, contrast: 1, rust: MOSS(609, 0.5) },
   // The jungle's floor: dark leaf litter over earth (Generic's rock floor), and moss.

@@ -37,6 +37,9 @@ const T = {
   block: 'massassi-block',
   face: 'massassi-face',
   flags: 'temple-flags',
+  blockGrey: 'massassi-grey',
+  faceGrey: 'massassi-grey-face',
+  flagsGrey: 'temple-flags-grey',
   sky: 'sky-yavin',
 };
 
@@ -128,6 +131,22 @@ p.rect(44, 1, 52, 2, (x, y, old) => ({ ...old, tag: 'temple-door' }));
 // scramble up in uneven steps (a jump each).
 const RUBBLE = [[70, 17, 74, 19, 1.25], [74, 16, 78, 19, 1.75], [70, 14, 73, 17, 2.5], [73, 13, 77, 16, 3], [77, 13, 80, 17, 2], [72, 10, 76, 13, 3.75]];
 for (const [x0, y0, x1, y1, h] of RUBBLE) p.rect(x0, y0, x1, y1, ground(APRON + h, T.face, { side: T.face }));
+
+// The stone weathered grey in patches (Mark, 2026-12-05: grey to balance
+// the green): broad stretches of wall, smaller ones in the paving, so no
+// wall or floor is all one stone.
+const GREY = { [T.block]: T.blockGrey, [T.face]: T.faceGrey, [T.flags]: T.flagsGrey };
+const greyed = (tex, x, y, size, seed, over) => (GREY[tex] && valueNoise(x, y, size, seed) > over ? GREY[tex] : tex);
+for (let y = 0; y < H; y++) {
+  for (let x = 0; x < W; x++) {
+    const c = p.get(x, y);
+    const next = { ...c };
+    if (c.wall) next.wall = greyed(c.wall, x, y, 9, 41, 0.5);
+    if (c.side) next.side = greyed(c.side, x, y, 9, 41, 0.5);
+    if (c.floor) next.floor = greyed(c.floor, x, y, 5, 43, 0.52);
+    if (next.wall !== c.wall || next.side !== c.side || next.floor !== c.floor) p.set(x, y, next);
+  }
+}
 
 // ---------------------------------------------------------------- the Massassi trees
 // Trunks 3 to 4 m across (octagons of bark, up into the canopy), roots
