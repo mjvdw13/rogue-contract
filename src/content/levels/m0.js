@@ -657,8 +657,8 @@ export default defineLevel({
   // pollen and seed fluff drifting on a light breeze, a few motes glowing
   // green in the shade. None inside the temple: its rooms are under a slab.
   weather: [
-    { type: 'pollen', count: 240, range: 9, z: [0.3, 4], drift: [0.25, 0.08], wind: [0.22, 0.1, 0] },
-    { type: 'jungle-mote', count: 30, range: 8, z: [0.4, 2.5], drift: [0.12, 0.05] },
+    { type: 'pollen', count: 120, range: 9, z: [0.3, 4], drift: [0.25, 0.08], wind: [0.22, 0.1, 0] },
+    { type: 'jungle-mote', count: 12, range: 8, z: [0.4, 2.5], drift: [0.12, 0.05] },
   ],
   par: 600,
   navReach: 120,

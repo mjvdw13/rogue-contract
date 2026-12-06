@@ -603,13 +603,15 @@ export default [
   // The air of Yavin 4's jungle (a level's `weather`, Mission 0; Mark,
   // 2026-12-05: lazy floating particles, not rain): pollen and seed fluff,
   // pale specks that lighten what's behind them, hanging in the air on a
-  // breeze, sinking at 0.02 units a second (gravity over drag) ...
+  // breeze, sinking at 0.02 units a second (gravity over drag). Faint
+  // (Mark, 2026-12-05: bright white specks were far too visible): dim
+  // beige, a pixel, half lightening what's behind ...
   defineParticle({
     id: 'pollen',
-    colors: [{ ramp: 'beige', from: 5, to: 7 }, { ramp: 'beige', from: 7, to: 5 }],
+    colors: [{ ramp: 'beige', from: 1, to: 3 }, { ramp: 'beige', from: 3, to: 1 }],
     life: [6, 10],
-    size: 0.04,
-    maxPx: 2,
+    size: 0.02,
+    maxPx: 1,
     blend: 'add',
     gravity: 0.012,
     drag: 0.6,
@@ -621,10 +623,10 @@ export default [
   // slower still (lit by nothing but themselves).
   defineParticle({
     id: 'jungle-mote',
-    colors: [{ ramp: 'glow-green', from: 0, to: 1 }, { ramp: 'glow-green', from: 1, to: 0 }],
+    colors: [['glow-green', 0]],
     life: [5, 9],
-    size: 0.025,
-    maxPx: 2,
+    size: 0.015,
+    maxPx: 1,
     blend: 'add',
     fullbright: true,
     gravity: -0.004,
