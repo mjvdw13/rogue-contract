@@ -1,6 +1,7 @@
 import { traceRay3D, rayCylinder, lineOfSight3D } from '../world/physics.js';
 import { aimAttack, aimZ } from './aim.js';
 import { blocksShots, rayShape } from '../things/shape.js';
+import { shotSplash } from '../world/water.js';
 
 /** Puffs and blood stay this far inside the floor and ceiling. */
 const PUFF_INSET = 0.12;
@@ -191,7 +192,8 @@ export function radiusDamage(world, x, y, radius, maxDamage, inflictor, source, 
 /**
  * Instant bullet trace in 3D, from the attacker's fire height along `aim`'s
  * slope. Hits the first body before a wall, floor or ceiling, and leaves a
- * puff (or blood) where it struck. Solid model scenery stops it with a puff.
+ * puff (or blood) where it struck, or a splash in water it wades in (world/water.js).
+ * Solid model scenery stops it with a puff.
  * Shots into the sky leave nothing.
  */
 export function hitscan(world, shooter, angle, range, amount, spec = {}, aim = aimAttack(world, shooter, angle, range)) {
@@ -205,7 +207,7 @@ export function hitscan(world, shooter, angle, range, amount, spec = {}, aim = a
   for (const t of world.things) {
     if (t === shooter || t.dead || t.removed) continue;
     if (!t.shootable && !blocksShots(t)) continue;
-    const hit = t.model ? rayShape(t, shooter.x, shooter.y, z, dx, dy, slope) : rayCylinder(shooter.x, shooter.y, z, dx, dy, slope, t.x, t.y, t.radius, t.z, t.z + t.height);
+    const hit = t.model ? rayShape(t, shooter.x, shooter.y, z, dx, dy, slope) : rayCylinder(shooter.x, shooter.y, z, dx, dy, slope, t.x, t.y, t.radius, t.z, t.z + t.height - t.wade);
     if (hit >= 0 && hit < bestT) {
       bestT = hit;
       best = t.shootable ? t : null;
@@ -224,7 +226,9 @@ export function hitscan(world, shooter, angle, range, amount, spec = {}, aim = a
     const fx = best.def.bleeds === false ? (spec.puff ?? 'puff') : (best.def.blood ?? 'blood');
     world.spawnEffect(fx, hx, hy, hz);
   } else if (blocked || (wall.hit && !wall.sky)) {
-    world.spawnEffect(spec.puff ?? 'puff', hx, hy, hz);
+    // (Down into water, a splash instead of a puff.)
+    const water = !blocked && wall.hit === 'floor' && shotSplash(world, shooter.x + dx * wall.dist, shooter.y + dy * wall.dist, wall.z);
+    if (!water) world.spawnEffect(spec.puff ?? 'puff', hx, hy, hz);
   }
   return best;
 }

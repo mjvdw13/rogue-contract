@@ -140,7 +140,7 @@ export class Hud {
     const s = g.surface;
     const remap = this._tint(g.registry.config.colors?.message ?? 'beige');
     for (const { thing: t, name } of this.nameTags(world)) {
-      const at = view.project(t.x, t.y, t.z + (t.bobZ ?? 0) + t.height);
+      const at = view.project(t.x, t.y, t.z + (t.bobZ ?? 0) + t.height - t.wade);
       if (!at) continue;
       const x = Math.round(at.x / view.scale) - s.ox;
       const y = Math.round(at.y / view.scale) - NAME_GAP - font.cellH;

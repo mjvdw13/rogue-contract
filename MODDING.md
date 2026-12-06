@@ -1025,6 +1025,8 @@ Floor options:
   wherever they are, each between its own `light` and `lightMin`: a graded
   pool pulses as one.
 - `damage`: hurts every second while standing on it (waders protect).
+- `wade`: the water's depth on this tile, changing its floor texture's
+  (see *Water to wade in* under Textures); 0 makes it dry.
 - `secret: true`: entering a connected group of these counts as one secret.
 - `exit: true`: stepping here ends the level.
 - `tag`: a name that triggers and actions can refer to.
@@ -1753,6 +1755,41 @@ with the same `src`:
 defineTexture({ id: 'harbour-water', src: 'assets/custom/textures/harbour-water.png', scroll: [0.35, 0.1] }),
 defineTexture({ id: 'bilge-water', src: 'assets/custom/textures/harbour-water.png' }),
 ```
+
+### Water to wade in
+
+A floor texture with `wade` is water: the floor drawn is its surface, and
+the player, monsters and friendly characters standing on it are in it up
+to `depth` units (at most 1.2; 0.5 is about knee-deep on a trooper):
+
+```js
+defineTexture({ id: 'yavin-water', src: '...', scroll: [0.4, 0],
+  wade: { depth: 0.5, step: 'wade-step', shot: 'water-hit', fall: 'water-fall' } }),
+```
+
+- **Looks:** a body in it is drawn `depth` lower, cut off at the surface,
+  so its feet stay where they'd be on dry ground and its head goes down.
+  It sinks over a moment as it wades in off a bank (2.5 units a second),
+  and comes up as it jumps. A body lying dead in it sinks half the depth.
+  Pickups, scenery, models and projectiles don't sink.
+- **The player:** the eye goes down by the depth too (so does where the
+  player's shots start from).
+- **Shots:** a body's hit box loses its top by as much: a shot just over
+  the head that shows goes over. The monsters aim at what shows.
+- **Splashes** are explosions (see Explosions; their sound goes with
+  them): `step` at every stride through the water (every 0.42 s walking,
+  0.3 s moving faster than 11 units a second; none standing still), and
+  as a body steps in; `fall` as one comes down into it faster than 6
+  units a second (a jump, a fall off a ledge) and 0.35 s after one drops
+  dead in it (`step` if there's no `fall`); `shot` where a hitscan shot
+  or a projectile comes down on it, instead of the shot's puff. Any of
+  them can be left out.
+
+A tile's own `wade` (in the legend) changes the depth on that tile: a
+shallow edge, or `wade: 0` for a dry spot of the same picture. Only the
+floor is water: a slab's top over it is dry. Water's in every level that
+has it: Yavin's river, stream and swamp, the Homestead's reservoir, the
+station's compactor, Corellia's harbour and bilge.
 
 ## Sounds
 

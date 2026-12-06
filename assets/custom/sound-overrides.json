@@ -26,6 +26,7 @@
   "player-death": { "src": "assets/custom/sounds/player/KYLEDIE1.mp3", "volume": 1.2 },
   "player-jump": { "src": "assets/custom/sounds/player/JUMP-1.mp3", "volume": 0.64 },
   "player-land": { "src": "assets/custom/sounds/player/LAND-1.mp3", "volume": 1 },
+  "splash-in": { "src": "assets/custom/sounds/player/SPLASH1.mp3", "volume": 1 },
   "droid-sight": { "src": "assets/custom/sounds/enemies/PROBALM.mp3", "volume": 0.81 },
   "droid-active": { "src": "assets/custom/sounds/enemies/PROBALM2.mp3", "volume": 0.66 },
   "rocket-fire": { "src": "assets/custom/sounds/weapons/MISSILE1.mp3", "volume": 1.37 },

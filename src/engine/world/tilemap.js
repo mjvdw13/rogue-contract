@@ -162,6 +162,11 @@ export class TileMap {
     this.slantDecals = new Map();
     this.decalsDirty = false;
     this.damage = new Uint8Array(n);
+    /** Water's depth on the floor (units; 0 dry), and its splashes: an index into wadeSpecs (a texture's `wade`), -1 for none (world/water.js). */
+    this.wade = new Float32Array(n);
+    this.wadeKind = new Int16Array(n).fill(-1);
+    /** @type {{depth:number, step?:string, shot?:string, fall?:string}[]} */
+    this.wadeSpecs = [];
     this.doorIndex = shared(Int16Array, n).fill(-1);
     this.liftIndex = new Int16Array(n).fill(-1);
     this.slantIndex = shared(Int16Array, n).fill(-1);

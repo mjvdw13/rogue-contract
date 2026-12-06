@@ -270,8 +270,9 @@ const SHAKE_TURN = 0.015;
 const wobble = (t, rate, phase) => 0.6 * Math.sin(t * rate + phase) + 0.4 * Math.sin(t * rate * 1.73 + phase * 2.1);
 
 /**
- * Camera for the renderer: eye position, bob, shake, muzzle-flash light,
- * powerup colormaps. The shake only moves the view: your aim stays put.
+ * Camera for the renderer: eye position (down in water as deep as you wade),
+ * bob, shake, muzzle-flash light, powerup colormaps. The shake only moves
+ * the view: your aim stays put.
  */
 export function playerCamera(world, pt) {
   const p = pt.player;
@@ -285,7 +286,7 @@ export function playerCamera(world, pt) {
     x: pt.x,
     y: pt.y,
     angle: pt.angle + shake * SHAKE_TURN * wobble(t, 71, 0),
-    z: pt.z + Math.max(0.1, p.viewHeight + p.viewOffset + bob + shake * SHAKE_Z * wobble(t, 83, 1.3)),
+    z: pt.z + Math.max(0.1, p.viewHeight + p.viewOffset + bob + shake * SHAKE_Z * wobble(t, 83, 1.3) - pt.wade),
     horizonOffset: (pt.pitch ?? 0) + shake * SHAKE_PITCH * wobble(t, 59, 2.7),
     extraLight: p.weaponState.flash ?? 0,
     fixedColormap,

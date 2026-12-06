@@ -22,21 +22,24 @@ export function aimable(t) {
   return (t.kind === 'monster' || t.kind === 'npc') && t.shootable && !t.dead && !t.removed;
 }
 
-/** Height a thing's shots start from: the player's eye, or most of the way up a monster. */
+/**
+ * Height a thing's shots start from: the player's eye, or most of the way up
+ * a monster (both lower wading in water, as they're drawn).
+ */
 export function fireZ(t) {
-  if (t.player) return t.z + t.player.viewHeight + t.player.viewOffset;
-  return t.z + t.height * 0.6;
+  if (t.player) return t.z + t.player.viewHeight + t.player.viewOffset - t.wade;
+  return t.z - t.wade + t.height * 0.6;
 }
 
-/** Height a shot aims for on a target: the middle of its body. */
+/** Height a shot aims for on a target: the middle of its body above any water it wades in. */
 export function aimZ(t) {
-  return t.z + t.height / 2;
+  return t.z + (t.height - t.wade) / 2;
 }
 
 /** Can `a` see `b`'s body (its middle or its head) from the height it shoots from? */
 export function canSeeBody(map, a, b) {
   const z = fireZ(a);
-  return lineOfSight3D(map, a.x, a.y, z, b.x, b.y, aimZ(b)) || lineOfSight3D(map, a.x, a.y, z, b.x, b.y, b.z + b.height * 0.9);
+  return lineOfSight3D(map, a.x, a.y, z, b.x, b.y, aimZ(b)) || lineOfSight3D(map, a.x, a.y, z, b.x, b.y, b.z + (b.height - b.wade) * 0.9);
 }
 
 /** The slope the player's view is pitched at (positive looks up). */
@@ -94,7 +97,7 @@ export function lockOn(world, shooter, angle, degrees, range = 96, missile = fal
   if (!best) return null;
   const z = fireZ(shooter);
   const from = missile ? missileZ(shooter, { z }) : z;
-  return { angle: shooter.angleTo(best), aim: { z, slope: (best.z + best.height * 0.75 - from) / Math.max(0.1, bestD) } };
+  return { angle: shooter.angleTo(best), aim: { z, slope: (best.z + (best.height - best.wade) * 0.75 - from) / Math.max(0.1, bestD) } };
 }
 
 /**
@@ -115,7 +118,7 @@ function autoAim(world, shooter, angle, z, slope, range) {
     // The slopes that land on its body, with a little margin inside the edges.
     const margin = Math.min(0.2, t.height * 0.2);
     const lo = (t.z + margin - z) / at;
-    const hi = (t.z + t.height - margin - z) / at;
+    const hi = (t.z + t.height - t.wade - margin - z) / at;
     const want = Math.min(hi, Math.max(lo, slope));
     if (Math.abs(want - slope) > AUTOAIM_SLOPE) continue;
     if (!lineOfSight3D(world.map, shooter.x, shooter.y, z, t.x, t.y, z + want * Math.hypot(t.x - shooter.x, t.y - shooter.y))) continue;

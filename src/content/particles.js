@@ -645,6 +645,39 @@ export default [
     onFloor: 'die',
     cap: 300,
   }),
+  // Water thrown up by something wading, falling in or shot (a water
+  // texture's `wade` splashes, src/content/explosions.js): pale drops that
+  // arc up and fall back, lit by the light where they are, half see-through.
+  defineParticle({
+    id: 'water-drop',
+    colors: [{ ramp: 'steel', from: 25, to: 21 }],
+    life: [0.4, 0.9],
+    size: 0.025,
+    maxPx: 2,
+    streak: 0.03,
+    blend: 'half',
+    gravity: 14,
+    drag: 0.4,
+    onFloor: 'die',
+    cap: 240,
+  }),
+  // ... and a little white spray over the bigger splashes, gone in a moment.
+  defineParticle({
+    id: 'water-spray',
+    colors: [{ ramp: 'steel', from: 24, to: 20 }],
+    life: [0.25, 0.5],
+    size: 0.12,
+    grow: 2.2,
+    maxPx: 16,
+    shape: 'disc',
+    blend: 'half',
+    fade: true,
+    alpha: 0.8,
+    gravity: 3,
+    drag: 2.5,
+    onFloor: 'die',
+    cap: 30,
+  }),
   // Soot in the air over a works (a level's `weather`, Mission 5): dark
   // flakes a little bigger than dust, sinking at 0.1 units a second.
   // See-through (Mark, 2026-11-14: solid black was heavy-handed): each

@@ -182,6 +182,12 @@ const ANIMATED = {
   'imp-computer': { frames: 3, fps: 3 },
 };
 
+/**
+ * Water to wade in, `depth` units deep (a texture's `wade`): bodies sink
+ * that far, strides slosh, shots and falls splash (src/content/explosions.js).
+ * 0.5 is about knee-deep on a trooper.
+ */
+const WATER = (depth) => ({ depth, step: 'wade-step', shot: 'water-hit', fall: 'water-fall' });
 export default [
   ...STATIC.map((id) => defineTexture({ id, src: `assets/textures/${id}.png` })),
   ...DESERT.map((id) => defineTexture({ id, src: `assets/textures/${id}.png`, fullbright: false })),
@@ -191,7 +197,7 @@ export default [
   ...[...GRIME, 'speeder-shadow'].map((id) => defineTexture({ id, src: `assets/textures/${id}.png`, grime: true })),
   ...AWNINGS.map((id) => defineTexture({ id, src: `assets/textures/${id}.png`, fullbright: false })),
   ...SPEEDER.map((id) => defineTexture({ id, src: `assets/textures/${id}.png`, fullbright: false })),
-  ...TOWN.map((id) => defineTexture({ id, src: `assets/custom/textures/${id}.png`, fullbright: false })),
+  ...TOWN.map((id) => defineTexture({ id, src: `assets/custom/textures/${id}.png`, fullbright: false, ...(id === 'water-murky' && { wade: WATER(0.5) }) })),
   ...CROW.map((id) => defineTexture({ id, src: `assets/custom/textures/${id}.png`, fullbright: false })),
   defineTexture({ id: 'crow-engine', src: 'assets/custom/textures/crow-engine.png' }),
   ...TOWN_FENCES.map((id) => defineTexture({ id, src: `assets/custom/textures/${id}.png`, fence: true, fullbright: false })),
@@ -199,12 +205,12 @@ export default [
   ...STATION.map((id) => defineTexture({ id, src: `assets/custom/textures/${id}.png`, fullbright: false })),
   ...STATION_GLOW.map((id) => defineTexture({ id, src: `assets/custom/textures/${id}.png` })),
   ...STATION_FENCES.map((id) => defineTexture({ id, src: `assets/custom/textures/${id}.png`, fence: true })),
-  // The harbour's water goes east on the wind; the same picture lies still
-  // in a ship's bilge. The compactor's sludge (derive.mjs, ds-sludge)
-  // creeps.
-  ...CORELLIA.map((id) => defineTexture({ id, src: `assets/custom/textures/${id}.png`, fullbright: false, ...(id === 'harbour-water' && { scroll: [0.35, 0.1] }) })),
-  defineTexture({ id: 'bilge-water', src: 'assets/custom/textures/harbour-water.png', fullbright: false }),
-  defineTexture({ id: 'sludge', src: 'assets/custom/textures/ds-sludge.png', fullbright: false, scroll: [0.12, 0.05] }),
+  // The harbour's water goes east on the wind (deep: up to the chest); the
+  // same picture lies still in a ship's bilge. The compactor's sludge
+  // (derive.mjs, ds-sludge) creeps, thigh-deep.
+  ...CORELLIA.map((id) => defineTexture({ id, src: `assets/custom/textures/${id}.png`, fullbright: false, ...(id === 'harbour-water' && { scroll: [0.35, 0.1], wade: WATER(0.9) }) })),
+  defineTexture({ id: 'bilge-water', src: 'assets/custom/textures/harbour-water.png', fullbright: false, wade: WATER(0.4) }),
+  defineTexture({ id: 'sludge', src: 'assets/custom/textures/ds-sludge.png', fullbright: false, scroll: [0.12, 0.05], wade: WATER(0.6) }),
   ...CORELLIA_GLOW.map((id) => defineTexture({ id, src: `assets/custom/textures/${id}.png` })),
   ...CORELLIA_DECALS.map((id) => defineTexture({ id, src: `assets/custom/textures/${id}.png`, decal: true, fullbright: false })),
   ...GARRISON.map((id) => defineTexture({ id, src: `assets/custom/textures/${id}.png`, fullbright: false })),
@@ -213,7 +219,7 @@ export default [
   defineTexture({ id: 'gar-railing', src: 'assets/custom/textures/gar-railing.png', fence: true, fullbright: false }),
   defineTexture({ id: 'sign-bottoms', src: 'assets/custom/textures/sign-bottoms.png', decal: true }),
   ...YAVIN.map((id) => defineTexture({ id, src: `assets/custom/textures/${id}.png`, fullbright: false })),
-  defineTexture({ id: 'yavin-water', src: 'assets/custom/textures/yavin-water.png', fullbright: false, scroll: [0.4, 0] }),
+  defineTexture({ id: 'yavin-water', src: 'assets/custom/textures/yavin-water.png', fullbright: false, scroll: [0.4, 0], wade: WATER(0.5) }),
   ...JUNGLE.map((id) => defineTexture({ id, src: `assets/textures/${id}.png`, fullbright: false })),
   defineTexture({ id: 'leaves-fence', src: 'assets/textures/leaves.png', fence: true, fullbright: false }),
   defineTexture({ id: 'sky-yavin', src: 'assets/custom/textures/sky-yavin.png', sky: true }),

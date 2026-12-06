@@ -28,6 +28,23 @@ MODDING.md, if content authors need it). Keep this file short.
 
 These need Mark to try something, or to decide. Don't start them without him.
 
+- **Wading** (`?map=m0`, the river at the start; 2026-12-06). Water is
+  a floor texture's `wade` now (MODDING.md, *Water to wade in*): you,
+  troopers and villagers stand in it up to its depth, drawn lower and cut
+  off at the surface; your eye goes down too, and shots go where the
+  body shows. Strides splash every 0.42 s (0.3 running) with a slosh,
+  stepping in splashes, a jump or fall into it throws up a bigger one
+  (Dark Forces' SPLASH1 on the hosted site), as does a body dropping
+  dead in it (the dead lie half as deep). Shots that come down in it
+  splash instead of puffing. Depths: Yavin's water and the Homestead's
+  reservoir 0.5 (knee-deep on a trooper), the harbour 0.9, the bilge
+  0.4, the compactor's sludge 0.6. Checked in snapshots and tests only:
+  nobody has heard the slosh (synthesized; there's no short wading
+  sound in the Dark Forces rips) or seen the splashes move. To judge:
+  the depths, how the cut at the surface reads (a hard line, no ripple
+  round the legs), the splashes' size, the sounds, and whether wading
+  should slow you down (it doesn't).
+
 - **Yavin 4, after your first play** (`?map=m0`, 2026-12-05;
   `docs/mission0.md`). From your notes: one way through the jungle (the
   river a short stretch, the ravine by the trunk only, the shrine the
@@ -1970,12 +1987,6 @@ to work out the Yavin kit before mapping the whole flow. The design is
       leafy strands from its rooms' ceilings and down their walls, long
       ones spilling over its tiers outside. Hangings' cap 4096 to 8192
       points (6817 used).
-- [ ] Water (Mark, 2026-12-06): wading should look and sound like it.
-      Enemies (and the player's view) sit lower in water, by its depth;
-      splashes where something walks or falls in, or a shot hits it;
-      water footstep sounds. Engine-wide (Mission 0's river and swamp
-      first): a tile's water depth, the things' draw offset, a splash
-      particle and a footstep sound per floor kind.
 - [ ] Waiting on Mark: playing the rework (above). Then, from his notes:
 - [ ] Sound: the jungle's birds and insects (the engine has no looping
       ambient sound yet).

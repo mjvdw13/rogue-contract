@@ -1,4 +1,5 @@
 import { buildLevel } from './level.js';
+import { waterThink } from './water.js';
 import { F_SECRET, F_DAMAGE, F_EXIT, F_USE } from './tilemap.js';
 import { Backdrop } from './backdrop.js';
 import { initNpc, npcThink, npcReact, npcPain } from '../things/npc.js';
@@ -1012,7 +1013,10 @@ export class World {
     const pt = this.player;
     // A spectator (the title's flight) is placed from outside: it doesn't
     // move itself, step on triggers or pick things up.
-    if (!this.settings.spectator) playerThink(this, pt, input, dt, this.settings);
+    if (!this.settings.spectator) {
+      playerThink(this, pt, input, dt, this.settings);
+      if (!pt.player.noclip) waterThink(this, pt, dt);
+    }
     pt.health = pt.player.health;
     if (!pt.player.dead && !this.settings.spectator) {
       this._playerTile();
@@ -1027,6 +1031,7 @@ export class World {
         case 'monster':
           monsterThink(this, t, dt);
           this.fall(t, dt);
+          waterThink(this, t, dt);
           corpseThink(this, t, dt);
           break;
         case 'projectile':
@@ -1039,6 +1044,7 @@ export class World {
           applyMomentum(this, t, dt);
           npcThink(this, t, dt);
           this.fall(t, dt);
+          waterThink(this, t, dt);
           break;
         default:
           if (t.def.spin) t.angle += t.def.spin * dt;

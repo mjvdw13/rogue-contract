@@ -302,6 +302,28 @@ export default [
   // A soft push off the ground, and the old landing grunt.
   defineSound({ id: 'player-jump', synth: { ...burst(0.12, [1500, 400], 0.3), attack: 0.01, layers: [thump(90, 60, 0.08, 0.25)] }, pitchVariance: 0.06 }),
   defineSound({ id: 'player-land', synth: oof }),
+  // Water (a floor texture's `wade` splashes, src/content/explosions.js): a
+  // stride sloshing through it, a soft rush with a bubble in it ...
+  defineSound({
+    id: 'wade-step',
+    synth: {
+      wave: 'noise', duration: 0.28, attack: 0.03, release: 0.22, lowpass: [1800, 450], volume: 0.32,
+      layers: [{ wave: 'sine', freq: 320, freqEnd: 560, duration: 0.07, attack: 0.005, release: 0.05, volume: 0.1 }],
+    },
+    pitchVariance: 0.15,
+  }),
+  // ... a shot coming down on it: a sharp plip ...
+  defineSound({
+    id: 'water-hit',
+    synth: { ...burst(0.14, [5000, 1200], 0.3), layers: [{ wave: 'sine', freq: 650, freqEnd: 1200, duration: 0.06, attack: 0.002, release: 0.05, volume: 0.15 }] },
+    pitchVariance: 0.12,
+  }),
+  // ... and something landing in it: a heavy splash (Dark Forces' SPLASH1 in the hosted game).
+  defineSound({
+    id: 'splash-in',
+    synth: { wave: 'noise', duration: 0.7, attack: 0.005, release: 0.6, lowpass: [4000, 500], volume: 0.55, layers: [thump(120, 50, 0.25, 0.35)] },
+    pitchVariance: 0.08,
+  }),
   defineSound({
     id: 'player-death',
     synth: {

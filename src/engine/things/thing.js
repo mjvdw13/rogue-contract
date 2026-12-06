@@ -52,6 +52,16 @@ export class Thing extends Animated {
     this.owner = null;
     this.dropped = false;
     this.player = null;
+    /** How deep it stands in water: drawn this much lower, cut at the surface, its hit box this much shorter (world/water.js). */
+    this.wade = 0;
+    /** Wading's own state: seconds since the last splashing stride, since dying in water (-1: splashed), and whether it was in last tick. */
+    this.wadeTime = 0;
+    this.wadeDead = 0;
+    this.wasIn = false;
+    /** Where it was last tick, for its speed through the water (undefined until its first). */
+    this.wadeX = undefined;
+    this.wadeY = undefined;
+    this.wadeZ = undefined;
   }
 
   distanceTo(other) {

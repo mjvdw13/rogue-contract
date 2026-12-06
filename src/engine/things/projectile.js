@@ -5,6 +5,7 @@ import { aimAttack, missileZ } from '../combat/aim.js';
 import { blocksShots, overlap } from './shape.js';
 import { blastReach } from '../combat/damage.js';
 import { lineOfSight3D } from '../world/physics.js';
+import { shotSplash } from '../world/water.js';
 
 const STEP = 0.2;
 /** A projectile's z is its centre; it bursts this close to a floor or ceiling. */
@@ -74,9 +75,9 @@ function nearEnemy(world, p, x, y, z) {
     if (t === owner || !t.shootable || t.dead || t.removed) continue;
     if (owner?.kind === 'monster' ? t.kind !== 'player' : t.kind !== 'monster' && t.kind !== 'npc') continue;
     const across = Math.max(0, Math.hypot(t.x - x, t.y - y) - t.radius);
-    const vertical = Math.max(0, t.z - z, z - t.z - t.height);
+    const vertical = Math.max(0, t.z - z, z - t.z - t.height + t.wade);
     const d = Math.hypot(across, vertical);
-    if (d >= p.nearD || !lineOfSight3D(world.map, x, y, z, t.x, t.y, t.z + t.height / 2)) continue;
+    if (d >= p.nearD || !lineOfSight3D(world.map, x, y, z, t.x, t.y, t.z + (t.height - t.wade) / 2)) continue;
     p.near = t;
     p.nearD = d;
   }
@@ -177,7 +178,7 @@ function bounceThink(world, p, dt) {
     for (const t of world.things) {
       if (t === p || t === p.owner || !t.shootable || t.dead || t.removed) continue;
       if (t.model ? overlap(t, nx, ny, p.radius) <= 0 : (t.x - nx) ** 2 + (t.y - ny) ** 2 > (t.radius + p.radius) ** 2) continue;
-      if (nz < t.z - p.radius || nz > t.z + t.height + p.radius) continue;
+      if (nz < t.z - p.radius || nz > t.z + t.height - t.wade + p.radius) continue;
       p.x = nx;
       p.y = ny;
       p.z = nz;
@@ -239,6 +240,8 @@ export function projectileThink(world, p, dt) {
         p.x = nx;
         p.y = ny;
         p.z = up ? ceil - CLEARANCE : floor + CLEARANCE;
+        // Down into water: a splash as well.
+        if (!up) shotSplash(world, p.x, p.y, floor);
       }
       explode(world, p, null, face, face ? null : [0, 0, up ? -1 : 1]);
       return;
@@ -248,12 +251,12 @@ export function projectileThink(world, p, dt) {
       if (!t.shootable) {
         // Solid model scenery: a burst against it, no damage.
         if (!blocksShots(t) || overlap(t, nx, ny, p.radius) <= 0) continue;
-        if (nz < t.z - p.radius || nz > t.z + t.height + p.radius) continue;
+        if (nz < t.z - p.radius || nz > t.z + t.height - t.wade + p.radius) continue;
         explode(world, p, null, true);
         return;
       }
       if (t.model ? overlap(t, nx, ny, p.radius) <= 0 : (t.x - nx) ** 2 + (t.y - ny) ** 2 > (t.radius + p.radius) ** 2) continue;
-      if (nz < t.z - p.radius || nz > t.z + t.height + p.radius) continue;
+      if (nz < t.z - p.radius || nz > t.z + t.height - t.wade + p.radius) continue;
       const owner = p.owner;
       // Monsters are immune to their own species' projectiles (as in Doom).
       const sameKind = owner && owner.kind === 'monster' && t.kind === 'monster' && t.def.id === owner.def.id;

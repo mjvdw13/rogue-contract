@@ -5,6 +5,9 @@ import { addSources } from './lightsources.js';
 import { makeDecal, addDecal } from './decals.js';
 import { checkBackdrop } from './backdrop.js';
 
+/** The deepest water a body wades in (units): deeper, it would be swimming. */
+export const MAX_WADE = 1.2;
+
 /** Glyphs in the `things` layer that place the player start, with facing. */
 export const PLAYER_START_GLYPHS = { '^': 90, '>': 0, v: 270, '<': 180 };
 
@@ -71,6 +74,12 @@ export function buildLevel(registry, level, opts = {}) {
   const skill = opts.skill ?? 3;
   const slot = opts.textureSlot ?? (() => 0);
   const { tiles: legend, things: thingLegend } = resolveLegend(registry, level);
+  /** The index of a water texture's `wade` in map.wadeSpecs (each one once). */
+  const wadeKind = (spec) => {
+    let k = map.wadeSpecs.indexOf(spec);
+    if (k < 0) k = map.wadeSpecs.push(spec) - 1;
+    return k;
+  };
   const defaults = { floor: undefined, ceiling: undefined, light: 160, ...(level.defaults ?? {}) };
   const step = level.heightStep ?? 0.25;
   const base = level.heightBase ?? 0;
@@ -206,6 +215,17 @@ export function buildLevel(registry, level, opts = {}) {
       const floor = e.floor ?? defaults.floor;
       const ceiling = e.ceiling ?? defaults.ceiling;
       if (floor) map.floorTex[i] = slot(floor);
+      // Water to wade in: the floor texture's `wade`, its depth changed by the tile's own.
+      const wade = floor ? registry.textures?.get(floor)?.wade : null;
+      if (e.wade !== undefined && !(typeof e.wade === 'number' && e.wade >= 0 && e.wade <= MAX_WADE)) {
+        errors.push(`Tile (${x}, ${y}): "wade" is the water's depth, 0 to ${MAX_WADE}`);
+      } else {
+        const depth = e.wade ?? wade?.depth ?? 0;
+        if (depth > 0) {
+          map.wade[i] = depth;
+          if (wade) map.wadeKind[i] = wadeKind(wade);
+        }
+      }
       if (ceiling === 'sky') map.flags[i] |= F_SKY;
       else if (ceiling) map.ceilTex[i] = slot(ceiling);
       map.floorZ[i] = heightOverride(level.floorHeights, x, y) ?? e.floorZ ?? defaults.floorZ ?? 0;

@@ -1,4 +1,4 @@
-import { buildLevel } from './world/level.js';
+import { buildLevel, MAX_WADE } from './world/level.js';
 import { F_EXIT, F_SOLID, F_VOID, LIGHT_FX } from './world/tilemap.js';
 import { BUILTIN_ACTION_NAMES } from './world/actions.js';
 import { blockedByMap, lineOfSight } from './world/physics.js';
@@ -210,6 +210,21 @@ export function validateContent(reg) {
   const checkExplosion = (owner, id) => {
     if (id !== undefined && !reg.explosions?.has(id)) err(`${owner}: unknown explosion "${id}"`);
   };
+
+  // Water to wade in (world/water.js): its depth and its splashes.
+  for (const t of reg.textures.values()) {
+    if (t.wade === undefined) continue;
+    const owner = `Texture "${t.id}" wade`;
+    const w = t.wade;
+    if (!w || typeof w !== 'object') {
+      err(`${owner}: must be { depth, step, shot, fall }`);
+      continue;
+    }
+    if (!(typeof w.depth === 'number' && w.depth > 0 && w.depth <= MAX_WADE)) err(`${owner}: "depth" is how deep bodies stand in it, above 0 and at most ${MAX_WADE}`);
+    for (const k of Object.keys(w)) if (!['depth', 'step', 'shot', 'fall'].includes(k)) err(`${owner}: unknown field "${k}" (depth, step, shot, fall)`);
+    for (const k of ['step', 'shot', 'fall']) checkExplosion(`${owner} ${k}`, w[k]);
+    if (t.sky || t.fence || t.decal) err(`${owner}: only a floor's texture is water`);
+  }
 
   for (const e of reg.explosions?.values() ?? []) {
     const owner = `explosion "${e.id}"`;

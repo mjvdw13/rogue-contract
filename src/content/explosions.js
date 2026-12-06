@@ -116,4 +116,30 @@ export default [
       { type: 'debris', count: 3, speed: [3, 6] },
     ],
   }),
+  // Water (a floor texture's `wade`): a stride splashing through it, a
+  // sound and a few drops round the feet ...
+  defineExplosion({
+    id: 'wade-step',
+    sound: 'wade-step',
+    particles: [{ type: 'water-drop', count: 6, speed: [0.8, 2], radius: 0.3, dir: 'up', spread: 0.7 }],
+  }),
+  // ... a shot coming down on it: a spout of drops straight up ...
+  defineExplosion({
+    id: 'water-hit',
+    sound: 'water-hit',
+    particles: [
+      { type: 'water-drop', count: 12, speed: [1.5, 4], dir: 'up', spread: 0.35 },
+      { type: 'water-spray', count: 2, speed: [0.3, 0.8], dir: 'up', spread: 0.5 },
+    ],
+  }),
+  // ... and something coming down into it from a jump or a fall, or
+  // dropping dead in it: a sheet of drops all round and spray.
+  defineExplosion({
+    id: 'water-fall',
+    sound: 'splash-in',
+    particles: [
+      { type: 'water-drop', count: 28, speed: [1.5, 4.5], radius: 0.4, dir: 'up', spread: 0.8 },
+      { type: 'water-spray', count: 6, speed: [0.5, 1.5], radius: 0.3, dir: 'up', spread: 0.7 },
+    ],
+  }),
 ];

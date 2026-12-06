@@ -16,7 +16,8 @@ const FUZZ = [1, -1, 1, -1, 1, 1, -1, 1, 1, -1, 1, 1, 1, -1, 1, 1, 1, -1, -1, -1
  * A thing is drawable when it has `sheet` (a Sheet), `frame` (index) and
  * position x/y/z. When its animation has `views`, the frame is the one seen
  * from the camera, given the thing's `angle` (things/anim.js `viewOf`).
- * Optional: `fullbright` (current frame glows), `flipX`,
+ * Optional: `fullbright` (current frame glows), `flipX`, `wade` (stands
+ * that deep in water: drawn that much lower, cut off at the surface),
  * `def.scale`, `def.renderStyle` ('normal' | 'fuzz'). A frame's `glint` pixels
  * brighten with the glint light (`map.glintmap`) where the thing stands.
  * With `writeDepth` (and a valid view.mdepth), each pixel drawn records its
@@ -71,9 +72,12 @@ export function drawSprites(view, things, map, fb, fbW, colormaps, skip, writeDe
     const screenX = (W / 2) * (1 + t._tx / depth);
     const left = screenX - spriteW / 2;
     // Projectiles hang centred on their z; everything else stands on it.
-    const z = t.kind === 'projectile' ? t.z - (frame.h * scale) / 2 : (t.z ?? 0) + (t.bobZ ?? 0);
+    // A body wading in water stands `wade` lower, cut off at the surface (its feet's height).
+    const sink = t.wade || 0;
+    const z = t.kind === 'projectile' ? t.z - (frame.h * scale) / 2 : (t.z ?? 0) + (t.bobZ ?? 0) - sink;
     const bottom = horizon + ((camZ - z) * fy) / depth;
     const top = bottom - spriteH;
+    const cut = sink > 0 ? Math.ceil(bottom - (sink * fy) / depth - 0.5) : H;
 
     let x0 = Math.ceil(left - 0.5);
     let x1 = Math.ceil(left + spriteW - 0.5);
@@ -135,6 +139,7 @@ export function drawSprites(view, things, map, fb, fbW, colormaps, skip, writeDe
         let y1 = Math.ceil(top + (cb + 1) / texScaleY - 0.5);
         if (y0 < winTop) y0 = winTop;
         if (y1 > winBot) y1 = winBot;
+        if (y1 > cut) y1 = cut;
         for (let y = y0; y < y1; y++) {
           let ty = ((y + 0.5 - top) * texScaleY) | 0;
           if (ty >= fh) ty = fh - 1;

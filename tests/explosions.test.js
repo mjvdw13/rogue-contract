@@ -121,7 +121,8 @@ test('an explosion throws its bursts now, after their delay, or spread over a wh
 });
 
 test('a shake jolts the view near it, not your aim, and dies away; the bigger the style, the harder', () => {
-  const amount = Object.fromEntries(content.explosions.map((e) => [e.id, e.shake?.amount ?? 0]));
+  // (The blasts, with a flash: water's splashes have none and shake nothing.)
+  const amount = Object.fromEntries(content.explosions.filter((e) => e.light).map((e) => [e.id, e.shake?.amount ?? 0]));
   const order = ['extra-large', 'large', 'concussion', 'small', 'dirt', 'secondary', 'sparks'];
   assert.deepEqual(Object.keys(amount).sort(), [...order].sort());
   assert.equal(amount['extra-large'], 1);

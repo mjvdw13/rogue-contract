@@ -163,7 +163,14 @@ export function normalizeAttack(spec) {
  * `scroll: [x, y]` (tiles a second, toward the map's east and south) moves
  * the picture across the floors and ceilings it's on: water with a
  * current, sludge creeping. Walls and models show it still.
- * @param {{id:string, src:string, frames?:number, fps?:number, sky?:boolean, fence?:boolean, decal?:boolean, grime?:boolean, scroll?:[number,number]}} def
+ * `wade: { depth, step, shot, fall }` makes a floor water to wade in
+ * (world/water.js): the player, monsters and characters standing on it sink
+ * `depth` units into it (the floor drawn is the surface), and set off the
+ * explosion `step` at a stride, `shot` where a shot comes down on it and
+ * `fall` where they come down into it fast or drop dead in it (`step` if
+ * it has none). A tile's own `wade` changes the depth.
+ * @param {{id:string, src:string, frames?:number, fps?:number, sky?:boolean, fence?:boolean, decal?:boolean, grime?:boolean, scroll?:[number,number],
+ *   wade?:{depth:number, step?:string, shot?:string, fall?:string}}} def
  */
 export function defineTexture(def) {
   requireId(def, 'Texture');
