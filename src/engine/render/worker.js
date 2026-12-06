@@ -101,7 +101,7 @@ function drawThings(f, W, size) {
   const n = f.models.n;
   things.length = n;
   for (let k = 0, o = 0; k < n; k++, o += THING) {
-    const t = (things[k] ??= { model: null, x: 0, y: 0, z: 0, angle: 0, bobZ: 0, bobRoll: 0, def: { scale: 1 }, fixedLight: -1 });
+    const t = (things[k] ??= { model: null, x: 0, y: 0, z: 0, angle: 0, bobZ: 0, bobRoll: 0, def: { scale: 1 }, fixedLight: -1, swayX: 0, swayY: 0 });
     t.model = models[p[o]];
     t.x = p[o + 1];
     t.y = p[o + 2];
@@ -111,6 +111,8 @@ function drawThings(f, W, size) {
     t.bobRoll = p[o + 6];
     t.def.scale = p[o + 7];
     t.fixedLight = p[o + 8];
+    t.swayX = p[o + 9];
+    t.swayY = p[o + 10];
   }
   const msize = ctl[MCHUNK];
   for (;;) {

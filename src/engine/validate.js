@@ -337,6 +337,9 @@ export function validateContent(reg) {
       if (t.health > 0 && !t.anims.death) warn(`${owner}: can be hurt but has no "death" animation (it vanishes when killed)`);
     }
     if (t.kind === 'decoration' && typeof t.fixed !== 'boolean') err(`${owner}: fixed must be true or false`);
+    if (t.kind === 'decoration' && t.sway !== undefined && !(t.sway && t.sway.amount >= 0 && t.sway.period > 0 && Object.keys(t.sway).every((k) => k === 'amount' || k === 'period'))) {
+      err(`${owner}: "sway" needs an "amount" of 0 or more (units at its top) and a "period" above 0 (seconds), and nothing else`);
+    }
     if (t.kind === 'decoration' && t.bob !== undefined && !(t.bob && t.bob.height >= 0 && t.bob.period > 0 && (t.bob.roll ?? 0) >= 0)) {
       err(`${owner}: "bob" needs a "height" of 0 or more, a "period" above 0 (seconds) and a "roll" of 0 or more (degrees)`);
     }

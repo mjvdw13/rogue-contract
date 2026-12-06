@@ -200,9 +200,15 @@ export default [
   defineDecoration({ id: 'barricade-worn', model: 'barricade-worn', solid: true, height: 1.15 }),
   // Yavin 4's jungle (models/jungle.js): ferns and bushes you push through,
   // a Massassi tree's roots round its trunk (the trunk is tiles), the
-  // canopy high overhead, and a fallen trunk that blocks the way.
-  ...Object.keys({ ...JUNGLE.ferns, ...JUNGLE.bushes }).map((id) => defineDecoration({ id, model: id, fixed: true })),
-  ...['tree-roots', 'tree-roots-big', 'canopy-a', 'canopy-b', 'crown', 'crown-big'].map((id) => defineDecoration({ id, model: id, fixed: true })),
+  // canopy high overhead, and a fallen trunk that blocks the way. The
+  // leaves sway in the wind (Mark, 2026-12-05: foliage that moves like
+  // the cloth): ferns quick and light, bushes stiffer, the crowns and the
+  // canopy slow and wide.
+  ...Object.keys(JUNGLE.ferns).map((id) => defineDecoration({ id, model: id, fixed: true, sway: { amount: 0.14, period: 2.6 } })),
+  ...Object.keys(JUNGLE.bushes).map((id) => defineDecoration({ id, model: id, fixed: true, sway: { amount: 0.08, period: 3.2 } })),
+  ...['crown', 'crown-big'].map((id) => defineDecoration({ id, model: id, fixed: true, sway: { amount: 0.3, period: 4.5 } })),
+  ...['canopy-a', 'canopy-b'].map((id) => defineDecoration({ id, model: id, fixed: true, sway: { amount: 0.2, period: 5.5 } })),
+  ...['tree-roots', 'tree-roots-big'].map((id) => defineDecoration({ id, model: id, fixed: true })),
   defineDecoration({ id: 'log', model: 'log', solid: true, height: JUNGLE.log.radius * 1.85, fixed: true }),
   defineDecoration({ id: 'boulder-large', model: 'boulder-large', solid: true, height: 1.8 }),
   defineDecoration({ id: 'boulder-small', model: 'boulder-small', solid: true, height: 0.8 }),

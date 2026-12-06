@@ -77,8 +77,8 @@ export function drawModels(view, things, map, textures, fb, fbW, colormaps, skip
     const model = t.model;
     if (!model || t === skip || t.removed || t.hidden) continue;
     const s = t.def?.scale ?? 1;
-    // Cull on the bounding cylinder.
-    const r = model.radius * s;
+    // Cull on the bounding cylinder (widened by a sway's lean).
+    const r = model.radius * s + Math.abs(t.swayX ?? 0) + Math.abs(t.swayY ?? 0);
     const cdx = t.x - px;
     const cdy = t.y - py;
     const cDepth = invDet * (-planeY * cdx + planeX * cdy);
@@ -152,15 +152,26 @@ export function drawModels(view, things, map, textures, fb, fbW, colormaps, skip
     // (It rolls `bobRoll` about its long axis, through its base.)
     const rc = Math.cos(t.bobRoll ?? 0);
     const rs = Math.sin(t.bobRoll ?? 0);
+    // (A swaying thing, `sway`, leans `swayX`, `swayY` at its top, less
+    // further down: by the square of a point's height over its top's, so
+    // its foot stays put and it bends.)
+    const swx = t.swayX ?? 0;
+    const swy = t.swayY ?? 0;
+    const swk = (swx !== 0 || swy !== 0) && model.zMax > 0 ? 1 / (model.zMax * s) : 0;
     const vs = model.verts;
     for (let i = 0; i < nv; i++) {
       const mx = vs[i * 3] * s;
       const my0 = vs[i * 3 + 1] * s;
       const mz0 = vs[i * 3 + 2] * s;
       const my = my0 * rc - mz0 * rs;
-      const wx = t.x + mx * c - my * sn;
-      const wy = t.y + mx * sn + my * c;
+      let wx = t.x + mx * c - my * sn;
+      let wy = t.y + mx * sn + my * c;
       const wz = tz + my0 * rs + mz0 * rc;
+      if (swk !== 0 && mz0 > 0) {
+        const h = mz0 * swk;
+        wx += swx * h * h;
+        wy += swy * h * h;
+      }
       worldX[i] = wx;
       worldY[i] = wy;
       worldZ[i] = wz;

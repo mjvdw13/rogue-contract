@@ -464,6 +464,12 @@ export function defineItem(def) {
  * speeder), and `roll` sways a model side to side, that many degrees either
  * way, a quarter swing ahead of the rise: drawn only, so it collides where it stands, and a model's grime
  * faces (its shadow) stay on the ground.
+ * `sway: { amount, period }` bends a model in the wind (a fern, a bush, a
+ * crown of leaves): its top swings `amount` units either way over
+ * `period` seconds along the level's wind, less further down (by the
+ * square of the height), its foot still; neighbours swing a little apart,
+ * and in a gust it swings further and leans downwind. Drawn only.
+ * None by default.
  * `emit` is a list of bursts it gives off while it stands (things/emit.js):
  * each a BurstSpec (and `radius`, how far from its spot each particle may
  * start) every `every` seconds (or [min, max]), from `at` ([x, y, z] in its
@@ -475,7 +481,7 @@ export function defineItem(def) {
  * None by default.
  * @param {{id:string, glyph?:string, sheet:SheetSpec, anims?:Record<string,AnimSpec>, solid?:boolean,
  *   radius?:number, height?:number, z?:number, hanging?:boolean, fixed?:boolean, health?:number,
- *   spin?:number, bob?:{height:number, period:number, roll?:number},
+ *   spin?:number, bob?:{height:number, period:number, roll?:number}, sway?:{amount:number, period:number},
  *   emit?:(BurstSpec & {every:number|[number,number], at?:[number,number,number], radius?:number, sound?:string, if?:string|string[], unless?:string|string[], bob?:boolean})[],
  *   explode?:{radius:number, damage:number, sound?:string}}} def
  */

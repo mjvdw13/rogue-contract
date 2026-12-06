@@ -102,6 +102,40 @@ function bobAt(t, time) {
   return height * Math.sin(a);
 }
 
+/**
+ * How far a swaying decoration (`sway: { amount, period }`) leans at its
+ * top at `time`, as t.swayX and t.swayY (units): a swing of `amount`
+ * either way over `period` seconds, along the level's wind (east with
+ * none), its phase travelling with the wind so neighbours move a little
+ * apart, as a gust crosses a field; in a full gust (the weather's `gust`,
+ * 0 to 1) it swings half as far again, leaning downwind, never back past
+ * upright.
+ */
+function swayAt(t, time, weather) {
+  const { amount, period } = t.def.sway;
+  const w = weather?.wind;
+  let dx = 1;
+  let dy = 0;
+  if (w && (w[0] || w[1])) {
+    const l = Math.hypot(w[0], w[1]);
+    dx = w[0] / l;
+    dy = w[1] / l;
+  }
+  if (t.swayPhase === undefined) {
+    const k = Math.sin(t.x * 12.9898 + t.y * 78.233) * 43758.5453;
+    t.swayPhase = (k - Math.floor(k)) * 0.35;
+  }
+  const g = weather ? weather.gust : 0;
+  // (Along the wind, a wave a dozen tiles long; plus each one's own bit.)
+  const a = (time / period - (t.x * dx + t.y * dy) / 12 + t.swayPhase) * Math.PI * 2;
+  // (In a full gust it swings half as far again round a lean as big, so
+  // never back past upright.)
+  const sw = Math.sin(a);
+  const lean = amount * (sw + g * 1.5 * (1 + sw) - g * sw);
+  t.swayX = dx * lean;
+  t.swayY = dy * lean;
+}
+
 export class World {
   /**
    * @param {{registry:any, assets?:any, audio?:any, rng:any, settings?:any, hooks?:any}} services
@@ -1009,6 +1043,7 @@ export class World {
         default:
           if (t.def.spin) t.angle += t.def.spin * dt;
           if (t.def.bob) t.bobZ = bobAt(t, this.time);
+          if (t.def.sway) swayAt(t, this.time, this.weather);
           applyMomentum(this, t, dt);
           this.fall(t, dt);
           t.stepAnim(dt);

@@ -433,6 +433,14 @@ be added with `definePickup` (see *Custom behaviour*).
   floats, like the `moldy-crow`. Bobbing is drawn only: the thing collides and stops shots
   where it stands, each bobs at its own point in the swing, and a model's
   grime faces (its shadow) stay on the ground.
+  `sway: { amount, period }` bends a model in the wind, as the jungle's
+  ferns, bushes, crowns and canopy do (Mission 0): its top swings `amount`
+  units either way over `period` seconds along the level's wind (its
+  `weather.wind`; east with none), less further down by the square of
+  the height, so its foot stays put. Neighbours swing a little apart (a
+  wave along the wind, a dozen tiles long), and in a full gust it swings
+  half as far again and leans downwind, never back past upright. Drawn
+  only, like `bob`.
 - **Projectiles** are defined in `src/content/effects.js` with
   `defineProjectile({ id, sheet, anims: { fly, explode }, speed, damage, splash: { radius, damage }, gravity, sounds })`.
   Give one `bounce` to make it bounce instead of bursting on what it hits

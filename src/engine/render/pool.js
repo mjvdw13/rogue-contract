@@ -19,8 +19,8 @@ export const MCLAIM = 5;
 export const MCHUNK = 6;
 /** Chunks of model columns workers have drawn, ever (the tests look). */
 export const MWORKED = 7;
-/** Numbers a thing's place takes in a frame's message: model, x, y, z, angle, bobZ, bobRoll, scale, fixedLight. */
-export const THING = 9;
+/** Numbers a thing's place takes in a frame's message: model, x, y, z, angle, bobZ, bobRoll, scale, fixedLight, swayX, swayY. */
+export const THING = 11;
 export const ID_SHIFT = 12;
 export const CHUNK_MASK = (1 << ID_SHIFT) - 1;
 const ID_MASK = (1 << (31 - ID_SHIFT)) - 1;
@@ -228,6 +228,8 @@ export class WorldPool {
           p[o + 6] = t.bobRoll ?? 0;
           p[o + 7] = t.def?.scale ?? 1;
           p[o + 8] = t.fixedLight >= 0 ? t.fixedLight : -1;
+          p[o + 9] = t.swayX ?? 0;
+          p[o + 10] = t.swayY ?? 0;
           o += THING;
       }
     }

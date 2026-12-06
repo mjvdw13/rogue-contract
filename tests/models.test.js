@@ -267,6 +267,7 @@ const gameReg = new Registry({
     defineDecoration({ id: 'test-prop', model: 'terminal', radius: 0.55 }),
     defineDecoration({ id: 'test-prop-fixed', model: 'terminal', radius: 0.55, fixed: true }),
     defineDecoration({ id: 'test-bobber', model: 'terminal', fixed: true, bob: { height: 0.1, period: 2 } }),
+    defineDecoration({ id: 'test-fern', model: 'terminal', fixed: true, sway: { amount: 0.2, period: 2 } }),
   ],
 });
 const arena = room(['############', ...Array(9).fill('#..........#'), '############'], [], { legend });
@@ -443,6 +444,48 @@ test('a rolling model is drawn tipped to one side', () => {
   const still = frame(open, [thing(square(), 5.5, 2.5)]);
   const rolled = frame(open, [thing(square(), 5.5, 2.5, { bobRoll: 0.3 })]);
   assert.notDeepEqual(rolled, still);
+});
+
+test('a swaying decoration swings along the wind, each at its own point, and leans downwind in a gust', () => {
+  const w = makeWorld(arena, { noMonsters: true, registry: gameReg });
+  const a = w.spawn('test-fern', 3.5, 3.5);
+  const b = w.spawn('test-fern', 7.5, 6.5);
+  const seen = [];
+  for (let i = 0; i < 90; i++) {
+    w.tick(1 / 30, mockInput());
+    seen.push(a.swayX);
+    assert.ok(Math.abs(a.swayY) < 1e-9, 'with no wind it swings east and west');
+    assert.equal(a.x, 3.5, 'its place stays put');
+  }
+  assert.ok(Math.max(...seen) > 0.15 && Math.min(...seen) < -0.15, 'it swings its amount either way over its period');
+  assert.notEqual(a.swayX.toFixed(3), b.swayX.toFixed(3), 'two of them are not in step');
+  // In a full gust it leans downwind, never back past upright.
+  w.weather = { gust: 1, wind: [0, 2, 0], update() {} };
+  for (let i = 0; i < 90; i++) {
+    w.tick(1 / 30, mockInput());
+    assert.ok(a.swayY >= -1e-9, 'a gust leans it downwind');
+    assert.ok(Math.abs(a.swayX) < 1e-9, 'along the wind');
+  }
+});
+
+test('a swaying model bends: its top is drawn aside, its foot where it was', () => {
+  const still = frame(open, [thing(square(), 5.5, 2.5)]);
+  const bent = frame(open, [thing(square(), 5.5, 2.5, { swayY: 0.4 })]);
+  const empty = frame(open, []);
+  // The square's left edge on the row at height z.
+  const edge = (fb, z) => {
+    const y = rowAt(z, 4);
+    for (let x = 0; x < view.W; x++) if (fb[at(x, y)] !== empty[at(x, y)]) return x;
+    return -1;
+  };
+  assert.ok(Math.abs(edge(bent, 0.05) - edge(still, 0.05)) <= 1, 'the foot stays');
+  assert.ok(Math.abs(edge(bent, 0.9) - edge(still, 0.9)) > 4, 'the top moves');
+});
+
+test('the validator checks a decoration\'s sway', () => {
+  const bad = defineDecoration({ id: 'bad-sway', model: 'terminal', sway: { amount: 0.1 } });
+  const { errors } = validateContent(new Registry({ ...content, things: [...content.things, bad] }));
+  assert.deepEqual(errors.filter((e) => e.includes('bad-sway')), ['decoration "bad-sway": "sway" needs an "amount" of 0 or more (units at its top) and a "period" above 0 (seconds), and nothing else']);
 });
 
 test('the validator checks a decoration\'s bob', () => {
