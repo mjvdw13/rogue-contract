@@ -102,7 +102,7 @@ const check = (cond, what) => {
     .then(() => true, () => false);
   check(started, 'NEW GAME starts the first level');
   const first = await p.evaluate(() => window.game.scene.level?.id);
-  check(first === 'm1', `the first level is Mos Eisley (got ${first})`);
+  check(first === 'm0', `the first level is Yavin 4, the prologue (got ${first})`);
   await p.close();
 }
 

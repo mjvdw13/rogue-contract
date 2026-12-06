@@ -11,18 +11,18 @@ import m5 from './m5.js';
 import sandbox from './sandbox.js';
 
 // The sandbox is a test map for the height engine (?map=sandbox), outside the
-// episode; so is Mission 0 (Yavin 4) while it's a slice.
+// episode. Mission 0 (Yavin 4) is the prologue, before Mos Eisley.
 export const levels = [m0, m1, m2, m3, m4, m5, sandbox];
 
 export const episodes = [
   defineEpisode({
     id: 'e1',
     name: strings.episodeName,
-    levels: ['m1', 'm2', 'm3', 'm4', 'm5'],
+    levels: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'],
     // Where each level is on the intermission picture: the first three on
-    // the planet in its bottom right (Tatooine), the station and Corellia
-    // out in space.
-    map: { spots: { m1: [232, 158], m2: [250, 128], m3: [284, 148], m4: [170, 70], m5: [70, 110] } },
+    // the planet in its bottom right (Tatooine), Yavin 4, the station and
+    // Corellia out in space (Yavin's spot has no planet drawn under it yet).
+    map: { spots: { m0: [126, 36], m1: [232, 158], m2: [250, 128], m3: [284, 148], m4: [170, 70], m5: [70, 110] } },
     finale: { text: strings.finale, background: 'intermission', endImage: 'title', endText: 'TO BE CONTINUED', music: 'title' },
   }),
 ];

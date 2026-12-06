@@ -28,16 +28,18 @@ MODDING.md, if content authors need it). Keep this file short.
 
 These need Mark to try something, or to decide. Don't start them without him.
 
-- **Yavin 4: the whole level planned** (2026-12-05; `docs/mission0.md`).
-  A prologue before Mos Eisley: the Alliance has just moved onto Yavin 4,
-  an Imperial survey team has a relay on an old temple's summit, and
-  Kyle goes from a river through the jungle (trail, ravine, their camp),
-  past a Rebel patrol pinned at a shrine, over a causeway, into the
-  temple (gallery, great hall, flooded undercroft) and up its light well
-  to the summit. 240 x 288, par 600, 15 areas in a chain. To judge: the
-  story (prologue or later; the commander's name), the flow and the
-  layout, before blocking it out. Still open from the slice (`?map=m0`):
-  the kit's look, and a green ramp in the palette.
+- **Yavin 4: the Old Temple, blocked out** (`?map=m0`, 2026-12-05;
+  `docs/mission0.md`). The prologue, now first in the episode (new game
+  starts here, then Mos Eisley). The whole route from the river to the
+  summit: the trail, the ravine (trunk or wade), the survey camp, the
+  shrine with the Rebel patrol (stand-in sprites), the terrace, the
+  causeway's gap or the swamp, the forecourt, the breach, the gallery,
+  the great hall, the flooded undercroft, the light well's three
+  flights, the generator room and the summit, where the uplink calls
+  the Crow and three troopers up the stair. Dodonna on the radio. To
+  judge: the route and its length (par 600), each area's shape, the
+  stand-in fights, and the look (the kit's greens are still open).
+  22.6 ms a frame at 640 x 400 (Mission 5: 19).
 
 - **Ready to play** (2026-12-04; the game without `?map=`). New game
   runs M1 to M5 in order (was only M3), then the finale; the
@@ -1929,45 +1931,39 @@ discs. New garrison textures from the Dark Forces pack (derive.mjs,
 A jungle level on Yavin 4: the Massassi trees, a stream, mist, the
 temple's stone, the gas giant in the sky. Mark: start with a small slice
 to work out the Yavin kit before mapping the whole flow. The design is
-`docs/mission0.md`; playable at `?map=m0`, not in the episode yet.
+`docs/mission0.md`; playable at `?map=m0`, and first in the episode.
 
 - [x] The slice: its design (`docs/mission0.md`), textures (derive.mjs
       `YAVIN`; tools/art `jungle.js`), models (`models/jungle.js`), the
       `vine` hanging, the map (`levels/m0.js`). Validates, tests pass,
       snapshots looked at.
-- [ ] Frame time: 25 ms on average at 640 x 400 (Mission 5: 19), models
-      6.8 of it: the foliage. Fewer, smaller canopy faces, or ferns as
-      sprites, before the full level.
+- [ ] Frame time, further: 22.6 ms (Mission 5: 19); the worst views
+      look past close bushes and ferns. Fewer, smaller faces, or ferns
+      as sprites.
 - [ ] The palette's greens (only `olive` and 4 `toxic`): a green ramp is
       a game-wide change for Mark to decide.
 - [x] The whole level's plan: story, flow, areas (`docs/mission0.md`).
-- [ ] Waiting on Mark: the plan, and the kit's look. Then, in order:
-- [ ] Frame time first (above): the full jungle is three times the slice.
-- [ ] Blockout, act by act, each a commit for Mark to walk: the jungle
-      (river, trail, ravine, camp), the temples' outsides (apron, shrine,
-      terrace, causeway and swamp, forecourt), the inside (breach,
-      gallery, hall, undercroft, light well, generator room, summit).
-      Stand-in fights; snapshots of each area; par by a timed route.
-- [ ] The temple over the canopy: check it shows from the sandbar (sky
-      60 over it, 16 over the jungle), as Mos Eisley's comm tower does.
-- [ ] Characters: a Rebel trooper sheet (Mark's); scout troopers or
-      stormtroopers; the patrol's lines; the commander on the radio.
-      Optional: friendlies that shoot back (engine).
-- [ ] Models: speeder bikes, prefab shelters, sensor tripod, field comm,
-      the relay mast and dish with its beacon, the cutting rig, work
-      lamps on stands, the Imperials' generator and cots, Massassi
-      carvings, rubble, the Great Temple on the horizon.
+- [x] Blockout, the whole route (Mark, 2026-12-05: prologue, Dodonna,
+      friendlies needn't fight). Stand-in fights; snapshots of each area.
+- [x] Frame time: trunks and canopy only near where you can stand
+      (28.6 to 22.6 ms). Worst views (57) still look past close bushes.
+- [x] Into the episode, first; the smoke test expects it.
+- [ ] Waiting on Mark: playing it (above). Then, from his notes:
+- [ ] Par by a timed route once the shape settles.
+- [ ] Characters: a Rebel trooper sheet (Mark's) for the patrol's
+      stand-ins; scout troopers or stormtroopers.
+- [ ] Models: speeder bikes at the trail's bend, a walkable fallen
+      trunk, prefab shelters (the camp's are blocks), a sensor tripod,
+      the cutting rig, Massassi carvings, rubble, the Great Temple on
+      the horizon. The relay is Mission 3's sensor mast and dish.
 - [ ] Textures: the temple's inside (darker, carved, from the DF pack),
       the waterfall (scrolling down a wall), the swamp's black water.
 - [ ] Light and air: mist on the river and swamp, shafts of daylight
-      inside, the beacon blinking.
+      inside.
 - [ ] Sound and music: birds and insects, the waterfall, a jungle track.
-- [ ] Fights and pickups by skill (a table, as `docs/mission3.md`), the
-      secrets' contents.
-- [ ] The opening and ending: the Crow over the river, the pickup on the
-      summit, the uplink console's trigger.
-- [ ] Into the episode: before Mission 1, its briefing, its spot on the
-      intermission picture, Mission 1's briefing to follow from it.
+- [ ] Fights and pickups by skill (a table, as `docs/mission3.md`).
+- [ ] Secret 3's niche behind a loose face (a secret door); the
+      intermission picture's Yavin under its spot.
 
 ## Small fixes and known rough edges
 
