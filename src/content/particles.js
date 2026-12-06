@@ -600,24 +600,37 @@ export default [
     splash: { type: 'rain-splash', count: 2, speed: [0.6, 1.5] },
     cap: 500,
   }),
-  // A jungle downpour on Yavin 4 (Mission 0; Mark, 2026-12-05: heavy
-  // rain): Corellia's rain with longer streaks, more of it in a smaller
-  // square round the player. Its cap leaves room under the 1000 points
-  // for the splashes and the fighting's sparks.
+  // The air of Yavin 4's jungle (a level's `weather`, Mission 0; Mark,
+  // 2026-12-05: lazy floating particles, not rain): pollen and seed fluff,
+  // pale specks that lighten what's behind them, hanging in the air on a
+  // breeze, sinking at 0.02 units a second (gravity over drag) ...
   defineParticle({
-    id: 'downpour',
-    colors: [['steel', 20]],
-    life: [1.1, 1.4],
-    size: 0.015,
+    id: 'pollen',
+    colors: [{ ramp: 'beige', from: 5, to: 7 }, { ramp: 'beige', from: 7, to: 5 }],
+    life: [6, 10],
+    size: 0.04,
     maxPx: 2,
-    streak: 0.14,
     blend: 'add',
-    gravity: 54,
-    drag: 3,
+    gravity: 0.012,
+    drag: 0.6,
     wind: 1,
     onFloor: 'die',
-    splash: { type: 'rain-splash', count: 2, speed: [0.6, 1.5] },
-    cap: 560,
+    cap: 400,
+  }),
+  // ... and a few motes that glow faintly green in the shade, drifting
+  // slower still (lit by nothing but themselves).
+  defineParticle({
+    id: 'jungle-mote',
+    colors: [{ ramp: 'glow-green', from: 0, to: 1 }, { ramp: 'glow-green', from: 1, to: 0 }],
+    life: [5, 9],
+    size: 0.025,
+    maxPx: 2,
+    blend: 'add',
+    fullbright: true,
+    gravity: -0.004,
+    drag: 0.8,
+    wind: 0.5,
+    cap: 80,
   }),
   defineParticle({
     id: 'rain-splash',

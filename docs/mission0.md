@@ -83,7 +83,8 @@ where to go (so: one way through, the other ways cut back to ways back
 up if you fall); the way into the temple and down into its depths
 "sublime"; the climb up the light well too much (so: short flights with
 rooms between, and their pad partway up, no summit); more weather and
-moving foliage (so: a downpour, and the leaves sway: `sway`).
+moving foliage (so: the leaves sway, `sway`; a downpour, which Mark then
+swapped for lazy floating pollen and glowing motes).
 
 - **The goal is named early and seen late.** The briefing and the
   camp's datapad name the relay; from the causeway on, its red beacon
@@ -97,8 +98,9 @@ moving foliage (so: a downpour, and the leaves sway: `sway`).
   trail, ravine, camp), the temples' outsides (the shrine, the causeway,
   the forecourt), then inside: in, down into the depths, and up in three
   short flights through rooms to their pad, out in the rain again.
-- **Rain.** A jungle downpour, squalls every half minute or so closing
-  the haze in and swinging the leaves and vines; none inside.
+- **The air.** Pollen and seed fluff hanging in it on a light breeze,
+  a few motes glowing green in the shade (`pollen`, `jungle-mote`); the
+  leaves and vines sway. None of it inside.
 - **The Imperials have moved in.** Their work lamps, cables and crates
   lead the way through the temple (two lamps mark their path from the
   camp to the shrine, too). Each piece of their gear is where it'd be
@@ -215,10 +217,9 @@ squad's three. The placement by skill is a first guess; a table, as
   the waterfall (a wall texture scrolling down: check `scroll` on walls),
   the swamp's black water.
 - **Light and air:** mist low on the river and the swamp, shafts of
-  daylight inside; a darker, overcast sky for the rain (the haze sky is
-  bright).
-- **Sound and music:** the rain (a loop: the engine has no ambient
-  sounds yet), jungle birds and insects, the waterfall, a jungle track
+  daylight inside.
+- **Sound and music:** jungle birds and insects (a loop: the engine has
+  no ambient sounds yet), the waterfall, a jungle track
   (original), the temple's hush.
 - **The opening and ending:** done as Missions 3 and 5 do (`fly`); a
   `cutscene` for the drop-off would be new for every mission.
@@ -286,10 +287,10 @@ hanging: down from the canopy, or slung between trees.
 
 ## Engine notes and risks
 
-- **Frame time.** After the rework, rain and sway: 11.6 ms a frame on
+- **Frame time.** After the rework and sway: 11.6 ms a frame on
   average, 25 at worst, at 640 x 400 on one thread, against Mission 5's
   15.8 in the same run (the first blockout: 22.6 to Mission 5's 19.3 in
-  an earlier, slower run). The rain's particles cost 0.05 ms. Models are 6.2 ms of it: the foliage. Trunks and their crowns
+  an earlier, slower run). The air's particles cost about 0.05 ms. Models are 6.2 ms of it: the foliage. Trunks and their crowns
   grow only within 20 tiles of somewhere you can stand, canopy within
   12 (the first cut grew them everywhere: 739 crowns, 440 canopies,
   12.8 ms of models). The worst views look along the jungle's edges
@@ -318,5 +319,4 @@ smoke test pass. Snapshots (`--custom`) from the river, the trail, the
 ravine, the camp, the apron, the terrace, the causeway, the forecourt,
 the gallery, the hall, the undercroft, and after the rework the
 cloister, the upper gallery, the carvings' room, the relay room, the
-terrace and the forecourt's view up to it; the rain, still and in a
-gust. Mark played the first blockout; the rework isn't played yet.
+terrace and the forecourt's view up to it; the pollen and motes. Mark played the first blockout; the rework isn't played yet.

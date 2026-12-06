@@ -652,14 +652,13 @@ export default defineLevel({
   sky: T.sky,
   skyWrap: 1,
   // Humid air: the far side of the clearing is soft and green-grey.
-  // (In a squall it closes in.)
-  haze: { color: [104, 118, 92], half: 48, gust: 28, indoors: true },
-  // A downpour (Mark, 2026-12-05: heavy rain), harder in squalls every
-  // half minute or so, the wind getting up with them (the vines swing).
-  // None inside the temple: its rooms are under a slab.
+  haze: { color: [104, 118, 92], half: 48, indoors: true },
+  // Lazy air (Mark, 2026-12-05: floating jungle particles, not rain):
+  // pollen and seed fluff drifting on a light breeze, a few motes glowing
+  // green in the shade. None inside the temple: its rooms are under a slab.
   weather: [
-    { type: 'downpour', count: 560, calm: 0.8, range: 6, z: [3, 9], drift: [0.2, 0.5], fall: 17.5, wind: [0.5, 0.35, 0],
-      gusts: { every: [18, 40], hold: [6, 14], rise: 3, fall: 6, strength: 2.5 } },
+    { type: 'pollen', count: 240, range: 9, z: [0.3, 4], drift: [0.25, 0.08], wind: [0.22, 0.1, 0] },
+    { type: 'jungle-mote', count: 30, range: 8, z: [0.4, 2.5], drift: [0.12, 0.05] },
   ],
   par: 600,
   navReach: 120,

@@ -37,10 +37,10 @@ These need Mark to try something, or to decide. Don't start them without him.
   with rooms between (their stores and quarters, an upper gallery and a
   carvings' room, the relay room), out onto a terrace partway up the
   temple's east side: the relay and their pad, seen from the forecourt.
-  A downpour, with squalls every half minute that close the haze in;
-  the ferns, bushes, crowns and canopy sway in the wind (new: `sway`).
-  To judge: the routes' clarity, the climb, the rain (heavier? an
-  overcast sky?) and how far the leaves move.
+  The ferns, bushes, crowns and canopy sway in the wind (new: `sway`).
+  The rain is gone (Mark): pollen and seed fluff hang in the air, a few
+  motes glowing green in the shade. To judge: the routes' clarity, the
+  climb, the air (more, less?) and how far the leaves move.
 
 - **Ready to play** (2026-12-04; the game without `?map=`). New game
   runs M1 to M5 in order (was only M3), then the finale; the
@@ -1950,10 +1950,12 @@ to work out the Yavin kit before mapping the whole flow. The design is
       (28.6 to 22.6 ms). Worst views (57) still look past close bushes.
 - [x] Into the episode, first; the smoke test expects it.
 - [x] Mark's first play: one way through the jungle; the climb as short
-      flights through rooms to a pad partway up (no summit); rain; the
-      leaves sway (`sway` on decorations).
+      flights through rooms to a pad partway up (no summit); the leaves
+      sway (`sway` on decorations); floating pollen and motes (the rain
+      tried and dropped).
 - [ ] Waiting on Mark: playing the rework (above). Then, from his notes:
-- [ ] Sound: the rain (the engine has no looping ambient sound yet).
+- [ ] Sound: the jungle's birds and insects (the engine has no looping
+      ambient sound yet).
 - [ ] Par by a timed route once the shape settles.
 - [ ] Characters: a Rebel trooper sheet (Mark's) for the patrol's
       stand-ins; scout troopers or stormtroopers.
