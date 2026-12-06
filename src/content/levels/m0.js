@@ -525,7 +525,10 @@ for (let y = 2; y < H - 2; y += 2) {
   for (let x = 2; x < W - 2; x += 2) {
     if (!edge(x, y) || r() > 0.55) continue;
     const c = p.get(x, y);
-    const type = r.pick(['fern-small', 'fern', 'fern', 'fern-big', 'bush', 'bush-big']);
+    // By the water, sedge; elsewhere ferns, broad leaves, a bush now and
+    // then and, rarely, a young tree.
+    const wet = c.floor === T.mud || [[2, 0], [-2, 0], [0, 2], [0, -2]].some(([dx, dy]) => p.get(x + dx, y + dy)?.floor === T.water);
+    const type = wet && r() < 0.6 ? 'reeds' : r.pick(['fern-small', 'fern', 'fern', 'fern-big', 'broadleaf', 'broadleaf', 'broadleaf-big', 'bush', 'bush-big', 'sapling', 'sapling-tall']);
     placed.push(at(type, x + 0.5, y + 0.5, { z: c.floorZ ?? 0, angle: Math.round(r.range(0, 360)) }));
   }
 }

@@ -206,6 +206,9 @@ export default [
   // canopy slow and wide.
   ...Object.keys(JUNGLE.ferns).map((id) => defineDecoration({ id, model: id, fixed: true, sway: { amount: 0.14, period: 2.6 } })),
   ...Object.keys(JUNGLE.bushes).map((id) => defineDecoration({ id, model: id, fixed: true, sway: { amount: 0.08, period: 3.2 } })),
+  ...Object.keys(JUNGLE.broadleaves).map((id) => defineDecoration({ id, model: id, fixed: true, sway: { amount: 0.12, period: 3 } })),
+  ...Object.keys(JUNGLE.saplings).map((id) => defineDecoration({ id, model: id, fixed: true, sway: { amount: 0.35, period: 4 } })),
+  ...Object.keys(JUNGLE.reeds).map((id) => defineDecoration({ id, model: id, fixed: true, sway: { amount: 0.12, period: 2.2 } })),
   ...['crown', 'crown-big'].map((id) => defineDecoration({ id, model: id, fixed: true, sway: { amount: 0.3, period: 4.5 } })),
   ...['canopy-a', 'canopy-b'].map((id) => defineDecoration({ id, model: id, fixed: true, sway: { amount: 0.2, period: 5.5 } })),
   ...['tree-roots', 'tree-roots-big'].map((id) => defineDecoration({ id, model: id, fixed: true })),

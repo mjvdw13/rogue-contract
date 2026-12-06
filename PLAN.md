@@ -1958,7 +1958,7 @@ to work out the Yavin kit before mapping the whole flow. The design is
   - [x] Vines tied to something: down the big trunks under their crowns,
         down thin trunks to the thicket's top, lianas strung trunk to
         trunk (thicker), leafy strands over the thicket's edge.
-  - [ ] Plants in 3D: ferns as arching fronds round a root, bushes as
+  - [x] Plants in 3D: ferns as arching fronds round a root, bushes as
         layered leaves, new broad-leaved plants and young trees.
   - [ ] Detail: the thicket not one hedge (trunks, flowers, depth in its
         texture), the ground's litter and moss, mossy rocks, fallen

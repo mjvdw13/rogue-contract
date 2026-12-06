@@ -15,6 +15,15 @@
 //   hanging down, ending at uneven heights near the bottom (the cloth's
 //   hem); the rest transparent. Draped over the thicket's edge.
 //   `vine-strands-long` (64 x 256, 4 m, stretched): the same down a trunk.
+// - `bush` (128 x 128): the canopy's ragged mass, smaller leaves, worn
+//   once by each of a bush's quads so it has no straight edge.
+// - `frond` (32 x 128): one fern frond lengthwise, its stem up the middle
+//   from the bottom (its root) to the top (its tip), leaflets either side;
+//   the rest transparent. Worn along each frond of the ferns and the young
+//   trees (models/jungle.js), in two or three bent pieces.
+// - `big-leaf` (64 x 64): one broad leaf, its stalk at the bottom middle,
+//   veined, for the broad-leaved plants.
+// - `reeds` (64 x 64): blades of sedge from the bottom, seed heads on some.
 import { PixelCanvas, C, mix, darken, fbm, rng, seedFrom } from '../lib/tex.js';
 
 const T = (name) => `assets/textures/${name}.png`;
@@ -95,7 +104,7 @@ function spray(name, w, h, { count, solid = false }) {
  * circle, so a quad wearing it once has no straight edges. Lit leaves:
  * from under the canopy the sky is behind them, and dark ones read black.
  */
-function canopyMass(name, size) {
+function canopyMass(name, size, scale = 1) {
   return () => {
     const r = rng(seedFrom(name));
     const c = new PixelCanvas(size, size);
@@ -107,12 +116,12 @@ function canopyMass(name, size) {
       return (size / 2 - 10) * (lumps[i] * (1 - f) + lumps[(i + 1) % lumps.length] * f);
     };
     const leaves = [];
-    while (leaves.length < size * 2.6) {
+    while (leaves.length < (size * 2.6) / scale) {
       const x = r.range(0, size);
       const y = r.range(0, size);
       const d = Math.hypot(x - size / 2, y - size / 2) / reach(Math.atan2(y - size / 2, x - size / 2));
       if (d > 1 || r() < d * d * 0.6) continue;
-      leaves.push({ x, y, a: r.range(0, Math.PI * 2), len: r.range(10, 18), wide: r.range(3, 5.5), tone: r.range(0.3, 1) });
+      leaves.push({ x, y, a: r.range(0, Math.PI * 2), len: r.range(10, 18) * scale, wide: r.range(3, 5.5) * scale, tone: r.range(0.3, 1) });
     }
     leaves.sort((a, b) => a.tone - b.tone);
     for (const l of leaves) leaf(c, l.x, l.y, l.a, l.len, l.wide, l.tone, false);
@@ -180,11 +189,86 @@ function strands(name, w, h, count, reach = h / 3, gap = [5, 9]) {
   };
 }
 
+/** One frond lengthwise: the stem up the middle, leaflets either side, longest a third of the way up. */
+function frond(name) {
+  return () => {
+    const r = rng(seedFrom(name));
+    const c = new PixelCanvas(32, 128);
+    const xAt = (y) => 16 + Math.sin((127 - y) / 50) * 1.5;
+    for (let y = 125; y > 4; y -= 4) {
+      const t = (127 - y) / 125;
+      const len = 14 * Math.sin(Math.PI * Math.min(1, 0.15 + t * 0.95)) + 1.5;
+      for (const s of [-1, 1]) {
+        // Leaflets angled toward the tip, a little apart either side.
+        const a = -Math.PI / 2 + s * r.range(1.15, 1.4);
+        leaf(c, xAt(y + (s > 0 ? 1 : 0)), y + (s > 0 ? 1 : 0), a, len, 1.3 + (1 - t) * 0.4, (0.25 + t * 0.5) * 0.85 + r.range(-0.08, 0.08), false);
+      }
+    }
+    for (let y = 127; y >= 2; y--) c.set(Math.round(xAt(y)), y, C('olive', 0.16));
+    return c;
+  };
+}
+
+/** One broad leaf filling the square, its stalk at the bottom middle, a midrib and side veins. */
+function bigLeaf(name) {
+  return () => {
+    const c = new PixelCanvas(64, 64);
+    const r = rng(seedFrom(name));
+    for (let y = 0; y < 64; y++) {
+      const u = (63 - y) / 60;
+      if (u > 1) continue;
+      // Heart-shaped: widest low down, lobed at the base, a drip tip.
+      const half = 29 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 0.95 + 0.05)), 0.8) * (1 - 0.25 * u);
+      for (let x = 0; x < 64; x++) {
+        const v = x - 31.5;
+        if (Math.abs(v) > half) continue;
+        const edge = Math.abs(v) > half - 1.2;
+        // Side veins: running out and up from the midrib every 7 rows.
+        const vein = Math.abs(v) < 0.8 || Math.abs(((y + Math.abs(v) * 0.6) % 7) - 3.5) < 0.45;
+        // Paler toward the middle, where the light catches its fold.
+        const tone = 0.75 - 0.45 * (Math.abs(v) / 30) + r.range(-0.08, 0.08);
+        let col = leafColour(tone, u, false, false);
+        if (vein) col = darken(col, 0.3);
+        if (edge) col = darken(col, 0.3);
+        c.set(x, y, col);
+      }
+    }
+    return c;
+  };
+}
+
+/** Blades of sedge from the bottom, curving over, seed heads on a few. */
+function reeds(name) {
+  return () => {
+    const r = rng(seedFrom(name));
+    const c = new PixelCanvas(64, 64);
+    for (let k = 0; k < 34; k++) {
+      let x = r.range(4, 60);
+      const lean = r.range(-0.45, 0.45);
+      const top = r.range(6, 40);
+      const tone = r.range(0.2, 0.8);
+      for (let y = 63; y > top; y--) {
+        const t = (63 - y) / (63 - top);
+        x += lean * t;
+        const col = mix(C('olive', 0.25 + tone * 0.45), C('toxic', 0.3 + tone * 0.3), 0.5 + t * 0.3);
+        c.set(Math.round(x), y, col);
+        if (t < 0.5) c.set(Math.round(x) + 1, y, darken(col, 0.15));
+      }
+      if (r() < 0.3) for (let y = top - 4; y <= top; y++) c.set(Math.round(x), y, C('rust', 0.5));
+    }
+    return c;
+  };
+}
+
 export default [
   { name: 'leaves', out: T('leaves'), draw: spray('leaves', 64, 64, { count: 40 }) },
   { name: 'canopy', out: T('canopy'), draw: canopyMass('canopy', 256) },
   { name: 'thicket', out: T('thicket'), draw: spray('thicket', 64, 128, { count: 120, solid: true }) },
   { name: 'fern', out: T('fern'), draw: fern('fern') },
   { name: 'vine-strands', out: T('vine-strands'), draw: strands('vine-strands', 64, 128, 6) },
+  { name: 'bush', out: T('bush'), draw: canopyMass('bush', 128, 0.8) },
+  { name: 'frond', out: T('frond'), draw: frond('frond') },
+  { name: 'big-leaf', out: T('big-leaf'), draw: bigLeaf('big-leaf') },
+  { name: 'reeds', out: T('reeds'), draw: reeds('reeds') },
   { name: 'vine-strands-long', out: T('vine-strands-long'), draw: strands('vine-strands-long', 64, 256, 8, 150, [3, 6]) },
 ];
