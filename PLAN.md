@@ -1970,6 +1970,12 @@ to work out the Yavin kit before mapping the whole flow. The design is
       leafy strands from its rooms' ceilings and down their walls, long
       ones spilling over its tiers outside. Hangings' cap 4096 to 8192
       points (6817 used).
+- [ ] Water (Mark, 2026-12-06): wading should look and sound like it.
+      Enemies (and the player's view) sit lower in water, by its depth;
+      splashes where something walks or falls in, or a shot hits it;
+      water footstep sounds. Engine-wide (Mission 0's river and swamp
+      first): a tile's water depth, the things' draw offset, a splash
+      particle and a footstep sound per floor kind.
 - [ ] Waiting on Mark: playing the rework (above). Then, from his notes:
 - [ ] Sound: the jungle's birds and insects (the engine has no looping
       ambient sound yet).
