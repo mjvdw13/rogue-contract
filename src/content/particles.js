@@ -600,6 +600,25 @@ export default [
     splash: { type: 'rain-splash', count: 2, speed: [0.6, 1.5] },
     cap: 500,
   }),
+  // A jungle downpour on Yavin 4 (Mission 0; Mark, 2026-12-05: heavy
+  // rain): Corellia's rain with longer streaks, more of it in a smaller
+  // square round the player. Its cap leaves room under the 1000 points
+  // for the splashes and the fighting's sparks.
+  defineParticle({
+    id: 'downpour',
+    colors: [['steel', 20]],
+    life: [1.1, 1.4],
+    size: 0.015,
+    maxPx: 2,
+    streak: 0.14,
+    blend: 'add',
+    gravity: 54,
+    drag: 3,
+    wind: 1,
+    onFloor: 'die',
+    splash: { type: 'rain-splash', count: 2, speed: [0.6, 1.5] },
+    cap: 560,
+  }),
   defineParticle({
     id: 'rain-splash',
     colors: [{ ramp: 'steel', from: 26, to: 20 }],

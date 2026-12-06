@@ -18,8 +18,9 @@ import { canyonBackdrop } from './lib/backdrop.js';
 //   door), 5a its chamber and inner stair, 6 the terrace, 7 the causeway
 //   over 7a the swamp, 8 the forecourt.
 //   ACT 3, INSIDE: 9 the breach, 10 the lower gallery, 11 the great hall,
-//   12 the undercroft, 13 the light well, 14 the generator room, 15 the
-//   summit (the relay; the Crow).
+//   12 the undercroft, then up in short flights: 13 the cloister (their
+//   stores), 14 the upper gallery and the carvings' room, 15 the relay
+//   room, out onto 16 the east terrace (the relay, their pad; the Crow).
 
 const W = 240;
 const H = 288;
@@ -40,11 +41,9 @@ const GULLY = -4;
 const APRON = 0.25;
 const TERRACE = 4.25; // the shrine's terrace, the causeway and the forecourt
 const SWAMP = -1;
-const UNDER = -1.75; // the undercroft, its passage and the well's foot
-const G1 = 7.25;
-const G2 = 16.25;
-const G3 = 25.25; // the well's top gallery and the generator room
-const SUMMIT = 34.25;
+const UNDER = -1.75; // the undercroft and its passage
+const L2 = 10.25; // the upper gallery and the carvings' room
+const L3 = 16.25; // the relay room and the east terrace
 
 // ---- Textures (the kit is docs/mission0.md's).
 const T = {
@@ -133,11 +132,14 @@ const trail = (points, half, z0, z1, seed, cell = (z) => ground(z)) => {
 // ---------------------------------------------------------------- 1. The river and the sandbar
 // A broad slow river running east, open to the sky, mist on it. Jan sets
 // Kyle down on a sandbar in it; he wades north to the mud bank.
-p.rect(96, 246, W, 286, (x, y, old) => {
+// (Only a stretch of it is open: a long river to wade along is a way to
+// go that leads nowhere. Mark, 2026-12-05: make the way on obvious.)
+p.rect(136, 246, 212, 286, (x, y, old) => {
   const north = 254 + Math.round(valueNoise(x, 0, 9, 61) * 6);
   const south = 278 + Math.round(valueNoise(x, 0, 7, 63) * 5);
-  const west = 104 + Math.round(valueNoise(0, y, 5, 65) * 8);
-  if (x < west || y < north - 2 || y > south + 1) return old;
+  const west = 140 + Math.round(valueNoise(0, y, 5, 65) * 6);
+  const east = 206 - Math.round(valueNoise(0, y, 5, 66) * 6);
+  if (x < west || x >= east || y < north - 2 || y > south + 1) return old;
   if (y < north || y > south) return ground(BANK, T.mud);
   return ground(RIVER, T.water);
 });
@@ -151,20 +153,21 @@ blob(172, 250, 9, 5, 69, () => ground(BANK + 0.25, T.mud));
 trail([[172, 252], [170, 238], [178, 226], [172, 214], [168, 207]], 3.5, GROUND, RIDGE, 71);
 // A pocket west round the first big tree's foot.
 blob(158, 233, 8, 6, 73, () => ground(GROUND));
+trail([[154, 236], [170, 236]], 2.5, GROUND, GROUND, 75);
 // Secret 1: a tunnel through the undergrowth west of the big tree, a bush
 // over its mouth, to a nook where someone left a pack.
-p.rect(140, 240, 152, 242, ground(GROUND));
+p.rect(140, 240, 160, 242, ground(GROUND));
 p.rect(134, 236, 141, 245, ground(GROUND, T.moss, { secret: true }));
 
 // ---------------------------------------------------------------- 3. The ravine
 // A stream in a gully 2 m deep across the way, from a pool under a rock
-// face at its west end, running east. Over on a fallen Massassi trunk, or
-// down the roots on the south side, through the water and up the rock
-// steps on the north.
+// face at its west end, running east. Over on a fallen Massassi trunk:
+// the one way (fallen blocks on the north bank are the way back up for
+// anyone who falls in).
 p.rect(96, 186, 228, 212, (x, y, old) => {
   const n = 190 + Math.round(valueNoise(x, 0, 6, 81) * 3);
   const s = 205 + Math.round(valueNoise(x, 0, 6, 83) * 3);
-  const rim = x >= 140 && x < 200 ? 3 : 0;
+  const rim = x >= 146 && x < 190 ? 3 : 0;
   if (x < 100) return old;
   if (y < n - rim || y > s + rim) return old;
   if (y < n || y > s) return ground(RIDGE);
@@ -174,8 +177,7 @@ p.rect(96, 186, 228, 212, (x, y, old) => {
 // The fallen trunk across it: a log the width of a corridor, the water
 // under it.
 p.rect(168, 188, 172, 210, (x, y, old) => (old.floorZ < 0 ? { ...old, slab: { bottom: -0.5, top: RIDGE, floor: T.bark, side: T.bark, ceiling: T.bark } } : old));
-// Down the south bank on roots, up the north on fallen blocks.
-kit.stair(182, 197, 188, 210, { up: 'S', top: RIDGE, from: GULLY, rise: 0.5, floor: T.mud, side: T.bark });
+// Fallen blocks up the north bank, for anyone who falls in.
 kit.stair(146, 184, 152, 199, { up: 'N', top: RIDGE, from: GULLY, rise: 0.5, floor: T.face, side: T.face });
 // The rock face at the west end, the pool falling from it; behind it, a
 // cave (secret 2): the slab over it is the thicket's top.
@@ -188,7 +190,7 @@ p.rect(92, 195, 102, 202, () => ({ ...ground(GULLY, T.mud, { side: T.face, secre
 blob(180, 168, 26, 15, 91, (x, y) => ground(RIDGE, valueNoise(x, y, 4, 93) > 0.55 ? T.mud : T.floor));
 // The ground between the ravine's north rim and the camp.
 trail([[150, 186], [162, 182], [176, 180]], 3.5, RIDGE, RIDGE, 95);
-trail([[188, 186], [184, 180]], 3, RIDGE, RIDGE, 97);
+trail([[170, 188], [174, 180]], 3, RIDGE, RIDGE, 97);
 // The shuttle's ring, burned bare.
 blob(190, 172, 7, 6, 99, () => ground(RIDGE, T.mud));
 /** A prefab shelter: panel walls 2 m high round a room, a doorway in its south side. */
@@ -210,12 +212,11 @@ trail([[160, 162], [150, 156], [138, 152]], 3, RIDGE, APRON, 101);
 // ---------------------------------------------------------------- 7. The causeway and 7a. the swamp
 // A hollow of black water and roots between the shrine and the old
 // temple; a raised stone road over it on piers, one span fallen. Off the
-// causeway there, or by falling, into the swamp; west under the roots to
-// a stair up a buttress to the forecourt.
-blob(100, 100, 70, 12, 111, (x, y) => ground(SWAMP, valueNoise(x, y, 3, 113) > 0.6 ? T.mud : T.water, { light: 128 }));
-p.rect(40, 88, 168, 92, (x, y, old) => (old.floorZ === SWAMP || old.floorZ === SWAMP + 0.5 ? old : ground(SWAMP, T.water, { light: 128 })));
+// causeway, the way back up is a stair up a buttress to the forecourt.
+blob(92, 100, 26, 11, 111, (x, y) => ground(SWAMP, valueNoise(x, y, 3, 113) > 0.6 ? T.mud : T.water, { light: 128 }));
+p.rect(72, 88, 112, 92, (x, y, old) => (old.floorZ === SWAMP || old.floorZ === SWAMP + 0.5 ? old : ground(SWAMP, T.water, { light: 128 })));
 // Islands of mud and roots.
-for (const [cx, cy, rx, ry] of [[60, 108, 5, 3], [120, 100, 6, 3], [140, 112, 4, 3], [72, 96, 3, 2]]) blob(cx, cy, rx, ry, cx, () => ground(SWAMP + 0.5, T.mud, { light: 128 }));
+for (const [cx, cy, rx, ry] of [[74, 104, 4, 3], [106, 98, 4, 2]]) blob(cx, cy, rx, ry, cx, () => ground(SWAMP + 0.5, T.mud, { light: 128 }));
 // The causeway: spans (slabs) between piers (solid), 4 m wide.
 const PIERS = [[90, 92], [96, 98], [106, 108]];
 for (let y = 88; y < 112; y++) {
@@ -229,8 +230,8 @@ for (let y = 88; y < 112; y++) {
 }
 // A fallen block from the span, in the water under the gap.
 p.rect(86, 100, 90, 102, ground(SWAMP + 1, T.face, { side: T.face, light: 128 }));
-// The buttress stair up from the swamp's west end.
-kit.stair(60, 88, 64, 95, { up: 'N', top: TERRACE, from: SWAMP, rise: 0.75, floor: T.flags, side: T.block });
+// A buttress stair up from the swamp, for anyone who falls in.
+kit.stair(74, 88, 78, 95, { up: 'N', top: TERRACE, from: SWAMP, rise: 0.75, floor: T.flags, side: T.block });
 tag(84, 104, 92, 112, 'say-causeway');
 
 // ---------------------------------------------------------------- 5. The shrine's apron
@@ -243,13 +244,13 @@ tag(120, 146, 138, 156, 'say-shrine');
 
 // ---------------------------------------------------------------- 6. The terrace and 5a. the shrine
 // A wall of the temple's blocks 2 m high along the apron's north side,
-// its top paved: the terrace. Up a broad stair at its west end (under
-// fire), the scramble over its fallen east corner, or through the shrine.
+// its top paved: the terrace. The one way up is through the shrine,
+// where the patrol is (Mark, 2026-12-05: one obvious way; the broad stair
+// and the fallen corner were ways round it). A few fallen blocks lie at
+// its foot, too low to climb by.
 kit.block(52, 128, 128, 140, { h: TERRACE, wall: T.block, roof: T.flags });
 p.rect(52, 112, 128, 128, ground(TERRACE, T.flags, { side: T.block }));
-kit.stair(58, 128, 70, 140, { up: 'N', top: TERRACE, from: APRON, rise: 0.5, floor: T.flags, side: T.block });
-const RUBBLE = [[114, 137, 118, 140, 1.25], [118, 136, 122, 140, 1.75], [114, 134, 117, 137, 2.5], [117, 133, 121, 136, 3], [121, 133, 124, 137, 2], [116, 130, 120, 133, 3.75]];
-for (const [x0, y0, x1, y1, h] of RUBBLE) p.rect(x0, y0, x1, y1, ground(APRON + h, T.face, { side: T.face }));
+for (const [x0, y0, x1, y1, h] of [[60, 138, 64, 140, 1], [114, 137, 118, 140, 1.25], [118, 138, 121, 140, 0.75]]) p.rect(x0, y0, x1, y1, ground(APRON + h, T.face, { side: T.face }));
 // The shrine stands on the terrace, its front the terrace's face: walls
 // of weathered faces up to 5 m, a chamber inside (dark, one shaft of
 // light), its door on the apron, a stair up its west wall to an arch out
@@ -266,29 +267,29 @@ kit.arch(88, 138, 92, 140, { h: 10, lintel: 4, floorZ: APRON, wall: T.face, roof
 // ---------------------------------------------------------------- 8. The forecourt
 // The old temple's base, under its high sky. The great door is sealed;
 // the Imperials' crates and cable run east to their cutting rig and the
-// hole they cut in the temple's east flank.
+// hole they cut in the temple's east flank. Their pad's terrace stands
+// over the east end, the relay's beacon on it.
 p.rect(24, 72, 176, 88, (x, y) => high(TERRACE, valueNoise(x, y, 4, 121) > 0.6 ? T.moss : T.flags));
 p.rect(152, 50, 176, 72, (x, y) => high(TERRACE, valueNoise(x, y, 4, 123) > 0.6 ? T.moss : T.flags));
 // Its edges are the temple's kerb: moss over it, the jungle up against it.
 
 // ================================================================ ACT 3: THE OLD TEMPLE
-// A ziggurat over 24..152, 8..72: its outer tier 8 m high, the second
-// 14 m, the summit 17 m (and round the light well's mouth a parapet).
+// A ziggurat over 24..152, 8..72: its outer tier 10 m high, the second
+// 14 m, its crown 20 m (nobody climbs it: Mark, 2026-12-05, no summit).
 // Inside, rooms are the lower storey of a slab whose top is the tier
-// over them, as Mos Eisley's houses are.
+// over them, as Mos Eisley's houses are; the upper rooms stand on solid
+// stone, never over another room (a tile holds one slab).
 const FX0 = 24;
 const FX1 = 152;
 const FY0 = 8;
 const FY1 = 72;
-const WELL = [104, 12, 128, 36];
-const inWell = (x, y) => x >= WELL[0] && x < WELL[2] && y >= WELL[1] && y < WELL[3];
+const crown = (x, y) => x >= 56 && x < 112 && y >= 16 && y < 52;
 const topAt = (x, y) => {
-  if (x >= WELL[0] - 1 && x < WELL[2] + 1 && y >= WELL[1] - 1 && y < WELL[3] + 1 && !inWell(x, y)) return SUMMIT + 1;
-  if (x >= 72 && x < 132 && y >= FY0 && y < 44) return SUMMIT;
+  if (crown(x, y)) return 40;
   const d = Math.min(x - FX0, FX1 - 1 - x, y - FY0, FY1 - 1 - y);
-  return d < 6 ? 16 : 28;
+  return d < 6 ? 20 : 28;
 };
-const stone = (x, y) => ({ floor: T.flags, ceiling: 'sky', floorZ: topAt(x, y), ceilZ: TSKY, light: SUN, side: x >= 72 && x < 132 && y < 44 ? T.block : T.face });
+const stone = (x, y) => ({ floor: T.flags, ceiling: 'sky', floorZ: topAt(x, y), ceilZ: TSKY, light: SUN, side: crown(x, y) ? T.block : T.face });
 p.rect(FX0, FY0, FX1, FY1, stone);
 /** A room inside: its floor and ceiling, the tier over it. */
 /** A column inside: solid up to the tier over it (a wall would stand up through the roof into the high sky). */
@@ -299,7 +300,7 @@ const inside = (floorZ, ceilZ, light = DARK, floor = T.flags) => (x, y) => ({
 });
 
 // The great door in the south face, sealed: a recess, the old stone.
-p.rect(84, 69, 92, 72, (x, y) => ({ ...high(TERRACE), slab: { bottom: 14, top: 16, floor: T.flags, side: T.face, ceiling: T.face, light: 136 }, tag: 'great-door' }));
+p.rect(84, 69, 92, 72, (x, y) => ({ ...high(TERRACE), slab: { bottom: 14, top: 20, floor: T.flags, side: T.face, ceiling: T.face, light: 136 }, tag: 'great-door' }));
 p.rect(84, 68, 92, 69, (x, y) => ({ ...stone(x, y), side: T.face }));
 
 // ---------------------------------------------------------------- 9. The breach
@@ -326,7 +327,7 @@ tag(100, 56, 104, 64, 'say-hall');
 // ---------------------------------------------------------------- 12. The undercroft
 // Down a stair from the hall's west aisle: low halls, knee-deep water,
 // roots through the roof, very dark; the Imperials' lamps further apart.
-// A passage east under the hall's north end to the light well's foot.
+// A passage east, north of the hall, to the stair up to their stores.
 p.stairs(40, 52, 52, 58, 'E', UNDER + 0.5, 0.5, (z) => inside(Math.min(z, TERRACE), 8, 96)(46, 54));
 p.rect(28, 14, 40, 60, inside(UNDER, 2.75, 88, T.water));
 p.rect(40, 14, 52, 50, inside(UNDER, 2.75, 88, T.water));
@@ -336,36 +337,44 @@ p.rect(52, 28, 104, 32, inside(UNDER, 2.75, 88, T.water));
 p.rect(25, 30, 28, 34, (x, y) => ({ ...inside(UNDER + 0.5, 2.75, 72)(x, y), secret: true }));
 tag(28, 14, 40, 24, 'say-undercroft');
 
-// ---------------------------------------------------------------- 13. The light well
-// A square shaft 12 m across, open to the sky, its foot in water. Three
-// flights climb round its walls, a landing at each corner: the level's
-// set piece, as the courtyard is Mission 2's.
-p.rect(...WELL, () => high(UNDER, T.water, { light: 152 }));
-const wellStep = { floor: T.flags, side: T.block };
-const wstair = (x0, y0, x1, y1, up, from, top) => kit.stair(x0, y0, x1, y1, { up, top, from, rise: 0.75, ...wellStep });
-wstair(108, 32, 120, 36, 'E', UNDER, G1);
-p.rect(120, 28, 128, 36, high(G1));
-wstair(124, 16, 128, 28, 'N', G1, G2);
-p.rect(116, 12, 128, 16, high(G2));
-wstair(104, 12, 116, 16, 'W', G2, G3);
-p.rect(...WELL, (x, y, old) => ({ ...old, ceilZ: TSKY }));
-tag(104, 28, 108, 32, 'say-well');
+// ---------------------------------------------------------------- 13. The cloister
+// Up from the passage's east end, eight steps, into the Imperials' stores:
+// a square hall of columns, their quarters off its south side. Then up
+// in short flights (Mark, 2026-12-05: shorter flights, rooms between).
+p.stairs(104, 28, 112, 32, 'E', UNDER + 0.75, 0.75, (z) => inside(Math.min(z, TERRACE), 10, 104)(108, 30));
+p.rect(112, 24, 128, 40, inside(TERRACE, 10, 112));
+p.rect(112, 30, 132, 40, inside(TERRACE, 10, 112));
+for (const [x, y] of [[116, 28], [122, 28], [116, 34], [122, 34]]) column(x, y, x + 2, y + 2);
+p.rect(117, 40, 121, 42, inside(TERRACE, 7, 96));
+p.rect(113, 42, 125, 50, inside(TERRACE, 7, 96));
+tag(104, 28, 108, 32, 'say-cloister');
 
-// ---------------------------------------------------------------- 14. The generator room
-// Off the top flight: the relay's generator and the operator's post, a
-// stair up its north wall to the summit (open to the sky over it).
-p.rect(80, 12, 104, 24, inside(G3, G3 + 6, 128, T.impFloor));
-p.rect(103, 16, 104, 24, (x, y) => ({ ...inside(G3 + 1, G3 + 6, 128)(x, y), floor: T.flags }));
-kit.stair(82, 12, 94, 16, { up: 'W', top: SUMMIT, from: G3, rise: 0.75, floor: T.flags, side: T.block });
-p.rect(82, 12, 94, 16, (x, y, old) => ({ ...old, ceilZ: TSKY }));
-for (const [x, y, t] of [[92, 18, 'squad'], [98, 21, 'squad'], [86, 21, 'squad']]) p.set(x, y, { ...p.get(x, y), tag: t });
+// ---------------------------------------------------------------- 14. The upper gallery and the carvings' room
+// Eight steps up from the cloister's east side to a long gallery; west
+// off it, a room of carved faces the Imperials haven't touched.
+p.stairs(128, 20, 132, 30, 'N', TERRACE + 0.75, 0.75, (z) => inside(Math.min(z, L2), 16, 112)(130, 25));
+p.rect(104, 14, 140, 20, inside(L2, 16, 104));
+p.rect(86, 12, 104, 24, inside(L2, 18, 96));
+for (const x of [88, 94, 100]) for (const y of [12, 22]) column(x, y, x + 2, y + 2);
 
-// ---------------------------------------------------------------- 15. The summit
-// The temple's top under the open sky: the jungle below all round, Yavin
-// overhead. The relay's mast in the middle, its uplink console at its
-// foot; the Crow comes down on its west side.
-p.rect(92, 36, 94, 38, (x, y) => ({ ...stone(x, y), floorZ: SUMMIT + 1.75, side: T.impDark, tag: 'uplink' }));
-tag(74, 32, 86, 42, 'pickup');
+// ---------------------------------------------------------------- 15. The relay room
+// Eight steps up from the gallery's east end: the relay's generator and
+// the operator's post, a doorway east onto their terrace.
+p.stairs(136, 20, 140, 30, 'S', L2 + 0.75, 0.75, (z) => inside(Math.min(z, L3), 22, 112)(138, 25));
+p.rect(132, 30, 146, 44, inside(L3, 22, 120, T.impFloor));
+p.rect(146, 34, 152, 38, inside(L3, L3 + 3, 128));
+for (const [x, y] of [[136, 36], [142, 40], [140, 32]]) p.set(x, y, { ...p.get(x, y), tag: 'squad' });
+tag(136, 26, 140, 30, 'say-relay');
+
+// ---------------------------------------------------------------- 16. The east terrace
+// Partway up the temple's east side, 8 m over the forecourt: a terrace
+// the Imperials took for their pad, the relay's mast at its north end,
+// the uplink console at its foot. A parapet round its open sides; the
+// temple's tiers and crown rise behind it, the canopy below.
+p.rect(152, 10, 182, 50, (x, y) => high(L3, valueNoise(x, y, 4, 131) > 0.6 ? T.moss : T.flags));
+p.rect(152, 10, 182, 50, (x, y, old) => (x === 181 || y === 10 || y === 49 ? { ...old, floorZ: L3 + 1.75 } : old));
+p.rect(168, 17, 170, 19, (x, y, old) => ({ ...old, floorZ: L3 + 1.75, side: T.impDark, tag: 'uplink' }));
+tag(160, 28, 176, 40, 'pickup');
 
 // The stone weathered grey in patches (Mark, 2026-12-05: grey to balance
 // the green): broad stretches of wall, smaller ones in the paving.
@@ -436,7 +445,7 @@ const reach = new Int16Array(W * H).fill(-1);
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const c = p.get(x, y);
-      if (!c.wall && c.side !== T.thicket && (c.floorZ ?? 0) < TERRACE + 1) {
+      if (!c.wall && c.side !== T.thicket && ((c.floorZ ?? 0) < TERRACE + 1 || (c.ceilZ === TSKY && !c.slab && c.floorZ < L3 + 2))) {
         reach[y * W + x] = 0;
         front.push(y * W + x);
       }
@@ -481,19 +490,21 @@ p.pool(96, 124, 10, SUN);
 p.pool(88, 100, 10, SUN - 24);
 p.rect(24, 72, 184, 88, (x, y, old) => (old.ceilZ === TSKY && !old.wall ? { ...old, light: SUN } : old));
 p.rect(152, 50, 180, 72, (x, y, old) => (old.ceilZ === TSKY && !old.wall ? { ...old, light: SUN } : old));
-p.light(72, 8, 132, 44, 208).light(...WELL, 192).pool(116, 24, 12, 224);
+p.light(152, 10, 182, 50, SUN + 16);
 // The slits' light along the gallery and the hall's south side.
 for (let x = 108; x < 140; x += 8) lamps.push({ x: x + 0.5, y: 62.5, radius: 3, light: 48, glint: false });
 for (let x = 58; x < 104; x += 10) lamps.push({ x: x + 0.5, y: 61.5, radius: 4, light: 40, glint: false });
 // The Imperials' work lamps on stands, along their cable.
-const WORK = [[146, 60], [132, 60], [118, 60], [100, 52], [76, 52], [54, 54], [44, 40], [36, 22], [60, 30], [84, 30], [100, 30], [96, 18], [112, 30]];
+// (Two more along their path from the camp to the shrine, to show the way.)
+const WORK = [[156, 159], [145, 154], [146, 60], [132, 60], [118, 60], [100, 52], [76, 52], [54, 54], [44, 40], [36, 22], [60, 30], [84, 30], [100, 30], [112, 30], [126, 38], [120, 16], [140, 41]];
 for (const [x, y] of WORK) {
   const z = p.get(x, y)?.floorZ ?? 0;
   placed.push(at('work-lamp', x + 0.5, y + 0.5, { z, angle: (x * 31 + y * 17) % 360 }));
   lamps.push({ x: x + 0.5, y: y + 0.5, z: z + 2.2, radius: 7, light: 72 });
 }
-// The relay's beacon, blinking red on the mast (Yavin's haze: seen far).
-lamps.push({ x: 96, y: 38, z: SUMMIT + 9, radius: 6, light: 64, fx: 'blink', tag: 'beacon' });
+// The relay's beacon, blinking red on the mast, and the pad's lamps.
+lamps.push({ x: 172.5, y: 18.5, z: L3 + 9, radius: 6, light: 64, fx: 'blink', tag: 'beacon' });
+for (const [x, y] of [[160, 28], [176, 28], [160, 40], [176, 40]]) lamps.push({ x, y, z: L3 + 0.5, radius: 4, light: 48, fx: 'glow', min: 16, sync: 'pad' });
 
 // ---------------------------------------------------------------- the canopy, plants and vines
 const r = random(41);
@@ -528,7 +539,7 @@ for (let y = 2; y < H - 2; y++) {
   }
 }
 // Vines down from the canopy round the big trees, lianas between them,
-// down the light well from its rim, and roots through the undercroft's roof.
+// and roots through the undercroft's roof.
 for (let k = 0; k < 30; k++) {
   const [cx, cy, size] = trees[k % trees.length];
   const a = r.range(0, Math.PI * 2);
@@ -541,7 +552,6 @@ hangings.push(
   { type: 'vine', from: [150, 192, 9], to: [170, 205, 10], sag: 3 },
   { type: 'vine', from: [44, 100, 11], to: [84, 96, 6], sag: 2.5 },
 );
-for (const [x, y, len] of [[105, 20, 14], [105.2, 30, 20], [127, 14, 10], [114, 35.8, 18], [127.6, 22, 16], [120, 12.3, 12]]) hangings.push({ type: 'vine', from: [x, y, SUMMIT + 0.5], length: len });
 for (const [x, y] of [[30, 20], [36, 34], [44, 23], [44, 42], [34, 52], [64, 30], [88, 30]]) hangings.push({ type: 'vine', from: [x + 0.5, y + 0.5, 2.7], length: 1.6 });
 
 // The map's edge: a wall round it, and the sky brought down to the
@@ -577,10 +587,14 @@ const fights = [
   at('probe-droid', 80, 52, { skill: FROM4 }),
   // 12. The undercroft.
   st(34, 30, 270), st(46, 20, 0, { skill: FROM3 }),
-  // 13. The well: a probe droid in it, troopers on the landings.
-  at('probe-droid', 116, 24, { angle: 0 }), st(124, 31, 180), st(121, 14, 270), st(108, 14, 0, { skill: FROM2 }),
-  // 14. The generator room.
-  st(92, 18, 0), st(86, 22, 0, { skill: FROM2 }),
+  // 13. The cloister and the quarters off it.
+  st(120, 26, 270), st(126, 36, 180), st(118, 38, 0, { skill: FROM2 }), st(118, 47, 90, { ambush: true, skill: FROM3 }),
+  // 14. The upper gallery and the carvings' room.
+  st(124, 16, 180), st(110, 17, 0, { skill: FROM2 }), st(92, 18, 0),
+  // 15. The relay room: the operator's officer.
+  at('officer', 140, 38, { angle: 90 }), st(135, 33, 0), st(144, 32, 180, { skill: FROM2 }),
+  // 16. The terrace.
+  at('probe-droid', 170, 30, { angle: 180 }), st(164, 22, 180), st(176, 42, 180, { skill: FROM2 }),
 ];
 const items = [
   at('med-kit', 174.5, 231.5), at('energy-pack', 137.5, 240), at('bush', 151.5, 241, { z: 0, angle: 30 }),
@@ -590,7 +604,7 @@ const items = [
   at('energy-cell', 62.5, 76.5), at('med-kit', 164.5, 64),
   at('med-kit', 70.5, 41.5), at('energy-pack', 100.5, 44.5),
   at('repeater', 26.5, 32),
-  at('shield-unit', 124.5, 34.5), at('med-kit', 126.5, 13.5), at('energy-pack', 100.5, 22.5),
+  at('shield-unit', 122.5, 46.5), at('med-kit', 97.5, 17.5), at('energy-pack', 134.5, 42.5),
 ];
 // The survey team's gear, each piece where it's used.
 const dress = [
@@ -605,18 +619,21 @@ const dress = [
   at('ds-cable-reel', 156, 66, { angle: 30 }), at('farm-generator', 160, 60, { angle: 0 }),
   // The hall: their base, crates and cots by the columns.
   at('supply-crate', 62, 44), at('supply-crate', 63.4, 42.8), at('bedroll', 94, 44, { angle: 90 }), at('bedroll', 97, 44, { angle: 90 }),
-  // The generator room: the relay's generator and the operator's post.
-  at('farm-generator', 98, 15, { angle: 0 }), at('terminal', 88, 22.5, { angle: 90 }),
-  // The summit: the relay.
-  at('sensor-mast', 96, 38, { z: SUMMIT }), at('sensor-dish', 96, 38, { z: SUMMIT + 8.1 }),
-  at('supply-crate', 99, 36.5, { z: SUMMIT }),
+  // The cloister: their stores; the quarters: bedrolls.
+  at('supply-crate', 114, 26), at('supply-crate', 115.3, 27.2), at('supply-crate', 126, 26), at('supply-crate', 114, 38),
+  at('bedroll', 115, 44, { angle: 0 }), at('bedroll', 115, 47, { angle: 0 }), at('bedroll', 123, 44, { angle: 180 }),
+  // The relay room: its generator and the operator's post.
+  at('farm-generator', 143, 42, { angle: 0 }), at('terminal', 134, 31.5, { angle: 270 }),
+  // The terrace: the relay, crates by the pad.
+  at('sensor-mast', 172.5, 18.5), at('sensor-dish', 172.5, 18.5, { z: L3 + 8.1 }),
+  at('supply-crate', 156, 44), at('supply-crate', 157.3, 45.2), at('work-lamp', 158, 14, { angle: 45 }),
 ];
 // The patrol: three Rebel troopers holding the shrine's door (stand-ins
 // until there's a Rebel sheet).
 const patrol = [
   at('rebel-sergeant', 90.5, 135.5, { tag: 'sergeant', talk: [
     "Katarn? Dodonna said he'd send someone. I thought he meant troops.",
-    'They came over the causeway from the old temple. Their relay is on its top.',
+    'They came over the causeway from the old temple. Their relay is up on its east side.',
     'Up the stair at the back. We hold the door.',
   ] }),
   at('rebel-trooper', 86.5, 131.5, { talk: ["Took one in the leg. I'll live."] }),
@@ -635,7 +652,15 @@ export default defineLevel({
   sky: T.sky,
   skyWrap: 1,
   // Humid air: the far side of the clearing is soft and green-grey.
-  haze: { color: [104, 118, 92], half: 48, indoors: true },
+  // (In a squall it closes in.)
+  haze: { color: [104, 118, 92], half: 48, gust: 28, indoors: true },
+  // A downpour (Mark, 2026-12-05: heavy rain), harder in squalls every
+  // half minute or so, the wind getting up with them (the vines swing).
+  // None inside the temple: its rooms are under a slab.
+  weather: [
+    { type: 'downpour', count: 560, calm: 0.8, range: 6, z: [3, 9], drift: [0.2, 0.5], fall: 17.5, wind: [0.5, 0.35, 0],
+      gusts: { every: [18, 40], hold: [6, 14], rise: 3, fall: 6, strength: 2.5 } },
+  ],
   par: 600,
   navReach: 120,
   ...p.build(),
@@ -651,28 +676,27 @@ export default defineLevel({
     // The drop-off: Jan sets Kyle down on the sandbar and goes east down the river.
     { on: 'start', do: [
       { action: 'fly', thing: 'moldy-crow-inbound', path: [[172, 261, 2, 90, 0], [173, 261, 7, 80, 2.5], [196, 264, 18, 20, 4], [238, 270, 30, 0, 4]] },
-      { action: 'message', text: "DODONNA: AN IMPERIAL SURVEY TEAM AT THE OLD TEMPLE, KATARN, AND A RELAY ON ITS SUMMIT. IF THEY REPORT WHAT THEY'VE SEEN, WE LOSE THIS MOON. I SENT A PATROL. THEY STOPPED ANSWERING AN HOUR AGO." },
+      { action: 'message', text: "DODONNA: AN IMPERIAL SURVEY TEAM AT THE OLD TEMPLE, KATARN, AND A RELAY ON THE TEMPLE ITSELF. IF THEY REPORT WHAT THEY'VE SEEN, WE LOSE THIS MOON. I SENT A PATROL. THEY STOPPED ANSWERING AN HOUR AGO." },
     ] },
     { on: 'enter', tag: 'say-camp', do: [{ action: 'message', text: "JAN: THAT'S THEIR CAMP. THEIR SHUTTLE'S GONE: THEY'RE WAITING TO BE COLLECTED." }] },
-    { on: 'enter', tag: 'datapad', do: [{ action: 'message', text: "SURVEY LOG: 'TRANSPORTS SIGHTED, BEARING 080. FIELD SET CAN'T CLEAR THE CANOPY: RELAY RAISED ON THE OLD TEMPLE'S SUMMIT, UPLINK AT THE NEXT WINDOW. ROUTE: THE CAUSEWAY BY THE SHRINE. WE CUT IN AT THE EAST FLANK.'" }] },
+    { on: 'enter', tag: 'datapad', do: [{ action: 'message', text: "SURVEY LOG: 'TRANSPORTS SIGHTED, BEARING 080. FIELD SET CAN'T CLEAR THE CANOPY: RELAY RAISED ON THE OLD TEMPLE'S EAST TERRACE, BY OUR PAD; UPLINK AT THE NEXT WINDOW. ROUTE: THE CAUSEWAY BY THE SHRINE. WE CUT IN AT THE EAST FLANK.'" }] },
     { on: 'enter', tag: 'say-shrine', do: [{ action: 'message', text: 'BLASTER FIRE AHEAD: THE PATROL, PINNED IN THE SHRINE.' }] },
-    { on: 'enter', tag: 'say-causeway', do: [{ action: 'message', text: "JAN: THERE'S YOUR TEMPLE. THE RED LIGHT ON TOP IS THEIR RELAY." }] },
+    { on: 'enter', tag: 'say-causeway', do: [{ action: 'message', text: "JAN: THERE'S YOUR TEMPLE. THE RED LIGHT ON ITS EAST SIDE IS THEIR RELAY." }] },
     { on: 'enter', tag: 'great-door', do: [{ action: 'message', text: 'THE GREAT DOOR: SEALED A THOUSAND YEARS. THE IMPERIALS\' CABLE RUNS EAST, ROUND THE FLANK.' }] },
     { on: 'enter', tag: 'say-hall', do: [{ action: 'message', text: "JAN: THEY'VE MOVED IN. FOLLOW THE CABLE, IT GOES WHERE THEY GO." }] },
-    { on: 'enter', tag: 'say-undercroft', do: [{ action: 'message', text: 'DAYLIGHT, FAR AHEAD: A SHAFT TO THE SKY.' }] },
-    { on: 'enter', tag: 'say-well', do: [{ action: 'message', text: 'THE LIGHT WELL. THE RELAY IS AT THE TOP.' }] },
-    // The uplink: wiping it kills the beacon and brings the last squad up
-    // the stair; when they're down, the Crow comes in.
-    // The uplink: wiping it kills the beacon and brings the last squad up
-    // the stair; Jan comes in at once, and the level ends when Kyle
+    { on: 'enter', tag: 'say-undercroft', do: [{ action: 'message', text: 'THE CABLE RUNS EAST, UNDER THE HALL.' }] },
+    { on: 'enter', tag: 'say-cloister', do: [{ action: 'message', text: "JAN: THEIR PAD'S ON THE TEMPLE'S EAST SIDE, PARTWAY UP. KEEP CLIMBING." }] },
+    { on: 'enter', tag: 'say-relay', do: [{ action: 'message', text: 'THE RELAY ROOM. DAYLIGHT THROUGH THE DOOR EAST: THEIR TERRACE.' }] },
+    // The uplink: wiping it kills the beacon and brings the last squad out
+    // of the relay room behind you; Jan comes in at once, and the level ends when Kyle
     // reaches the Crow.
     { on: 'use', tag: 'uplink', do: [
       { action: 'setFlag', flag: 'uplink' },
       { action: 'setLight', tag: 'beacon', light: 0 },
-      { action: 'message', text: "UPLINK ABORTED. SURVEY LOG WIPED. JAN: THAT'S THEIR RELAY DOWN. I'M COMING IN. HOLD THE TOP." },
+      { action: 'message', text: "UPLINK ABORTED. SURVEY LOG WIPED. JAN: THAT'S THEIR RELAY DOWN. I'M COMING IN. HOLD THE PAD." },
       { action: 'spawn', thing: 'stormtrooper', tag: 'squad', fog: false },
       { action: 'sound', id: 'crow-engine' },
-      { action: 'fly', thing: 'moldy-crow-inbound', path: [[170, 90, 60, 160, 0], [130, 60, 50, 165, 5], [100, 44, 42, 175, 4], [80, 37, SUMMIT, 180, 3.5]], then: [
+      { action: 'fly', thing: 'moldy-crow-inbound', path: [[214, 96, 40, 120, 0], [196, 62, 30, 140, 5], [174, 40, 22, 170, 4], [168, 34, L3, 180, 3.5]], then: [
         { action: 'setFlag', flag: 'crow-down' },
         { action: 'sound', id: 'crow-land' },
         { action: 'message', text: 'DODONNA: GOOD WORK, KATARN. COME AND SEE ME. I MAY HAVE SOMETHING ON TATOOINE.' },

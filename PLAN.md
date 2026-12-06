@@ -28,18 +28,19 @@ MODDING.md, if content authors need it). Keep this file short.
 
 These need Mark to try something, or to decide. Don't start them without him.
 
-- **Yavin 4: the Old Temple, blocked out** (`?map=m0`, 2026-12-05;
-  `docs/mission0.md`). The prologue, now first in the episode (new game
-  starts here, then Mos Eisley). The whole route from the river to the
-  summit: the trail, the ravine (trunk or wade), the survey camp, the
-  shrine with the Rebel patrol (stand-in sprites), the terrace, the
-  causeway's gap or the swamp, the forecourt, the breach, the gallery,
-  the great hall, the flooded undercroft, the light well's three
-  flights, the generator room and the summit, where the uplink calls
-  the Crow and three troopers up the stair. Dodonna on the radio. To
-  judge: the route and its length (par 600), each area's shape, the
-  stand-in fights, and the look (the kit's greens are still open).
-  22.6 ms a frame at 640 x 400 (Mission 5: 19).
+- **Yavin 4, after your first play** (`?map=m0`, 2026-12-05;
+  `docs/mission0.md`). From your notes: one way through the jungle (the
+  river a short stretch, the ravine by the trunk only, the shrine the
+  only way onto the terrace, the swamp only a way back up if you fall;
+  two of their lamps mark the path from the camp). The light well and
+  summit are gone: from the undercroft, three flights of eight steps
+  with rooms between (their stores and quarters, an upper gallery and a
+  carvings' room, the relay room), out onto a terrace partway up the
+  temple's east side: the relay and their pad, seen from the forecourt.
+  A downpour, with squalls every half minute that close the haze in;
+  the ferns, bushes, crowns and canopy sway in the wind (new: `sway`).
+  To judge: the routes' clarity, the climb, the rain (heavier? an
+  overcast sky?) and how far the leaves move.
 
 - **Ready to play** (2026-12-04; the game without `?map=`). New game
   runs M1 to M5 in order (was only M3), then the finale; the
@@ -1948,7 +1949,11 @@ to work out the Yavin kit before mapping the whole flow. The design is
 - [x] Frame time: trunks and canopy only near where you can stand
       (28.6 to 22.6 ms). Worst views (57) still look past close bushes.
 - [x] Into the episode, first; the smoke test expects it.
-- [ ] Waiting on Mark: playing it (above). Then, from his notes:
+- [x] Mark's first play: one way through the jungle; the climb as short
+      flights through rooms to a pad partway up (no summit); rain; the
+      leaves sway (`sway` on decorations).
+- [ ] Waiting on Mark: playing the rework (above). Then, from his notes:
+- [ ] Sound: the rain (the engine has no looping ambient sound yet).
 - [ ] Par by a timed route once the shape settles.
 - [ ] Characters: a Rebel trooper sheet (Mark's) for the patrol's
       stand-ins; scout troopers or stormtroopers.
