@@ -4,27 +4,47 @@ import { Town } from './lib/town.js';
 import { valueNoise, random } from './lib/noise.js';
 import { canyonBackdrop } from './lib/backdrop.js';
 
-// MISSION 0: YAVIN 4. A SLICE to work out the jungle's kit before the
-// whole level is planned (docs/mission0.md; PLAN.md, item 15). Painted in
-// code on the fine grid (1 tile = 0.5 m; the player is 1.7 tall and 1
-// wide). South to north: a clearing where Kyle starts, a trail between
-// two Massassi trees, a stream to wade, the temple's paved apron with a
-// tree breaking through it, and its first terrace up a broad stair (or a
-// scramble over its fallen east corner), a sealed door in the next tier.
+// MISSION 0: THE OLD TEMPLE, YAVIN 4 (docs/mission0.md). The prologue:
+// the Alliance has just moved into the Great Temple, an Imperial survey
+// team has a relay on an old temple's summit, and Kyle goes through the
+// jungle, into the temple and up it to wipe the uplink. Painted in code
+// on the fine grid (1 tile = 0.5 m; the player is 1.7 tall and 1 wide).
+// South to north, fifteen areas in a chain:
+//
+//   ACT 1, THE JUNGLE: 1 the river and the sandbar (the drop-off), 2 the
+//   trail, 3 the ravine (over the fallen trunk, or down through it), 4 the
+//   survey camp.
+//   ACT 2, THE TEMPLES: 5 the shrine's apron (the patrol pinned in its
+//   door), 5a its chamber and inner stair, 6 the terrace, 7 the causeway
+//   over 7a the swamp, 8 the forecourt.
+//   ACT 3, INSIDE: 9 the breach, 10 the lower gallery, 11 the great hall,
+//   12 the undercroft, 13 the light well, 14 the generator room, 15 the
+//   summit (the relay; the Crow).
 
-const W = 96;
-const H = 80;
-/** The open sky's height: where the trees' trunks end, in their crowns. */
+const W = 240;
+const H = 288;
+/** The jungle's sky: where the trees' trunks end, in their crowns. */
 const SKY = 16;
-/** The light: under the canopy, and where the sky gets through. */
+/** Over the old temple and its forecourt: so it rises over the canopy. */
+const TSKY = 60;
+/** The light: under the canopy, where the sky gets through, inside the temple. */
 const SHADE = 144;
 const SUN = 184;
-/** The ground's heights: the clearing and trail, the stream's banks and bed, the apron, the terrace. */
+const DARK = 104;
+/** Heights (units; 2 to a metre). */
+const RIVER = -1;
+const BANK = -0.5;
 const GROUND = 0;
-const BANK = -0.25;
-const BED = -0.75;
+const RIDGE = 0.5; // the ground north of the trail, the ravine's rims and the camp
+const GULLY = -4;
 const APRON = 0.25;
-const TERRACE = 4.25;
+const TERRACE = 4.25; // the shrine's terrace, the causeway and the forecourt
+const SWAMP = -1;
+const UNDER = -1.75; // the undercroft, its passage and the well's foot
+const G1 = 7.25;
+const G2 = 16.25;
+const G3 = 25.25; // the well's top gallery and the generator room
+const SUMMIT = 34.25;
 
 // ---- Textures (the kit is docs/mission0.md's).
 const T = {
@@ -41,6 +61,9 @@ const T = {
   faceGrey: 'massassi-grey-face',
   flagsGrey: 'temple-flags-grey',
   sky: 'sky-yavin',
+  imp: 'imp-panel',
+  impDark: 'imp-panel-dark',
+  impFloor: 'imp-floor',
 };
 
 const p = new Painter(W, H, { wall: T.thicket });
@@ -49,92 +72,303 @@ const lamps = [];
 const hangings = [];
 const at = (type, x, y, extra = {}) => ({ type, x, y, ...extra });
 const placed = [];
+const tag = (x0, y0, x1, y1, name) => p.rect(x0, y0, x1, y1, (x, y, old) => (old.wall ? old : { ...old, tag: name }));
 
 /** Open ground under the trees. */
 const ground = (floorZ, floor = T.floor, extra = {}) => kit.street(floorZ, { floor, side: T.mud, ...extra });
+/** Open ground by the old temple, under its high sky. */
+const high = (floorZ, floor = T.flags, extra = {}) => kit.street(floorZ, { floor, side: T.block, ceilZ: TSKY, ...extra });
 
 // ---------------------------------------------------------------- the jungle's walls
 // Everything is undergrowth until something is cut into it: thicket 2 to
-// 3 m high, its top uneven, too tall to climb. Trunks stand up out of it
-// into the canopy (below, once the open places are cut).
+// 3 m high, its top uneven, too tall to climb (raised further below).
 const thicket = (x, y) => kit.roofCell({ h: 4 + Math.round(valueNoise(x, y, 5, 3) * 4) / 2, wall: T.thicket, roof: T.moss });
 p.rect(0, 0, W, H, thicket);
 
-// ---------------------------------------------------------------- 1. The clearing
-// Where the Crow set Kyle down: a gap in the canopy, the sky and Yavin
-// over it to the north-east. Ragged at its edges (a noise eats into the
-// thicket round a rounded box).
+/** A ragged open place: a noise eats into the thicket round a rounded box. */
 const blob = (cx, cy, rx, ry, seed, cell) => {
   for (let y = Math.floor(cy - ry - 3); y <= cy + ry + 3; y++) {
     for (let x = Math.floor(cx - rx - 3); x <= cx + rx + 3; x++) {
       const d = Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry);
-      if (d < 0.8 + valueNoise(x, y, 3, seed) * 0.35) p.set(x, y, cell(x, y));
+      if (d < 0.8 + valueNoise(x, y, 3, seed) * 0.35) p.set(x, y, cell(x, y, p.get(x, y)));
     }
   }
 };
-blob(48, 68, 13, 8, 11, () => ground(GROUND));
+
+/**
+ * A winding way through the thicket along `points`, `half` tiles each
+ * side (and up to 1.5 more, by a noise), its ground from `cell(z)` with
+ * the height `z` going from `z0` to `z1` along it in steps of 0.25.
+ */
+const trail = (points, half, z0, z1, seed, cell = (z) => ground(z)) => {
+  const segs = [];
+  let total = 0;
+  for (let k = 1; k < points.length; k++) {
+    const [ax, ay] = points[k - 1];
+    const [bx, by] = points[k];
+    const len = Math.hypot(bx - ax, by - ay);
+    segs.push({ ax, ay, bx, by, len, from: total });
+    total += len;
+  }
+  const xs = points.map((q) => q[0]);
+  const ys = points.map((q) => q[1]);
+  for (let y = Math.floor(Math.min(...ys) - half - 2); y <= Math.max(...ys) + half + 2; y++) {
+    for (let x = Math.floor(Math.min(...xs) - half - 2); x <= Math.max(...xs) + half + 2; x++) {
+      let best = Infinity;
+      let along = 0;
+      for (const s of segs) {
+        const dx = s.bx - s.ax;
+        const dy = s.by - s.ay;
+        const t = Math.max(0, Math.min(1, ((x + 0.5 - s.ax) * dx + (y + 0.5 - s.ay) * dy) / (s.len * s.len)));
+        const d = Math.hypot(x + 0.5 - (s.ax + dx * t), y + 0.5 - (s.ay + dy * t));
+        if (d < best) [best, along] = [d, s.from + t * s.len];
+      }
+      if (best < half + valueNoise(x, y, 4, seed) * 1.5) p.set(x, y, cell(Math.round((z0 + (z1 - z0) * (along / total)) * 4) / 4));
+    }
+  }
+};
+
+// ================================================================ ACT 1: THE JUNGLE
+
+// ---------------------------------------------------------------- 1. The river and the sandbar
+// A broad slow river running east, open to the sky, mist on it. Jan sets
+// Kyle down on a sandbar in it; he wades north to the mud bank.
+p.rect(96, 246, W, 286, (x, y, old) => {
+  const north = 254 + Math.round(valueNoise(x, 0, 9, 61) * 6);
+  const south = 278 + Math.round(valueNoise(x, 0, 7, 63) * 5);
+  const west = 104 + Math.round(valueNoise(0, y, 5, 65) * 8);
+  if (x < west || y < north - 2 || y > south + 1) return old;
+  if (y < north || y > south) return ground(BANK, T.mud);
+  return ground(RIVER, T.water);
+});
+blob(172, 268, 11, 4.5, 67, () => ground(-0.25, T.mud));
+// The bank north of the sandbar, a step up onto the trail.
+blob(172, 250, 9, 5, 69, () => ground(BANK + 0.25, T.mud));
 
 // ---------------------------------------------------------------- 2. The trail
-// North from the clearing, winding between two Massassi trees, up a root
-// step onto the higher ground by the stream.
-for (let y = 41; y < 62; y++) {
-  const mid = 48 + Math.sin((y - 41) / 6) * 4;
-  const half = 4 + valueNoise(0, y, 4, 5) * 2;
-  for (let x = Math.floor(mid - half); x < Math.ceil(mid + half); x++) p.set(x, y, ground(y < 50 ? 0.25 : GROUND));
-}
-// A side-pocket off the trail to the west, round the big tree's foot.
-blob(39, 54, 9, 6, 17, () => ground(GROUND));
-
-// A secret: a tunnel through the undergrowth west of the big tree, a bush
+// The scouts cut it with vibro-axes: north from the river, winding
+// between two Massassi trees, rising on root steps to the ravine's rim.
+trail([[172, 252], [170, 238], [178, 226], [172, 214], [168, 207]], 3.5, GROUND, RIDGE, 71);
+// A pocket west round the first big tree's foot.
+blob(158, 233, 8, 6, 73, () => ground(GROUND));
+// Secret 1: a tunnel through the undergrowth west of the big tree, a bush
 // over its mouth, to a nook where someone left a pack.
-p.rect(20, 58, 33, 60, ground(GROUND));
-p.rect(15, 56, 21, 62, ground(GROUND, T.moss, { secret: true }));
+p.rect(140, 240, 152, 242, ground(GROUND));
+p.rect(134, 236, 141, 245, ground(GROUND, T.moss, { secret: true }));
 
-// ---------------------------------------------------------------- 3. The stream
-// East to west across the map, knee deep, from thicket to thicket. Mud
-// banks a step down from the ground either side; stones to cross on.
-p.rect(0, 30, W, 44, (x, y, old) => {
-  const edge = 33 + Math.round(valueNoise(x, 0, 5, 21) * 2);
-  const far = 40 + Math.round(valueNoise(x, 0, 5, 23) * 2);
-  // (North of the bank, the apron's ground runs down to it.)
-  if (y < edge - 1) return x >= 12 && x < 84 ? ground(APRON, valueNoise(x, y, 3, 31) > 0.45 ? T.floor : T.moss) : old;
-  if (y > far + 1) return old;
-  if (y < edge || y > far) return ground(BANK, T.mud);
-  return ground(BED, T.water);
+// ---------------------------------------------------------------- 3. The ravine
+// A stream in a gully 2 m deep across the way, from a pool under a rock
+// face at its west end, running east. Over on a fallen Massassi trunk, or
+// down the roots on the south side, through the water and up the rock
+// steps on the north.
+p.rect(96, 186, 228, 212, (x, y, old) => {
+  const n = 190 + Math.round(valueNoise(x, 0, 6, 81) * 3);
+  const s = 205 + Math.round(valueNoise(x, 0, 6, 83) * 3);
+  const rim = x >= 140 && x < 200 ? 3 : 0;
+  if (x < 100) return old;
+  if (y < n - rim || y > s + rim) return old;
+  if (y < n || y > s) return ground(RIDGE);
+  if (y === n || y === s) return ground(GULLY + 0.25, T.mud, { side: T.face });
+  return ground(GULLY, T.water, { side: T.face });
 });
-// The ground between the stream and the trail, and on to the apron.
-p.rect(38, 42, 58, 44, ground(0.25));
-// Stepping stones: blocks of the temple's stone, fallen or carried here.
-for (const [x, y] of [[44, 34], [47, 36], [45, 38], [48, 40]]) p.rect(x, y, x + 2, y + 2, ground(-0.25, T.face, { side: T.face }));
+// The fallen trunk across it: a log the width of a corridor, the water
+// under it.
+p.rect(168, 188, 172, 210, (x, y, old) => (old.floorZ < 0 ? { ...old, slab: { bottom: -0.5, top: RIDGE, floor: T.bark, side: T.bark, ceiling: T.bark } } : old));
+// Down the south bank on roots, up the north on fallen blocks.
+kit.stair(182, 197, 188, 210, { up: 'S', top: RIDGE, from: GULLY, rise: 0.5, floor: T.mud, side: T.bark });
+kit.stair(146, 184, 152, 199, { up: 'N', top: RIDGE, from: GULLY, rise: 0.5, floor: T.face, side: T.face });
+// The rock face at the west end, the pool falling from it; behind it, a
+// cave (secret 2): the slab over it is the thicket's top.
+p.rect(94, 192, 104, 206, (x, y, old) => (x < 102 ? kit.roofCell({ h: 8, wall: T.thicket, roof: T.moss, extra: { side: T.face } }) : old));
+p.rect(92, 195, 102, 202, () => ({ ...ground(GULLY, T.mud, { side: T.face, secret: true }), slab: { bottom: -0.5, top: 8, floor: T.moss, side: T.face, ceiling: T.face, light: 104 } }));
 
-// ---------------------------------------------------------------- 4. The apron
-// The temple's pavement, the jungle growing over its edges: moss in
+// ---------------------------------------------------------------- 4. The survey camp
+// A clearing the team cut and burned, the scorched ring where their
+// shuttle set down; two prefab shelters, their gear where they use it.
+blob(180, 168, 26, 15, 91, (x, y) => ground(RIDGE, valueNoise(x, y, 4, 93) > 0.55 ? T.mud : T.floor));
+// The ground between the ravine's north rim and the camp.
+trail([[150, 186], [162, 182], [176, 180]], 3.5, RIDGE, RIDGE, 95);
+trail([[188, 186], [184, 180]], 3, RIDGE, RIDGE, 97);
+// The shuttle's ring, burned bare.
+blob(190, 172, 7, 6, 99, () => ground(RIDGE, T.mud));
+/** A prefab shelter: panel walls 2 m high round a room, a doorway in its south side. */
+const shelter = (x0, y0, x1, y1, door) => {
+  kit.block(x0, y0, x1, y1, { h: RIDGE + 5, wall: T.imp, roof: T.impDark });
+  if (!door) return;
+  p.rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, { floor: T.impFloor, ceiling: 'sky', floorZ: RIDGE, ceilZ: SKY, light: SHADE, side: T.imp, slab: { bottom: RIDGE + 4, top: RIDGE + 5, floor: T.impDark, ceiling: 'imp-ceiling', side: T.imp, light: 152 } });
+  kit.arch(door, y1 - 1, door + 3, y1, { h: RIDGE + 5, lintel: 3.5, floorZ: RIDGE, wall: T.imp, roof: T.impDark, floor: T.impFloor, light: 152 });
+};
+shelter(166, 152, 180, 162, 171);
+shelter(196, 154, 206, 162, null);
+tag(167, 153, 179, 158, 'datapad');
+tag(160, 166, 200, 170, 'say-camp');
+// Their path west to the shrine.
+trail([[160, 162], [150, 156], [138, 152]], 3, RIDGE, APRON, 101);
+
+// ================================================================ ACT 2: THE TEMPLES
+
+// ---------------------------------------------------------------- 7. The causeway and 7a. the swamp
+// A hollow of black water and roots between the shrine and the old
+// temple; a raised stone road over it on piers, one span fallen. Off the
+// causeway there, or by falling, into the swamp; west under the roots to
+// a stair up a buttress to the forecourt.
+blob(100, 100, 70, 12, 111, (x, y) => ground(SWAMP, valueNoise(x, y, 3, 113) > 0.6 ? T.mud : T.water, { light: 128 }));
+p.rect(40, 88, 168, 92, (x, y, old) => (old.floorZ === SWAMP || old.floorZ === SWAMP + 0.5 ? old : ground(SWAMP, T.water, { light: 128 })));
+// Islands of mud and roots.
+for (const [cx, cy, rx, ry] of [[60, 108, 5, 3], [120, 100, 6, 3], [140, 112, 4, 3], [72, 96, 3, 2]]) blob(cx, cy, rx, ry, cx, () => ground(SWAMP + 0.5, T.mud, { light: 128 }));
+// The causeway: spans (slabs) between piers (solid), 4 m wide.
+const PIERS = [[90, 92], [96, 98], [106, 108]];
+for (let y = 88; y < 112; y++) {
+  const pier = PIERS.some(([a, b]) => y >= a && y < b);
+  const gap = y >= 100 && y < 103;
+  for (let x = 84; x < 92; x++) {
+    if (gap) p.set(x, y, ground(SWAMP, T.water, { light: 128 }));
+    else if (pier) p.set(x, y, ground(TERRACE, T.flags, { side: T.block }));
+    else p.set(x, y, { ...ground(SWAMP, T.water, { light: 120 }), slab: { bottom: 2, top: TERRACE, floor: T.flags, side: T.block, ceiling: T.block, light: 112 } });
+  }
+}
+// A fallen block from the span, in the water under the gap.
+p.rect(86, 100, 90, 102, ground(SWAMP + 1, T.face, { side: T.face, light: 128 }));
+// The buttress stair up from the swamp's west end.
+kit.stair(60, 88, 64, 95, { up: 'N', top: TERRACE, from: SWAMP, rise: 0.75, floor: T.flags, side: T.block });
+tag(84, 104, 92, 112, 'say-causeway');
+
+// ---------------------------------------------------------------- 5. The shrine's apron
+// The shrine's pavement, the jungle growing over its edges: moss in
 // patches, a Massassi tree come up through it.
-p.rect(12, 18, 84, 30, (x, y) => ground(APRON, valueNoise(x, y, 4, 29) > 0.62 ? T.moss : T.flags, { side: T.block }));
-// Its ragged southern edge, where the jungle takes it back.
-p.rect(12, 27, 84, 30, (x, y, old) => (valueNoise(x, y, 3, 31) > 0.55 ? ground(APRON, T.floor) : old));
+p.rect(44, 140, 138, 160, (x, y) => ground(APRON, valueNoise(x, y, 4, 29) > 0.62 ? T.moss : T.flags, { side: T.block }));
+p.rect(44, 154, 138, 160, (x, y, old) => (valueNoise(x, y, 3, 31) > 0.55 ? thicket(x, y) : valueNoise(x, y, 3, 33) > 0.5 ? ground(APRON, T.floor) : old));
+p.rect(44, 140, 50, 160, (x, y, old) => (valueNoise(x, y, 3, 35) > 0.5 ? thicket(x, y) : old));
+tag(120, 146, 138, 156, 'say-shrine');
 
-// ---------------------------------------------------------------- 5. The first terrace
+// ---------------------------------------------------------------- 6. The terrace and 5a. the shrine
 // A wall of the temple's blocks 2 m high along the apron's north side,
-// its top paved, a broad stair up its middle. The next tier stands back
-// from it, a sealed door in its face.
-kit.block(14, 10, 82, 18, { h: TERRACE, wall: T.block, roof: T.flags });
-p.rect(14, 4, 82, 10, ground(TERRACE, T.flags, { side: T.block }));
-kit.stair(40, 10, 56, 18, { up: 'N', top: TERRACE, from: APRON, rise: 0.5, floor: T.flags, side: T.block });
-// The next tier: weathered faces 4.5 m high, the door recessed in it.
-kit.block(18, 0, 78, 4, { h: TERRACE + 9, wall: T.face, roof: T.flags });
-kit.arch(44, 1, 52, 4, { h: TERRACE + 9, lintel: 5, floorZ: TERRACE, wall: T.face, roof: T.flags, floor: T.flags, light: 96 });
-p.rect(44, 0, 52, 1, { wall: T.block });
-// (For the slice, walking into it ends the level.)
-p.rect(44, 1, 52, 2, (x, y, old) => ({ ...old, tag: 'temple-door' }));
-// The fallen east corner: the wall come down in a heap of blocks, a
-// scramble up in uneven steps (a jump each).
-const RUBBLE = [[70, 17, 74, 19, 1.25], [74, 16, 78, 19, 1.75], [70, 14, 73, 17, 2.5], [73, 13, 77, 16, 3], [77, 13, 80, 17, 2], [72, 10, 76, 13, 3.75]];
+// its top paved: the terrace. Up a broad stair at its west end (under
+// fire), the scramble over its fallen east corner, or through the shrine.
+kit.block(52, 128, 128, 140, { h: TERRACE, wall: T.block, roof: T.flags });
+p.rect(52, 112, 128, 128, ground(TERRACE, T.flags, { side: T.block }));
+kit.stair(58, 128, 70, 140, { up: 'N', top: TERRACE, from: APRON, rise: 0.5, floor: T.flags, side: T.block });
+const RUBBLE = [[114, 137, 118, 140, 1.25], [118, 136, 122, 140, 1.75], [114, 134, 117, 137, 2.5], [117, 133, 121, 136, 3], [121, 133, 124, 137, 2], [116, 130, 120, 133, 3.75]];
 for (const [x0, y0, x1, y1, h] of RUBBLE) p.rect(x0, y0, x1, y1, ground(APRON + h, T.face, { side: T.face }));
+// The shrine stands on the terrace, its front the terrace's face: walls
+// of weathered faces up to 5 m, a chamber inside (dark, one shaft of
+// light), its door on the apron, a stair up its west wall to an arch out
+// onto the terrace's north side.
+kit.block(78, 122, 102, 140, { h: 10, wall: T.face, roof: T.flags });
+const chamber = (floorZ) => ({ floor: T.flags, ceiling: 'sky', floorZ, ceilZ: SKY, light: SHADE, side: T.block, slab: { bottom: 8, top: 10, floor: T.flags, ceiling: T.face, side: T.face, light: DARK } });
+p.rect(80, 124, 100, 138, chamber(APRON));
+p.stairs(81, 126, 84, 138, 'N', APRON + 0.5, 0.5, (z) => chamber(Math.min(z, TERRACE)));
+p.rect(81, 124, 84, 126, chamber(TERRACE));
+p.rect(81, 122, 84, 124, ground(TERRACE, T.flags, { side: T.block, slab: { bottom: TERRACE + 3.5, top: 10, floor: T.flags, side: T.face, ceiling: T.face, light: 128 } }));
+lamps.push({ x: 90.5, y: 130.5, radius: 5, light: 64, glint: false });
+kit.arch(88, 138, 92, 140, { h: 10, lintel: 4, floorZ: APRON, wall: T.face, roof: T.flags, floor: T.flags, light: 128 });
+
+// ---------------------------------------------------------------- 8. The forecourt
+// The old temple's base, under its high sky. The great door is sealed;
+// the Imperials' crates and cable run east to their cutting rig and the
+// hole they cut in the temple's east flank.
+p.rect(24, 72, 176, 88, (x, y) => high(TERRACE, valueNoise(x, y, 4, 121) > 0.6 ? T.moss : T.flags));
+p.rect(152, 50, 176, 72, (x, y) => high(TERRACE, valueNoise(x, y, 4, 123) > 0.6 ? T.moss : T.flags));
+// Its edges are the temple's kerb: moss over it, the jungle up against it.
+
+// ================================================================ ACT 3: THE OLD TEMPLE
+// A ziggurat over 24..152, 8..72: its outer tier 8 m high, the second
+// 14 m, the summit 17 m (and round the light well's mouth a parapet).
+// Inside, rooms are the lower storey of a slab whose top is the tier
+// over them, as Mos Eisley's houses are.
+const FX0 = 24;
+const FX1 = 152;
+const FY0 = 8;
+const FY1 = 72;
+const WELL = [104, 12, 128, 36];
+const inWell = (x, y) => x >= WELL[0] && x < WELL[2] && y >= WELL[1] && y < WELL[3];
+const topAt = (x, y) => {
+  if (x >= WELL[0] - 1 && x < WELL[2] + 1 && y >= WELL[1] - 1 && y < WELL[3] + 1 && !inWell(x, y)) return SUMMIT + 1;
+  if (x >= 72 && x < 132 && y >= FY0 && y < 44) return SUMMIT;
+  const d = Math.min(x - FX0, FX1 - 1 - x, y - FY0, FY1 - 1 - y);
+  return d < 6 ? 16 : 28;
+};
+const stone = (x, y) => ({ floor: T.flags, ceiling: 'sky', floorZ: topAt(x, y), ceilZ: TSKY, light: SUN, side: x >= 72 && x < 132 && y < 44 ? T.block : T.face });
+p.rect(FX0, FY0, FX1, FY1, stone);
+/** A room inside: its floor and ceiling, the tier over it. */
+/** A column inside: solid up to the tier over it (a wall would stand up through the roof into the high sky). */
+const column = (x0, y0, x1, y1) => p.rect(x0, y0, x1, y1, (x, y) => ({ ...stone(x, y), side: T.block }));
+const inside = (floorZ, ceilZ, light = DARK, floor = T.flags) => (x, y) => ({
+  floor, ceiling: 'sky', floorZ, ceilZ: TSKY, light: SUN, side: T.block,
+  slab: { bottom: ceilZ, top: topAt(x, y), floor: T.flags, ceiling: T.block, side: T.face, light },
+});
+
+// The great door in the south face, sealed: a recess, the old stone.
+p.rect(84, 69, 92, 72, (x, y) => ({ ...high(TERRACE), slab: { bottom: 14, top: 16, floor: T.flags, side: T.face, ceiling: T.face, light: 136 }, tag: 'great-door' }));
+p.rect(84, 68, 92, 69, (x, y) => ({ ...stone(x, y), side: T.face }));
+
+// ---------------------------------------------------------------- 9. The breach
+p.rect(140, 57, 152, 63, inside(TERRACE, 8, 120));
+for (const [x, y, h] of [[141, 57, 1], [149, 62, 1.5], [146, 57, 0.75]]) p.set(x, y, { ...inside(TERRACE + h, 8, 120)(x, y), side: T.face });
+
+// ---------------------------------------------------------------- 10. The lower gallery
+// A long passage west, light in through slits high in its south wall
+// (pools below them), alcoves off its south side for an ambush.
+p.rect(104, 56, 140, 64, inside(TERRACE, 10));
+for (const x0 of [112, 126]) p.rect(x0, 64, x0 + 6, 68, inside(TERRACE, 8, 96));
+for (let x = 108; x < 140; x += 6) column(x, 56, x + 1, 57);
+
+// ---------------------------------------------------------------- 11. The great hall
+// The temple's nave, 12 m high: two rows of columns, the dais at its
+// north end, its stair to the upper tiers fallen in.
+p.rect(52, 40, 104, 64, inside(TERRACE, 24, 112));
+for (let x = 60; x < 100; x += 8) for (const y of [50, 58]) column(x, y, x + 2, y + 2);
+p.rect(68, 40, 88, 45, inside(TERRACE + 2, 24, 120));
+p.stairs(68, 45, 88, 49, 'N', TERRACE + 0.5, 0.5, (z) => inside(Math.min(z, TERRACE + 2), 24, 120)(70, 46));
+for (const [x0, x1, h] of [[74, 78, 3.5], [78, 82, 5], [82, 85, 3]]) p.rect(x0, 40, x1, 42, (x, y) => ({ ...inside(TERRACE + h, 24, 120)(x, y), side: T.face }));
+tag(100, 56, 104, 64, 'say-hall');
+
+// ---------------------------------------------------------------- 12. The undercroft
+// Down a stair from the hall's west aisle: low halls, knee-deep water,
+// roots through the roof, very dark; the Imperials' lamps further apart.
+// A passage east under the hall's north end to the light well's foot.
+p.stairs(40, 52, 52, 58, 'E', UNDER + 0.5, 0.5, (z) => inside(Math.min(z, TERRACE), 8, 96)(46, 54));
+p.rect(28, 14, 40, 60, inside(UNDER, 2.75, 88, T.water));
+p.rect(40, 14, 52, 50, inside(UNDER, 2.75, 88, T.water));
+for (let y = 18; y < 58; y += 7) for (let x = 32; x < 50; x += 7) if (!(x >= 39 && y >= 48)) column(x, y, x + 2, y + 2);
+p.rect(52, 28, 104, 32, inside(UNDER, 2.75, 88, T.water));
+// Secret 3: a burial niche behind a loose face in the west wall.
+p.rect(25, 30, 28, 34, (x, y) => ({ ...inside(UNDER + 0.5, 2.75, 72)(x, y), secret: true }));
+tag(28, 14, 40, 24, 'say-undercroft');
+
+// ---------------------------------------------------------------- 13. The light well
+// A square shaft 12 m across, open to the sky, its foot in water. Three
+// flights climb round its walls, a landing at each corner: the level's
+// set piece, as the courtyard is Mission 2's.
+p.rect(...WELL, () => high(UNDER, T.water, { light: 152 }));
+const wellStep = { floor: T.flags, side: T.block };
+const wstair = (x0, y0, x1, y1, up, from, top) => kit.stair(x0, y0, x1, y1, { up, top, from, rise: 0.75, ...wellStep });
+wstair(108, 32, 120, 36, 'E', UNDER, G1);
+p.rect(120, 28, 128, 36, high(G1));
+wstair(124, 16, 128, 28, 'N', G1, G2);
+p.rect(116, 12, 128, 16, high(G2));
+wstair(104, 12, 116, 16, 'W', G2, G3);
+p.rect(...WELL, (x, y, old) => ({ ...old, ceilZ: TSKY }));
+tag(104, 28, 108, 32, 'say-well');
+
+// ---------------------------------------------------------------- 14. The generator room
+// Off the top flight: the relay's generator and the operator's post, a
+// stair up its north wall to the summit (open to the sky over it).
+p.rect(80, 12, 104, 24, inside(G3, G3 + 6, 128, T.impFloor));
+p.rect(103, 16, 104, 24, (x, y) => ({ ...inside(G3 + 1, G3 + 6, 128)(x, y), floor: T.flags }));
+kit.stair(82, 12, 94, 16, { up: 'W', top: SUMMIT, from: G3, rise: 0.75, floor: T.flags, side: T.block });
+p.rect(82, 12, 94, 16, (x, y, old) => ({ ...old, ceilZ: TSKY }));
+for (const [x, y, t] of [[92, 18, 'squad'], [98, 21, 'squad'], [86, 21, 'squad']]) p.set(x, y, { ...p.get(x, y), tag: t });
+
+// ---------------------------------------------------------------- 15. The summit
+// The temple's top under the open sky: the jungle below all round, Yavin
+// overhead. The relay's mast in the middle, its uplink console at its
+// foot; the Crow comes down on its west side.
+p.rect(92, 36, 94, 38, (x, y) => ({ ...stone(x, y), floorZ: SUMMIT + 1.75, side: T.impDark, tag: 'uplink' }));
+tag(74, 32, 86, 42, 'pickup');
 
 // The stone weathered grey in patches (Mark, 2026-12-05: grey to balance
-// the green): broad stretches of wall, smaller ones in the paving, so no
-// wall or floor is all one stone.
+// the green): broad stretches of wall, smaller ones in the paving.
 const GREY = { [T.block]: T.blockGrey, [T.face]: T.faceGrey, [T.flags]: T.flagsGrey };
 const greyed = (tex, x, y, size, seed, over) => (GREY[tex] && valueNoise(x, y, size, seed) > over ? GREY[tex] : tex);
 for (let y = 0; y < H; y++) {
@@ -159,14 +393,15 @@ const tree = (cx, cy, size, floorZ) => {
   placed.push(at(size >= 7 ? 'crown-big' : 'crown', cx, cy, { z: SKY - 4.5, angle: (cx * 13 + cy * 7) % 360 }));
   placed.push(at(size >= 7 ? 'tree-roots-big' : 'tree-roots', cx, cy, { z: floorZ, angle: (cx * 37 + cy * 11) % 360 }));
 };
-tree(33, 52, 8, GROUND);
-tree(62, 56, 6, GROUND);
-tree(66, 25, 6, APRON);
-tree(22, 44, 7, GROUND);
+tree(158, 230, 8, GROUND);
+tree(188, 220, 6, GROUND);
+tree(206, 178, 7, RIDGE);
+tree(66, 148, 6, APRON);
+tree(40, 104, 7, SWAMP);
+tree(150, 108, 6, SWAMP);
 
-// The thicket stands at least 2 m over any ground near it (the terrace's
-// too; not the temple's upper tier, which nobody stands on), so nobody
-// steps or jumps onto it.
+// The thicket stands at least 2 m over any ground near it, so nobody
+// steps or jumps onto it (not the temple's tiers, which nobody reaches).
 {
   const raise = [];
   for (let y = 0; y < H; y++) {
@@ -177,7 +412,7 @@ tree(22, 44, 7, GROUND);
       for (let dy = -3; dy <= 3; dy++) {
         for (let dx = -3; dx <= 3; dx++) {
           const n = p.get(x + dx, y + dy);
-          if (n && !n.wall && n.side !== T.thicket && (n.floorZ ?? 0) <= TERRACE) near = Math.max(near, n.floorZ ?? 0);
+          if (n && !n.wall && n.side !== T.thicket && (n.floorZ ?? 0) <= TERRACE + 1) near = Math.max(near, n.floorZ ?? 0);
         }
       }
       if (near + 4 > c.floorZ) raise.push([x, y, { ...c, floorZ: near + 4 }]);
@@ -187,47 +422,90 @@ tree(22, 44, 7, GROUND);
 }
 
 // Thinner trunks out in the undergrowth, a metre or so across, wherever
-// the thicket is deep enough round them; canopy over them.
+// the thicket is deep enough round them; canopy over some.
 const rt = random(53);
 const deep = (x0, y0, x1, y1) => {
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (p.get(x, y)?.wall !== undefined || p.get(x, y)?.side !== T.thicket) return false;
   return true;
 };
+// Only near where someone can stand: deeper in, nobody sees them, and
+// the foliage is most of a frame's models (Mark, frame time).
+const reach = new Int16Array(W * H).fill(-1);
+{
+  let front = [];
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const c = p.get(x, y);
+      if (!c.wall && c.side !== T.thicket && (c.floorZ ?? 0) < TERRACE + 1) {
+        reach[y * W + x] = 0;
+        front.push(y * W + x);
+      }
+    }
+  }
+  for (let d = 1; front.length; d++) {
+    const next = [];
+    for (const i of front) {
+      for (const j of [i - 1, i + 1, i - W, i + W]) {
+        if (j >= 0 && j < W * H && reach[j] < 0) {
+          reach[j] = d;
+          next.push(j);
+        }
+      }
+    }
+    front = next;
+  }
+}
 const canopies = [];
 for (let gy = 2; gy < H - 6; gy += 7) {
   for (let gx = 2; gx < W - 6; gx += 7) {
     const x = gx + Math.floor(rt() * 3);
     const y = gy + Math.floor(rt() * 3);
     const size = rt() < 0.4 ? 3 : 2;
-    if (!deep(x - 2, y - 2, x + size + 2, y + size + 2)) continue;
+    const far = reach[y * W + x];
+    if (far > 20 || !deep(x - 2, y - 2, x + size + 2, y + size + 2)) continue;
     p.pillar(x, y, x + size, y + size, size === 3 ? 1 : 0, { wall: T.bark }, thicket(x, y));
     placed.push(at('crown', x + size / 2, y + size / 2, { z: SKY - 4.5 - Math.floor(rt() * 3), angle: Math.round(rt() * 360) }));
-    if (rt() < 0.6) canopies.push([x + size / 2, y + size / 2, rt() < 0.5 ? 'canopy-a' : 'canopy-b']);
+    if (rt() < 0.6 && far <= 12) canopies.push([x + size / 2, y + size / 2, rt() < 0.5 ? 'canopy-a' : 'canopy-b']);
   }
 }
 
 // ---------------------------------------------------------------- light
 // Shade everywhere under the canopy; the sky gets through over the
-// clearing, the stream and the apron's middle, in pools.
-p.light(0, 0, W, H, SHADE);
-p.pool(48, 68, 11, SUN);
-p.pool(52, 37, 9, SUN - 16);
-p.pool(40, 22, 10, SUN);
-p.pool(48, 8, 7, SUN - 8);
-// Inside the sealed door, dark.
-p.light(44, 1, 52, 4, 96);
+// river, the ravine, the camp and the shrine, in pools. Inside the
+// temple, dark, but for the slits' light and the Imperials' lamps.
+p.pool(172, 266, 16, SUN + 16);
+p.pool(176, 198, 9, SUN - 16);
+p.pool(186, 168, 14, SUN);
+p.pool(90, 146, 12, SUN);
+p.pool(96, 124, 10, SUN);
+p.pool(88, 100, 10, SUN - 24);
+p.rect(24, 72, 184, 88, (x, y, old) => (old.ceilZ === TSKY && !old.wall ? { ...old, light: SUN } : old));
+p.rect(152, 50, 180, 72, (x, y, old) => (old.ceilZ === TSKY && !old.wall ? { ...old, light: SUN } : old));
+p.light(72, 8, 132, 44, 208).light(...WELL, 192).pool(116, 24, 12, 224);
+// The slits' light along the gallery and the hall's south side.
+for (let x = 108; x < 140; x += 8) lamps.push({ x: x + 0.5, y: 62.5, radius: 3, light: 48, glint: false });
+for (let x = 58; x < 104; x += 10) lamps.push({ x: x + 0.5, y: 61.5, radius: 4, light: 40, glint: false });
+// The Imperials' work lamps on stands, along their cable.
+const WORK = [[146, 60], [132, 60], [118, 60], [100, 52], [76, 52], [54, 54], [44, 40], [36, 22], [60, 30], [84, 30], [100, 30], [96, 18], [112, 30]];
+for (const [x, y] of WORK) {
+  const z = p.get(x, y)?.floorZ ?? 0;
+  placed.push(at('work-lamp', x + 0.5, y + 0.5, { z, angle: (x * 31 + y * 17) % 360 }));
+  lamps.push({ x: x + 0.5, y: y + 0.5, z: z + 2.2, radius: 7, light: 72 });
+}
+// The relay's beacon, blinking red on the mast (Yavin's haze: seen far).
+lamps.push({ x: 96, y: 38, z: SUMMIT + 9, radius: 6, light: 64, fx: 'blink', tag: 'beacon' });
 
 // ---------------------------------------------------------------- the canopy, plants and vines
 const r = random(41);
-// Canopy over the trees and the trail's edges (not over the clearings).
-for (const [x, y, type] of [[33, 52, 'canopy-a'], [62, 56, 'canopy-b'], [66, 25, 'canopy-a'], [22, 44, 'canopy-b'], [40, 46, 'canopy-b'], [76, 40, 'canopy-a'], [18, 30, 'canopy-a'], ...canopies]) {
+for (const [x, y, type] of [...trees.map(([x, y], k) => [x, y, k % 2 ? 'canopy-b' : 'canopy-a']), ...canopies]) {
   placed.push(at(type, x, y, { z: 0, angle: Math.round(r.range(0, 360)) }));
 }
-// Ferns and bushes along the edges of every open place, not on the way.
-const open = (c) => c && !c.wall && !c.door && (c.floorZ ?? 0) < 2 && c.floor !== T.water;
+// Ferns and bushes along the edges of every open place in the jungle,
+// not on the way.
+const open = (c) => c && !c.wall && !c.door && !c.slab && c.ceilZ === SKY && (c.floorZ ?? 0) < 2 && c.floor !== T.water;
 const edge = (x, y) => {
   if (!open(p.get(x, y))) return false;
-  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!open(p.get(x + dx, y + dy)) && !p.get(x + dx, y + dy)?.wall) return true;
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!open(p.get(x + dx, y + dy)) && !p.get(x + dx, y + dy)?.wall && p.get(x + dx, y + dy)?.side === T.thicket) return true;
   return false;
 };
 for (let y = 2; y < H - 2; y += 2) {
@@ -240,18 +518,18 @@ for (let y = 2; y < H - 2; y += 2) {
 }
 // Bushes along the thicket's top where it faces open ground, so its
 // outline against the sky isn't a hedge's straight line.
+const openAny = (c) => c && !c.wall && !c.door && c.side !== T.thicket;
 for (let y = 2; y < H - 2; y++) {
   for (let x = 2; x < W - 2; x++) {
     const c = p.get(x, y);
     if (c.wall || c.side !== T.thicket || (x + y) % 2 || r() > 0.7) continue;
-    if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => open(p.get(x + dx, y + dy)))) continue;
+    if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => openAny(p.get(x + dx, y + dy)))) continue;
     placed.push(at(r() < 0.5 ? 'bush' : 'bush-big', x + 0.5, y + 0.5, { z: c.floorZ - 0.6, angle: Math.round(r.range(0, 360)) }));
   }
 }
-// The fallen trunk across the stream, west of the stones.
-placed.push(at('log', 36, 37, { angle: 80, z: BANK }));
-// Vines down from the canopy, and lianas strung between the trees.
-for (let k = 0; k < 18; k++) {
+// Vines down from the canopy round the big trees, lianas between them,
+// down the light well from its rim, and roots through the undercroft's roof.
+for (let k = 0; k < 30; k++) {
   const [cx, cy, size] = trees[k % trees.length];
   const a = r.range(0, Math.PI * 2);
   const d = size / 2 + r.range(0.5, 4);
@@ -259,10 +537,12 @@ for (let k = 0; k < 18; k++) {
   if (!p.get(Math.floor(x), Math.floor(y))?.wall) hangings.push({ type: 'vine', from: [x, y, r.range(10, 12)], length: r.range(4, 8) });
 }
 hangings.push(
-  { type: 'vine', from: [37.2, 52, 11], to: [58.8, 56, 10], sag: 3 },
-  { type: 'vine', from: [25.7, 44, 12], to: [28.8, 49, 9], sag: 1.5 },
-  { type: 'vine', from: [63, 22, 11], to: [78, 13, 9], sag: 2.5 },
+  { type: 'vine', from: [162.2, 230, 11], to: [184.6, 220, 10], sag: 3 },
+  { type: 'vine', from: [150, 192, 9], to: [170, 205, 10], sag: 3 },
+  { type: 'vine', from: [44, 100, 11], to: [84, 96, 6], sag: 2.5 },
 );
+for (const [x, y, len] of [[105, 20, 14], [105.2, 30, 20], [127, 14, 10], [114, 35.8, 18], [127.6, 22, 16], [120, 12.3, 12]]) hangings.push({ type: 'vine', from: [x, y, SUMMIT + 0.5], length: len });
+for (const [x, y] of [[30, 20], [36, 34], [44, 23], [44, 42], [34, 52], [64, 30], [88, 30]]) hangings.push({ type: 'vine', from: [x + 0.5, y + 0.5, 2.7], length: 1.6 });
 
 // The map's edge: a wall round it, and the sky brought down to the
 // thicket's top beside it (only there: seal() would do it beside every
@@ -272,29 +552,92 @@ p.rect(0, 0, 1, H, { wall: T.thicket }).rect(W - 1, 0, W, H, { wall: T.thicket }
 p.rect(1, 1, W - 1, H - 1, (x, y, c) => (x > 1 && y > 1 && x < W - 2 && y < H - 2) || c.wall || c.slab || c.ceiling !== 'sky' ? c : { ...c, ceilZ: (c.floorZ ?? 0) + 0.25 });
 
 // ---------------------------------------------------------------- things
-const NOT_EASIEST = [2, 3, 4, 5];
+// Stand-in fights (docs/mission0.md: placement by skill is a to-do):
+// stormtroopers for the survey team's scouts, an officer at the camp and
+// one in the hall, probe droids over the open places.
+const FROM2 = [2, 3, 4, 5];
+const FROM3 = [3, 4, 5];
+const FROM4 = [4, 5];
 const st = (x, y, angle, extra = {}) => at('stormtrooper', x, y, { angle, ...extra });
+const fights = [
+  // 2. The trail: two scouts by their bikes.
+  st(177, 222, 270), st(171, 214, 270, { skill: FROM2 }),
+  // 3. The ravine: a probe droid over the water, a trooper on the far rim.
+  at('probe-droid', 186, 198, { angle: 270 }), st(160, 184, 270, { skill: FROM3 }),
+  // 4. The camp.
+  at('officer', 178, 165, { angle: 270 }), st(166, 172, 0), st(192, 176, 180), st(198, 166, 270, { skill: FROM2 }), st(184, 158, 270, { skill: FROM3 }),
+  // 5-6. The apron and the terrace.
+  st(56, 146, 0, { skill: FROM2 }), st(70, 124, 270), st(106, 124, 270), st(118, 127, 270, { skill: FROM2 }), st(124, 122, 270, { skill: FROM4 }),
+  // 7-8. The causeway's far end and the forecourt.
+  at('probe-droid', 100, 104, { angle: 90 }), st(86, 84, 270), st(92, 80, 270, { skill: FROM2 }), st(120, 80, 180), st(140, 78, 180), st(160, 70, 180, { skill: FROM3 }), st(166, 56, 180),
+  // 10. The gallery's alcoves.
+  st(115, 66, 90, { ambush: true }), st(129, 66, 90, { ambush: true, skill: FROM2 }), st(108, 60, 0, { skill: FROM3 }),
+  // 11. The hall.
+  at('officer', 78, 43, { angle: 270 }), st(56, 47, 0), st(96, 47, 180), st(64, 62, 0), st(92, 62, 180, { skill: FROM2 }), st(84, 60, 90, { skill: FROM3 }),
+  at('probe-droid', 80, 52, { skill: FROM4 }),
+  // 12. The undercroft.
+  st(34, 30, 270), st(46, 20, 0, { skill: FROM3 }),
+  // 13. The well: a probe droid in it, troopers on the landings.
+  at('probe-droid', 116, 24, { angle: 0 }), st(124, 31, 180), st(121, 14, 270), st(108, 14, 0, { skill: FROM2 }),
+  // 14. The generator room.
+  st(92, 18, 0), st(86, 22, 0, { skill: FROM2 }),
+];
+const items = [
+  at('med-kit', 174.5, 231.5), at('energy-pack', 137.5, 240), at('bush', 151.5, 241, { z: 0, angle: 30 }),
+  at('shield-unit', 96, 198.5),
+  at('energy-cell', 174.5, 157.5), at('med-kit', 177.5, 156),
+  at('med-kit', 90.5, 132.5), at('energy-cell', 96.5, 124),
+  at('energy-cell', 62.5, 76.5), at('med-kit', 164.5, 64),
+  at('med-kit', 70.5, 41.5), at('energy-pack', 100.5, 44.5),
+  at('repeater', 26.5, 32),
+  at('shield-unit', 124.5, 34.5), at('med-kit', 126.5, 13.5), at('energy-pack', 100.5, 22.5),
+];
+// The survey team's gear, each piece where it's used.
+const dress = [
+  // The camp: crates of samples, the generator by the shelters, the field
+  // comm set that can't reach orbit through the canopy, their bedrolls.
+  at('terminal', 174, 154, { angle: 270 }), at('comm-unit', 184, 170, { angle: 200 }),
+  at('farm-generator', 202, 168, { angle: 90 }), at('supply-crate', 162, 170), at('supply-crate', 163.3, 171.2),
+  at('supply-crate', 196, 178), at('bedroll', 170, 159.5, { angle: 0 }), at('bedroll', 176, 159.5, { angle: 0 }),
+  at('work-lamp', 186, 162, { angle: 200 }),
+  // The forecourt: their crates, a cable reel, the cutting rig at the breach.
+  at('supply-crate', 128, 76), at('supply-crate', 129.3, 77.4), at('supply-crate', 144, 82),
+  at('ds-cable-reel', 156, 66, { angle: 30 }), at('farm-generator', 160, 60, { angle: 0 }),
+  // The hall: their base, crates and cots by the columns.
+  at('supply-crate', 62, 44), at('supply-crate', 63.4, 42.8), at('bedroll', 94, 44, { angle: 90 }), at('bedroll', 97, 44, { angle: 90 }),
+  // The generator room: the relay's generator and the operator's post.
+  at('farm-generator', 98, 15, { angle: 0 }), at('terminal', 88, 22.5, { angle: 90 }),
+  // The summit: the relay.
+  at('sensor-mast', 96, 38, { z: SUMMIT }), at('sensor-dish', 96, 38, { z: SUMMIT + 8.1 }),
+  at('supply-crate', 99, 36.5, { z: SUMMIT }),
+];
+// The patrol: three Rebel troopers holding the shrine's door (stand-ins
+// until there's a Rebel sheet).
+const patrol = [
+  at('rebel-sergeant', 90.5, 135.5, { tag: 'sergeant', talk: [
+    "Katarn? Dodonna said he'd send someone. I thought he meant troops.",
+    'They came over the causeway from the old temple. Their relay is on its top.',
+    'Up the stair at the back. We hold the door.',
+  ] }),
+  at('rebel-trooper', 86.5, 131.5, { talk: ["Took one in the leg. I'll live."] }),
+  at('rebel-trooper', 94.5, 133.5, { talk: ['There are more of them than the commander thinks.'] }),
+];
 const list = [
-  at('player', 48, 72, { angle: 90 }),
-  // A try at a fight in the jungle: a probe droid over the stream, two
-  // troopers on the apron, one up on the terrace by the door.
-  at('probe-droid', 56, 36, { angle: 270 }),
-  st(36, 24, 270), st(58, 21, 270, { skill: NOT_EASIEST }),
-  st(48, 8, 270),
-  at('med-kit', 45.5, 59.5),
-  at('energy-pack', 17.5, 59), at('bush', 30.5, 59, { z: 0, angle: 30 }),
+  at('player', 172, 270, { angle: 90 }),
+  ...fights, ...items, ...dress, ...patrol,
 ];
 
 export default defineLevel({
   id: 'm0',
   mapLabel: 'M0',
-  name: 'YAVIN 4',
+  name: 'THE OLD TEMPLE',
   music: 'garrison',
   sky: T.sky,
   skyWrap: 1,
-  // Humid air: the far side of the apron is soft and green-grey.
-  haze: { color: [104, 118, 92], half: 30 },
-  par: 300,
+  // Humid air: the far side of the clearing is soft and green-grey.
+  haze: { color: [104, 118, 92], half: 48, indoors: true },
+  par: 600,
+  navReach: 120,
   ...p.build(),
   lights: lamps,
   hangings,
@@ -305,7 +648,36 @@ export default defineLevel({
   things: [],
   list: [...list, ...placed],
   triggers: [
-    { on: 'start', do: [{ action: 'message', text: 'YAVIN 4. A SLICE OF THE JUNGLE.' }] },
-    { on: 'enter', tag: 'temple-door', do: [{ action: 'exit' }] },
+    // The drop-off: Jan sets Kyle down on the sandbar and goes east down the river.
+    { on: 'start', do: [
+      { action: 'fly', thing: 'moldy-crow-inbound', path: [[172, 261, 2, 90, 0], [173, 261, 7, 80, 2.5], [196, 264, 18, 20, 4], [238, 270, 30, 0, 4]] },
+      { action: 'message', text: "DODONNA: AN IMPERIAL SURVEY TEAM AT THE OLD TEMPLE, KATARN, AND A RELAY ON ITS SUMMIT. IF THEY REPORT WHAT THEY'VE SEEN, WE LOSE THIS MOON. I SENT A PATROL. THEY STOPPED ANSWERING AN HOUR AGO." },
+    ] },
+    { on: 'enter', tag: 'say-camp', do: [{ action: 'message', text: "JAN: THAT'S THEIR CAMP. THEIR SHUTTLE'S GONE: THEY'RE WAITING TO BE COLLECTED." }] },
+    { on: 'enter', tag: 'datapad', do: [{ action: 'message', text: "SURVEY LOG: 'TRANSPORTS SIGHTED, BEARING 080. FIELD SET CAN'T CLEAR THE CANOPY: RELAY RAISED ON THE OLD TEMPLE'S SUMMIT, UPLINK AT THE NEXT WINDOW. ROUTE: THE CAUSEWAY BY THE SHRINE. WE CUT IN AT THE EAST FLANK.'" }] },
+    { on: 'enter', tag: 'say-shrine', do: [{ action: 'message', text: 'BLASTER FIRE AHEAD: THE PATROL, PINNED IN THE SHRINE.' }] },
+    { on: 'enter', tag: 'say-causeway', do: [{ action: 'message', text: "JAN: THERE'S YOUR TEMPLE. THE RED LIGHT ON TOP IS THEIR RELAY." }] },
+    { on: 'enter', tag: 'great-door', do: [{ action: 'message', text: 'THE GREAT DOOR: SEALED A THOUSAND YEARS. THE IMPERIALS\' CABLE RUNS EAST, ROUND THE FLANK.' }] },
+    { on: 'enter', tag: 'say-hall', do: [{ action: 'message', text: "JAN: THEY'VE MOVED IN. FOLLOW THE CABLE, IT GOES WHERE THEY GO." }] },
+    { on: 'enter', tag: 'say-undercroft', do: [{ action: 'message', text: 'DAYLIGHT, FAR AHEAD: A SHAFT TO THE SKY.' }] },
+    { on: 'enter', tag: 'say-well', do: [{ action: 'message', text: 'THE LIGHT WELL. THE RELAY IS AT THE TOP.' }] },
+    // The uplink: wiping it kills the beacon and brings the last squad up
+    // the stair; when they're down, the Crow comes in.
+    // The uplink: wiping it kills the beacon and brings the last squad up
+    // the stair; Jan comes in at once, and the level ends when Kyle
+    // reaches the Crow.
+    { on: 'use', tag: 'uplink', do: [
+      { action: 'setFlag', flag: 'uplink' },
+      { action: 'setLight', tag: 'beacon', light: 0 },
+      { action: 'message', text: "UPLINK ABORTED. SURVEY LOG WIPED. JAN: THAT'S THEIR RELAY DOWN. I'M COMING IN. HOLD THE TOP." },
+      { action: 'spawn', thing: 'stormtrooper', tag: 'squad', fog: false },
+      { action: 'sound', id: 'crow-engine' },
+      { action: 'fly', thing: 'moldy-crow-inbound', path: [[170, 90, 60, 160, 0], [130, 60, 50, 165, 5], [100, 44, 42, 175, 4], [80, 37, SUMMIT, 180, 3.5]], then: [
+        { action: 'setFlag', flag: 'crow-down' },
+        { action: 'sound', id: 'crow-land' },
+        { action: 'message', text: 'DODONNA: GOOD WORK, KATARN. COME AND SEE ME. I MAY HAVE SOMETHING ON TATOOINE.' },
+      ] },
+    ] },
+    { on: 'enter', tag: 'pickup', if: 'crow-down', do: [{ action: 'exit' }] },
   ],
 });

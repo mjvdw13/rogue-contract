@@ -4,5 +4,6 @@ import villagers from './villagers.js';
 import droids from './droids.js';
 import prisoners from './prisoners.js';
 import imperials from './imperials.js';
+import rebels from './rebels.js';
 
-export default [...villagers, ...droids, ...prisoners, ...imperials];
+export default [...villagers, ...droids, ...prisoners, ...imperials, ...rebels];

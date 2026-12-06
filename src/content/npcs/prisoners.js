@@ -6,7 +6,7 @@ import { defineNpc } from '../../engine/defs.js';
 // and they stay in their cells.
 const range = (a, n) => Array.from({ length: n }, (_, i) => a + i);
 
-function prisoner({ id, name, glyph, sheet, frameWidth, frameHeight, lines }) {
+export function prisoner({ id, name, glyph, sheet, frameWidth, frameHeight, lines }) {
   return defineNpc({
     id,
     name,

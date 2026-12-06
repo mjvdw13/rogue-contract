@@ -13,12 +13,14 @@ moved onto Yavin 4, an Imperial survey team has a relay on an old
 temple's summit, and Kyle goes through the jungle, into the temple and
 up it to cut the relay before it reports.**
 
-Where it stands: the slice (below, built 2026-12-04) worked out the
-kit. This is the plan for the whole level: story, flow and layout.
-Details (fights by skill, pickups, dressing, sound) are to-dos in
-PLAN.md, item 15.
+Where it stands (2026-12-05): **blocked out**, the whole level from the
+river to the summit, and first in the episode (the prologue). The fights
+are stand-ins, the Rebels use stand-in sprites, and the dressing is
+borrowed from other missions. Details (fights by skill, models, sound)
+are to-dos in PLAN.md, item 15. The slice (2026-12-04) worked out the
+kit, which the level keeps; its map was replaced.
 
-## Story (a proposal: Mark decides)
+## Story (Mark, 2026-12-05: the prologue, with Dodonna)
 
 **A prologue.** Mission 0 comes before Mos Eisley. It's how Kyle starts
 working for the Alliance, and why, in Mission 1's briefing, "the
@@ -50,13 +52,13 @@ have had the Empire know the base before *A New Hope*.
 
 Sample lines (stand-ins, like every level's):
 
-> COMMANDER (radio): Your pilot vouches for you, Katarn. There's an
+> DODONNA (radio): Your pilot vouches for you, Katarn. There's an
 > Imperial survey team at the old temple west of here, and a relay on
 > its summit. If they report what they've seen, we lose this moon.
 >
 > KYLE: And you can't spare the troops.
 >
-> COMMANDER: I sent a patrol. They stopped answering an hour ago.
+> DODONNA: I sent a patrol. They stopped answering an hour ago.
 >
 > JAN: I'll put you down on the river. The canopy's too thick anywhere
 > closer.
@@ -65,13 +67,13 @@ At the end:
 
 > JAN: That's their relay down. I'm coming in.
 >
-> COMMANDER: Good work, Katarn. Come and see me. I may have something
+> DODONNA: Good work, Katarn. Come and see me. I may have something
 > on Tatooine.
 
-**To decide (Mark):** a prologue before Mission 1 (as above) or a
-mission later in the story; whether the commander has a name (Dodonna
-commanded the base in the film and in Legends); Kyle's rate as a joke
-or left out.
+**Decided (Mark, 2026-12-05):** the prologue, before Mission 1; the
+commander is General Dodonna (on the radio only); the Rebel patrol
+doesn't fight (friendlies that shoot back can wait). **Still open:**
+Kyle's rate as a joke or left out.
 
 ## What makes it work
 
@@ -133,63 +135,68 @@ ACT 3, INSIDE
 | 11-12 | Down | The dais stair is rubble; the cable goes down the west aisle's stair |
 | 13 | Up | Daylight at the top of the well; the mast's top over its rim |
 | 15 | The uplink | The console at the mast's foot, lit |
-| 15 | The Crow | Jan's line once the last squad is down; it comes in over the trees |
+| 15 | The Crow | Jan's line as the uplink dies; it comes in over the trees while the last squad comes up the stair |
 
 ## Areas (x, y in tiles; heights in units)
 
 The map is 240 x 288 (120 x 144 m), south to north; north is up (y 0).
-Everything not painted is thicket (outside) or the temples' stone. Boxes
-are x0..x1, y0..y1, a starting point for the blockout, not final. The
-jungle's sky is 16 (where the trunks end, as in the slice); over the old
-temple it's 60, so the temple rises over the canopy as Mos Eisley's comm
-tower rises over the roofs.
+Everything not painted is thicket (outside) or the temples' stone. As
+blocked out (`m0.js`). The jungle's sky is 16 (where the trunks end, as
+in the slice); over the old temple and its forecourt it's 60, so the
+temple rises over the canopy as Mos Eisley's comm tower rises over the
+roofs.
 
 ### Act 1: the jungle
 
 | # | Area | Box | Floor / sky | Notes |
 |---|------|-----|-------------|-------|
-| 1 | The river and the sandbar | river 100..240, 248..284; sandbar 160..184, 262..274 | water -1, sandbar -0.25 / 16 | The drop-off. A broad slow river running east, open to the sky: Yavin low in the east, mist on the water. Start (172, 268) facing north; the Crow hovers, Kyle drops, it goes east down the river. The mast's beacon north over the trees. Wade north to the mud bank (240..248). Nothing to fight. |
-| 2 | The trail | 160..190, 208..240 | 0 to 0.5 / 16 | The scouts' trail, cut with vibro-axes: stumps, slashed fronds, between two Massassi trees (the slice's trail). Two speeder bikes parked at a bend (176, 222), two scouts near them: the first fight, short. Secret 1: the slice's bush over a tunnel west of the first big tree, to a nook (148..158, 226..232). |
-| 3 | The ravine | 96..224, 186..208 | banks 0, bed -4 / 16 | A stream in a gully 2 m deep across the way, from a waterfall at its west end (96..104, 190..204) off a pool at +4, running east. A fallen Massassi trunk across it (168..172, a slab at 0, 11 m long). Or down the south bank's roots (180..188), wade, and up the north bank's rock steps (150..158). A probe droid over the water. Secret 2: behind the waterfall, a cave (88..96, 194..202). |
-| 4 | The survey camp | 150..214, 152..186 | 0.5 / 16 | A clearing the team cut and burned: stumps, the scorched ring where their shuttle set down (it's gone; it comes back for them). Two prefab shelters (166..176, 158..166 and 188..198, 156..164), a sensor tripod, sample crates, a generator, a field comm set that can't reach orbit through the canopy (why the relay is on the temple). The officer and three or four scouts. The datapad in the north shelter: the relay, the window, "the causeway from the shrine". The way on: their path west (136..150, 150..158). |
+| 1 | The river and the sandbar | river 96..240, ~252..282; sandbar round 172, 268 | water -1, banks -0.5, sandbar -0.25 / 16 | The drop-off. A broad slow river running east, open to the sky. Start (172, 270) facing north; the Crow rises off the sandbar and goes east down the river. The bank north of it (around 172, 250) opens onto the trail. Nothing to fight. |
+| 2 | The trail | 164..182, 207..252 | 0 to 0.5 / 16 | The scouts' trail, winding north between two Massassi trees (158, 230 and 188, 220), a pocket round the first. Two troopers at the bend (one from skill 2). Secret 1: a tunnel west (140..152, 240..242), a bush over its mouth, to a nook (134..141, 236..245): an energy pack. |
+| 3 | The ravine | 100..228, ~187..211 | rims 0.5, bed -4 / 16 | A stream in a gully 2 m deep across the way, running east. Rims to walk along only near the crossing (140..200). The fallen trunk (168..172: a slab of bark at 0.5 over the water). Or down the south bank's roots (182..188, 197..210), wade, and up the north bank's fallen blocks (146..152, 184..199). A rock face closes its west end; a cave behind it (92..102, 195..202, secret 2: a shield unit). A probe droid over the water, a trooper on the far rim from skill 3. |
+| 4 | The survey camp | round 180, 168 (26 by 15) | 0.5 / 16 | The clearing they cut, the burned ring where their shuttle set down (190, 172). Two prefab shelters (166..180, 152..162, with a doorway and a room; 196..206, 154..162, shut). Their gear: a terminal (the datapad, read on entering the shelter), a field comm set, a generator, crates, bedrolls, a work lamp. An officer and two to four troopers. Their path west (160, 162 to 138, 152) to the shrine. |
 
 ### Act 2: the temples
 
 | # | Area | Box | Floor / sky | Notes |
 |---|------|-----|-------------|-------|
-| 5 | The shrine's apron | 44..136, 140..160 | 0.25 / 16 | The slice's apron: paving, moss, a tree come up through it. The shrine stands on the north side, a small stepped temple (80..100, 124..140). The patrol (three Rebel troopers, one hurt) holds its door (88..92, 140); troopers on the terrace above fire down. Clear the apron; the sergeant: "Up top. They came over the causeway." |
-| 5a | The shrine's chamber | 80..100, 128..138 | 0.25 / 8 | The first inside: dark, one shaft of light, carved faces. The patrol's medic and a med kit. An inner stair up its west wall to the terrace: the covered way up. |
-| 6 | The terrace | 52..128, 120..140 | 4.25 / 16 | The slice's terrace. Up the broad stair (west, under fire), the scramble over the fallen east corner, or out of the shrine's inner stair. From its north edge: the causeway, the swamp, the old temple with the mast, all at once. |
-| 7 | The causeway | 84..92, 88..120 | 4.25 / 16 | A raised stone road 4 m wide and 16 m long over the hollow, on piers. One span has fallen (102..106): a 2 m gap to jump. Exposed: troopers at the forecourt end, a probe droid alongside. |
-| 7a | The swamp | 30..170, 88..120 | -1, water / 16 | The hollow under the causeway: black water, roots, the piers, mist; dark (light 120). Off the causeway at the gap, or by falling. West under the roots to a stair up a buttress (60..64, 86..92) to the forecourt. The slower, safer way, and the way back if you fall. |
-| 8 | The forecourt | 24..184, 72..88 | 4.25 / 60 | The old temple's base. Its great door (84..92, 72) is sealed: Massassi stone, a thousand years shut. The Imperials' crates and a cable along the paving east to their cutting rig (160..176, 60..72) and the hole they cut in the temple's east flank. Troopers behind the crates. |
+| 5 | The shrine's apron | 44..138, 140..160 | 0.25 / 16 | Paving and moss, its south edge ragged into the jungle, a tree up through it (66, 148). The patrol holds the shrine's door; a trooper on the apron from skill 2, three or four on the terrace above. |
+| 5a | The shrine's chamber | 80..100, 124..138 | 0.25 / 8 | In by a doorway from the apron (88..92). Dark, one lamp's worth of light. The sergeant and two troopers (stand-ins: `rebel-sergeant`, `rebel-trooper` in `npcs/rebels.js`), a med kit. The inner stair up its west wall (81..84, 126..138) to a landing and an arch (81..84, 122..124) out onto the terrace's north side. The shrine itself is a block of weathered faces 5 m high (78..102, 122..140) on the terrace. |
+| 6 | The terrace | 52..128, 112..140 | 4.25 / 16 | Its south face 2 m of blocks over the apron. Up the broad stair (58..70, west), the fallen east corner's blocks (114..124, 130..140), or the shrine's inner stair. From its north edge: the causeway and the old temple. |
+| 7 | The causeway | 84..92, 88..112 | 4.25 / 16 | A stone road 4 m wide over the swamp: piers (solid) at 90, 96 and 106, spans (slabs, the water under them) between. The span at 100..103 has fallen: a 1.5 m gap to jump, a block of it in the water below. A probe droid alongside, troopers at the far end. |
+| 7a | The swamp | round 100, 100 (70 by 12), and 40..168, 88..92 | -1, water and mud islands / 16 | Under and either side of the causeway, dark (120 to 128). Off the causeway at the gap or by falling; west to the buttress stair (60..64, 88..95) up to the forecourt. Two Massassi trees stand in it. |
+| 8 | The forecourt | 24..176, 72..88; east 152..176, 50..72 | 4.25 / 60 | Paving in full sun along the temple's south face. The great door (84..92, 68..72) is a sealed recess (entering it says so). Crates along it east; round the corner the cutting rig (a generator, a cable reel) at the breach. Four to six troopers. |
 
 ### Act 3: inside the old temple
 
-The temple is 24..152, 8..72: a ziggurat whose outer tiers step up to
-16, 28 and the summit at 36, none reachable from outside. Inside it's
-dark stone (light 96 to 120), lit by the Imperials' work lamps (white,
-on stands, a cable between them) and by slits and shafts of daylight.
+The temple is 24..152, 8..72: a ziggurat whose outer tier is 16 high and
+6 tiles deep, the second tier 28, the summit (72..132, 8..44) 34.25 with
+a parapet a unit higher round the light well's mouth. None of it is
+reachable from outside. Inside, rooms are the lower storey of a slab
+whose top is the tier over them; columns are raised floor up to the
+tier (not walls: see Engine notes). Dark stone (light 88 to 128), lit
+by the Imperials' work lamps on stands (light sources, 13 of them) and
+the slits' light along the gallery and the hall.
 
 | # | Area | Box | Floor / ceiling | Notes |
 |---|------|-----|-----------------|-------|
-| 9 | The breach | 140..152, 58..64 | 4.25 / 8 | The cut through the wall, rubble either side, the cutting rig's glow outside. |
-| 10 | The lower gallery | 104..140, 56..66 | 4.25 / 10 | A long pillared passage west, light slits high in its south wall, the work lamps down the middle. Side alcoves: an ambush. |
-| 11 | The great hall | 52..104, 40..68 | 4.25 / 24 | The temple's nave, 12 m high: two rows of columns, daylight from slits high up, the dais at the north end (68..88, 40..46, at 6.25). Familiar on purpose: the Great Temple's throne room in the film is this shape. The Imperials' base: crates, a portable generator, cots. The main fight. The dais's stair to the upper tiers has fallen (rubble); the cable goes down the west aisle. |
-| 12 | The undercroft | 28..60, 12..40; passage 60..104, 14..20 | -2 / 3 | Down a stair in the west aisle (52..56, 50..64). Low halls, knee-deep water, roots through the roof, carved figures. Very dark; the cable's lamps further apart. Secret 3: a burial niche behind a loose face. The passage east under the hall to the well's foot. |
-| 13 | The light well | 104..128, 12..36 | -2 / sky (60) | A square shaft 12 m across open to the sky, 19 m tall. Its foot is water. Stairs climb round its walls, flight by flight, to galleries at 12, 20 and 28; vines hang down it. Troopers on the galleries shoot down and across. One flight has fallen: across on a fallen block. The climb is the level's set piece, as the courtyard is Mission 2's. |
-| 14 | The generator room | 76..104, 16..36 | 28 / 34 | Off the top gallery. The relay's generator and the operator's post. A stair north up to the summit. |
-| 15 | The summit | 72..112, 12..44 | 36 / 60 | The temple's top under the open sky: the jungle all round below, Yavin huge overhead, the Great Temple on the horizon to the east (the Alliance's base). The mast in the middle, the dish, the uplink console at its foot. Using it wipes the report and kills the beacon; the last squad comes up the stair behind you. When they're down, Jan: "I'm coming in," and the Crow sets down on the pickup (80..96, 32..42); the level ends when Kyle reaches it. |
+| 9 | The breach | 140..152, 57..63 | 4.25 / 8 | The cut through the east flank, a few blocks fallen in it. |
+| 10 | The lower gallery | 104..140, 56..64 | 4.25 / 10 | West, columns along its north side, two alcoves off its south (112..118, 126..132; 64..68) with troopers waiting in them (`ambush`). |
+| 11 | The great hall | 52..104, 40..64 | 4.25 / 24 | Two rows of columns (y 50 and 58), the dais at the north end (68..88, 40..45, at 6.25, four steps up), the fallen stair's rubble on it. The Imperials' base: crates, bedrolls. An officer on the dais and four to six troopers, a probe droid from skill 4. |
+| 12 | The undercroft | 28..52, 14..60 | -1.75, water / 2.75 | Down the stair from the hall's west wall (40..52, 52..58, twelve steps). Low halls, columns every 3.5 m, roots hanging from the roof, light 88. Secret 3: a niche in the west wall (25..28, 30..34): the repeater. The passage east (52..104, 28..32, same heights) to the well's foot. |
+| 13 | The light well | 104..128, 12..36 | -1.75, water / sky (60) | Open to the sky, light 192 to 224. Three flights of twelve steps (0.75 each) round its walls: south (108..120, rising east) to a landing at 7.25 (120..128, 28..36), east (124..128, 16..28, rising north) to one at 16.25 (116..128, 12..16), north (104..116, rising west) to 25.25 at the generator room. Vines down its walls. A probe droid in it, troopers on the landings. |
+| 14 | The generator room | 80..104, 12..24 | 25.25 / 31.25 | Open to the top flight; a parapet (a unit high) along the well. The generator, the operator's terminal, two troopers. The stair up its north side (82..94, 12..16, rising west), open to the sky, to the summit. |
+| 15 | The summit | 72..132, 8..44, round the well's mouth | 34.25 / sky | Yavin overhead. The relay (`sensor-mast` and `sensor-dish`, 96, 38) and its beacon blinking red; the uplink console (92..94, 36..38), a block whose face you use. Using it wipes the log, kills the beacon, sends three troopers up the stair (`squad`, spawned in the generator room) and calls the Crow: it comes in from the south-east and sets down at 80, 37 in about 16 s; the level ends when Kyle walks into it (74..86, 32..42). |
 
 **Secrets:** the nook through the bush (an energy pack), the cave behind
 the waterfall (a shield unit), the burial niche in the undercroft (a
-better weapon early). Pickups in detail are a to-do.
+better weapon early: the repeater). Pickups are first guesses.
 
 **Who's there.** Imperials only, with the Rebel patrol as friendlies:
 stormtroopers (scout troopers once there's a sheet), an officer at the
-camp and in the hall, probe droids over the open places. About as many
-as Mission 3; the placement by skill is a to-do (a table, as
-`docs/mission3.md` has).
+camp and in the hall, probe droids over the open places. 22, 37 and 39
+monsters on skills 1, 3 and 5 (Mission 3: 25 to 53), plus the last
+squad's three. The placement by skill is a first guess; a table, as
+`docs/mission3.md` has, is a to-do.
 
 ## Details for later (to-dos, also in PLAN.md item 15)
 
@@ -209,30 +216,24 @@ as Mission 3; the placement by skill is a to-do (a table, as
   daylight inside, the beacon blinking (`setLight` or a flickering lamp).
 - **Sound and music:** jungle birds and insects, the waterfall, a
   jungle track (original), the temple's hush.
-- **The opening and ending:** the Crow's drop-off over the river, the
-  pickup on the summit (`fly`, `cutscene`, as Missions 1 to 5).
-- **The episode:** Mission 0 before Mission 1, its briefing, its spot on
-  the intermission picture (Yavin in space), the finale's line.
+- **The opening and ending:** done as Missions 3 and 5 do (`fly`); a
+  `cutscene` for the drop-off would be new for every mission.
+- **The episode:** in, first (2026-12-05). Still to do: Yavin drawn on
+  the intermission picture under its spot (126, 36), and whether
+  Mission 1's opening line should follow on from Dodonna's.
+- **Speeder bikes** at the trail's bend: no model yet, so the scouts
+  stand there without them.
+- **The fallen trunk** is a slab of bark: a log model laid over it, big
+  enough to walk on, would read better. **The secret niche** is open:
+  a loose face (a secret door) over it.
 - **Fights and pickups:** placement by skill, par checked by a play.
 
-## The slice (built 2026-12-04; x, y in tiles; heights in units)
+## The slice (2026-12-04)
 
-The kit on a 96 x 80 map. Its trail, stream, apron and terrace grow into the full level's areas 2, 3, 5 and 6. South to north, one way through:
-
-| # | Area | Where | What it's for |
-|---|------|-------|---------------|
-| 1 | The clearing | 35-61, 60-76, floor 0 | The start: sky over it, Yavin to the north-east |
-| 2 | The trail | 42-56, 41-62, 0 to 0.25 | Winding between two Massassi trees; a pocket west round the big one |
-| 3 | The stream | across, 31-44, bed -0.75 | Knee deep, mud banks; stepping stones; a fallen trunk |
-| 4 | The apron | 12-84, 18-33, 0.25 | The temple's paving, moss over it, a tree come up through it |
-| 5 | The terrace | 14-82, 4-18, 4.25 | Up a broad stair, or a scramble over the fallen east corner |
-| 6 | The door | 44-52, 1-4 | Sealed, in the next tier (4.5 m of weathered faces). Walking in ends the slice |
-
-Secret: a tunnel through the undergrowth west of the big tree, a bush over
-its mouth (20-33, 58-60), to a nook with an energy pack.
-
-Fights (to try fighting in it, not tuned): a probe droid over the stream,
-two troopers on the apron (one from skill 2), one on the terrace.
+The kit was first tried on a 96 x 80 map (a clearing, a trail, a stream,
+the apron and terrace, a sealed door). Its trail, stream, apron and
+terrace grew into areas 2, 3, 5 and 6; the map itself was replaced by
+the full level (in git history before 2026-12-05).
 
 ## The kit
 
@@ -281,10 +282,13 @@ hanging: down from the canopy, or slung between trees.
 
 ## Engine notes and risks
 
-- **Frame time.** 25 ms a frame on average, 44 at worst, at 640 x 400 on
-  one thread (Mission 5: 19 and 46). Models are 6.8 ms of it (15 at
-  worst): the foliage's big see-through faces. Before the full level:
-  fewer, smaller canopy faces, or ferns as sprites.
+- **Frame time.** The full level: 22.6 ms a frame on average, 57 at
+  worst, at 640 x 400 on one thread (the slice: 25; Mission 5: 19 and
+  43). Models are 6.2 ms of it: the foliage. Trunks and their crowns
+  grow only within 20 tiles of somewhere you can stand, canopy within
+  12 (the first cut grew them everywhere: 739 crowns, 440 canopies,
+  12.8 ms of models). The worst views look along the jungle's edges
+  past close bushes (`node tools/bench.mjs m0 --res 2 --worst 5`).
 - **The palette** has few greens: `olive` (khaki) and 4 `toxic`. Leaves
   come out in two or three greens, the olive mid-tones go grey-khaki, and
   the moss is muddy. A green ramp for the jungle would take colours from
@@ -292,11 +296,20 @@ hanging: down from the canopy, or slung between trees.
 - **Walls can't be see-through,** so the thicket's top edge is straight;
   the bushes on top hide it.
 - `seal()` (lib/town.js) lowers the sky beside every solid wall, which
-  cut the trunks off at the thicket's height; the slice seals only the
+  cut the trunks off at the thicket's height; the level seals only the
   map's edge itself.
+- **No solid walls in or by the temple.** A solid wall is drawn up to
+  the ceiling of the tile you see it from, so under the temple's sky of
+  60 a column was a 30 m pole through the roof. Columns and the great
+  door's back are raised floor up to the tier over them. Likewise a
+  room's walls must stand at least as high as its ceiling: the hall
+  (ceiling 24) showed the sky over its south wall until the outer tier
+  (16) was made 6 tiles deep, not 8.
 
-## Checked (the slice, 2026-12-04)
+## Checked (2026-12-05)
 
-Validates on every skill, the tests pass, snapshots looked at from the
-clearing, the trail, the stream, the apron and the terrace (`--custom`).
-Not played in a browser.
+Validates on every skill (reachability included), the tests and the
+smoke test pass. Snapshots (`--custom`) from the river, the trail, the
+ravine, the camp, the apron, the terrace, the causeway, the forecourt,
+the gallery, the hall, the undercroft, the well (foot and first
+landing), the generator room and the summit. Not played in a browser.
