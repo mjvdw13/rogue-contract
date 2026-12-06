@@ -1953,6 +1953,16 @@ to work out the Yavin kit before mapping the whole flow. The design is
       flights through rooms to a pad partway up (no summit); the leaves
       sway (`sway` on decorations); floating pollen and motes (the rain
       tried and dropped).
+- [ ] Detail pass (Mark, 2026-12-06: realistic plants and trees, vines
+      properly anchored and more of them, texture and model detail):
+  - [x] Vines tied to something: down the big trunks under their crowns,
+        down thin trunks to the thicket's top, lianas strung trunk to
+        trunk (thicker), leafy strands over the thicket's edge.
+  - [ ] Plants in 3D: ferns as arching fronds round a root, bushes as
+        layered leaves, new broad-leaved plants and young trees.
+  - [ ] Detail: the thicket not one hedge (trunks, flowers, depth in its
+        texture), the ground's litter and moss, mossy rocks, fallen
+        Massassi stones, stumps, fungus.
 - [ ] Waiting on Mark: playing the rework (above). Then, from his notes:
 - [ ] Sound: the jungle's birds and insects (the engine has no looping
       ambient sound yet).

@@ -6,7 +6,7 @@ import { AWNING_CLOTHS } from './models/awning.js';
 // A cloth's texture gives it its weave, and its tears and holes as
 // transparent texels (tools/art/textures/cloth.js).
 
-export const clothTextures = ['cloth-rag', 'cloth-pale', 'imp-banner'].map((id) =>
+export const clothTextures = ['cloth-rag', 'cloth-pale', 'imp-banner', 'vine-strands', 'vine-strands-long'].map((id) =>
   defineTexture({ id, src: `assets/textures/${id}.png`, fullbright: false }),
 );
 
@@ -15,8 +15,16 @@ export default [
   defineHanging({ id: 'cable', shape: 'rope', color: ['gray', 0.12], width: 0.05, breeze: 0.25, drag: 1 }),
   // A fuel hose: thick and stiff, hardly stirring in a hangar's air.
   defineHanging({ id: 'hose', shape: 'rope', color: ['gray', 0.08], width: 0.1, breeze: 0.05, drag: 0.5 }),
-  // A vine down from Yavin's canopy: thin, dark green, swaying a little.
-  defineHanging({ id: 'vine', shape: 'rope', color: ['olive', 0.22], width: 0.04, breeze: 0.4, drag: 1.5 }),
+  // A vine down from Yavin's canopy: thin, dark green, swaying a little
+  // (its points further apart than a rope's: there are hundreds).
+  defineHanging({ id: 'vine', shape: 'rope', color: ['olive', 0.32], width: 0.06, spacing: 0.75, breeze: 0.4, drag: 1.5 }),
+  // A liana strung between Yavin's trees: thick, woody, barely stirring.
+  defineHanging({ id: 'liana', shape: 'rope', color: ['olive', 0.1], width: 0.1, breeze: 0.15, drag: 0.8 }),
+  // Leafy vine strands draped over the thicket's edge: a cloth that's
+  // mostly holes, light, moving in the air.
+  defineHanging({ id: 'vine-strands', shape: 'cloth', texture: 'vine-strands', color: ['olive', 0.3], spacing: 0.5, folds: 0.04, breeze: 0.6, drag: 2 }),
+  // The same down a trunk, from under its crown: long, slower.
+  defineHanging({ id: 'vine-strands-long', shape: 'cloth', texture: 'vine-strands-long', color: ['olive', 0.3], spacing: 0.6, folds: 0.04, breeze: 0.35, drag: 1.5 }),
   // A rope: lighter, swings more.
   defineHanging({ id: 'rope', shape: 'rope', color: ['sand', 0.45], width: 0.035, breeze: 0.6 }),
   // A rust-red rag, its hem torn to tatters.

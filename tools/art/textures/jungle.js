@@ -11,6 +11,10 @@
 //   no gaps: the solid wall of jungle at the map's edge.
 // - `fern` (64 x 64): one frond, its stem from the bottom middle curving up,
 //   leaflets either side; the rest transparent. The ferns' crossed quads.
+// - `vine-strands` (64 x 128, a cloth's texture): strands of a leafy vine
+//   hanging down, ending at uneven heights near the bottom (the cloth's
+//   hem); the rest transparent. Draped over the thicket's edge.
+//   `vine-strands-long` (64 x 256, 4 m, stretched): the same down a trunk.
 import { PixelCanvas, C, mix, darken, fbm, rng, seedFrom } from '../lib/tex.js';
 
 const T = (name) => `assets/textures/${name}.png`;
@@ -148,9 +152,39 @@ function fern(name) {
   };
 }
 
+/**
+ * Strands of leafy vine hanging from the top, each wavering a little and
+ * ending somewhere in the bottom third, leaves alternating down it.
+ * Tiles across.
+ */
+function strands(name, w, h, count, reach = h / 3, gap = [5, 9]) {
+  return () => {
+    const r = rng(seedFrom(name));
+    const c = new PixelCanvas(w, h);
+    for (let k = 0; k < count; k++) {
+      const x0 = ((k + r.range(0.2, 0.8)) / count) * w;
+      const end = h - r.range(2, reach);
+      const sway = r.range(1, 3);
+      const phase = r.range(0, 6.3);
+      const tone = r.range(0.2, 0.7);
+      const xAt = (y) => x0 + Math.sin(phase + y / 14) * sway;
+      for (let y = 0; y < end; y++) c.set(((Math.round(xAt(y)) % w) + w) % w, y, C('olive', 0.12));
+      let side = r() < 0.5 ? -1 : 1;
+      for (let y = r.range(0, 6); y < end - 2; y += r.range(gap[0], gap[1])) {
+        const a = Math.PI / 2 + side * r.range(0.6, 1.2);
+        leaf(c, xAt(y), y, a, r.range(6, 10), r.range(2, 3.2), tone + r.range(-0.15, 0.25) * (y / h));
+        side = -side;
+      }
+    }
+    return c;
+  };
+}
+
 export default [
   { name: 'leaves', out: T('leaves'), draw: spray('leaves', 64, 64, { count: 40 }) },
   { name: 'canopy', out: T('canopy'), draw: canopyMass('canopy', 256) },
   { name: 'thicket', out: T('thicket'), draw: spray('thicket', 64, 128, { count: 120, solid: true }) },
   { name: 'fern', out: T('fern'), draw: fern('fern') },
+  { name: 'vine-strands', out: T('vine-strands'), draw: strands('vine-strands', 64, 128, 6) },
+  { name: 'vine-strands-long', out: T('vine-strands-long'), draw: strands('vine-strands-long', 64, 256, 8, 150, [3, 6]) },
 ];

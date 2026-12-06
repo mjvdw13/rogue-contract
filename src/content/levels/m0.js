@@ -465,6 +465,7 @@ const reach = new Int16Array(W * H).fill(-1);
   }
 }
 const canopies = [];
+const thin = [];
 for (let gy = 2; gy < H - 6; gy += 7) {
   for (let gx = 2; gx < W - 6; gx += 7) {
     const x = gx + Math.floor(rt() * 3);
@@ -473,6 +474,7 @@ for (let gy = 2; gy < H - 6; gy += 7) {
     const far = reach[y * W + x];
     if (far > 20 || !deep(x - 2, y - 2, x + size + 2, y + size + 2)) continue;
     p.pillar(x, y, x + size, y + size, size === 3 ? 1 : 0, { wall: T.bark }, thicket(x, y));
+    thin.push([x, y, size, far]);
     placed.push(at('crown', x + size / 2, y + size / 2, { z: SKY - 4.5 - Math.floor(rt() * 3), angle: Math.round(rt() * 360) }));
     if (rt() < 0.6 && far <= 12) canopies.push([x + size / 2, y + size / 2, rt() < 0.5 ? 'canopy-a' : 'canopy-b']);
   }
@@ -538,20 +540,125 @@ for (let y = 2; y < H - 2; y++) {
     placed.push(at(r() < 0.5 ? 'bush' : 'bush-big', x + 0.5, y + 0.5, { z: c.floorZ - 0.6, angle: Math.round(r.range(0, 360)) }));
   }
 }
-// Vines down from the canopy round the big trees, lianas between them,
-// and roots through the undercroft's roof.
-for (let k = 0; k < 30; k++) {
-  const [cx, cy, size] = trees[k % trees.length];
-  const a = r.range(0, Math.PI * 2);
-  const d = size / 2 + r.range(0.5, 4);
-  const [x, y] = [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
-  if (!p.get(Math.floor(x), Math.floor(y))?.wall) hangings.push({ type: 'vine', from: [x, y, r.range(10, 12)], length: r.range(4, 8) });
+// Vines, each tied to something: down the big trunks' faces from under
+// their crowns, down the thin trunks to the thicket's top, lianas strung
+// trunk to trunk over the open places, and leafy strands over the
+// thicket's edge. (Mark, 2026-12-06: none hanging from the air.)
+{
+  const rv = random(43);
+  const floorAt = (x, y) => p.get(Math.floor(x), Math.floor(y))?.floorZ ?? 0;
+  // A point 0.05 out from trunk k's face toward (tx, ty), and the face's
+  // way out. Big trunks are octagons: only their four flat faces.
+  const face = ([x0, y0, x1, y1], tx, ty, across) => {
+    const cx = (x0 + x1) / 2;
+    const cy = (y0 + y1) / 2;
+    const half = (x1 - x0) / 2;
+    const flat = half - (half >= 3 ? Math.round((x1 - x0) / 3.5) : half > 1 ? 1 : 0) - 0.5;
+    const a = Math.max(-flat, Math.min(flat, across * Math.max(0, flat)));
+    // March out from the middle along the face's normal to the first open tile.
+    const [nx, ny] = Math.abs(tx - cx) > Math.abs(ty - cy) ? [Math.sign(tx - cx), 0] : [0, Math.sign(ty - cy)];
+    let x = cx + ny * a;
+    let y = cy + nx * a;
+    while (p.get(Math.floor(x), Math.floor(y))?.wall) [x, y] = [x + nx * 0.5, y + ny * 0.5];
+    // Back to the edge of that open tile, then 0.05 out.
+    if (nx) x = (nx > 0 ? Math.floor(x) : Math.floor(x) + 1) + nx * 0.05;
+    else y = (ny > 0 ? Math.floor(y) : Math.floor(y) + 1) + ny * 0.05;
+    return [x, y, nx, ny];
+  };
+  const big = trees.map(([cx, cy, size, z]) => ({ box: [cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2], z, big: true }));
+  const small = thin.filter(([, , , far]) => far <= 6).map(([x, y, size]) => ({ box: [x, y, x + size, y + size], z: floorAt(x - 1, y), big: false }));
+  // Down the big trunks: six or seven, round all four faces.
+  for (const t of big) {
+    const [x0, y0, x1, y1] = t.box;
+    const n = 6 + Math.floor(rv() * 2);
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + rv.range(-0.3, 0.3);
+      const strip = k % 2 === 1;
+      const [x, y, nx, ny] = face(t.box, (x0 + x1) / 2 + Math.cos(a) * 10, (y0 + y1) / 2 + Math.sin(a) * 10, rv.range(-1, 1) * (strip ? 0.2 : 1));
+      const z = rv.range(12.5, 14.5);
+      const length = z - floorAt(x, y) - rv.range(0.5, 3);
+      // Every other one a curtain of leafy strands along the face, a
+      // tile wide; the rest bare vines.
+      if (strip) hangings.push({ type: 'vine-strands-long', from: [x - ny * 0.75, y - nx * 0.75, z], to: [x + ny * 0.75, y + nx * 0.75, z], length: Math.min(length, 11) });
+      else hangings.push({ type: 'vine', from: [x, y, z], length });
+    }
+  }
+  // Down the thin trunks near the way, to just over the thicket.
+  for (const t of small) {
+    const [x0, y0, x1, y1] = t.box;
+    for (let k = 0; k < 2; k++) {
+      if (rv() < 0.4) continue;
+      const a = rv.range(0, Math.PI * 2);
+      const [x, y] = face(t.box, (x0 + x1) / 2 + Math.cos(a) * 10, (y0 + y1) / 2 + Math.sin(a) * 10, rv.range(-1, 1));
+      const z = rv.range(10.5, 12);
+      const under = floorAt(x, y);
+      if (under < z - 2) hangings.push({ type: 'vine', from: [x, y, z], length: z - under - rv.range(0.3, 1.5) });
+    }
+  }
+  // Lianas: from each big trunk to the two nearest others in reach, if
+  // nothing stands in the way and its lowest point is well over the ground.
+  const all = [...big, ...small];
+  const mid = (t) => [(t.box[0] + t.box[2]) / 2, (t.box[1] + t.box[3]) / 2];
+  const strung = new Set();
+  for (const a of big) {
+    const [ax, ay] = mid(a);
+    const near = all.filter((b) => b !== a).map((b) => [b, Math.hypot(mid(b)[0] - ax, mid(b)[1] - ay)]).filter(([, d]) => d > 8 && d < 30).sort((u, v) => u[1] - v[1]);
+    let made = 0;
+    for (const [b] of near) {
+      if (made === 2) break;
+      const key = [all.indexOf(a), all.indexOf(b)].sort().join();
+      if (strung.has(key)) continue;
+      const [bx, by] = mid(b);
+      const from = [...face(a.box, bx, by, rv.range(-0.6, 0.6)), rv.range(10, 12.5)];
+      const to = [...face(b.box, ax, ay, rv.range(-0.6, 0.6)), rv.range(9.5, 12)];
+      const sag = rv.range(2, 4);
+      let clear = true;
+      for (let i = 1; i < 20 && clear; i++) {
+        const f = i / 20;
+        const x = from[0] + (to[0] - from[0]) * f;
+        const y = from[1] + (to[1] - from[1]) * f;
+        const z = from[2] + (to[2] - from[2]) * f - sag * 4 * f * (1 - f);
+        const c = p.get(Math.floor(x), Math.floor(y));
+        if (!c || c.wall || c.slab || (c.floorZ ?? 0) > z - 2 || c.ceilZ < z + 1) clear = false;
+      }
+      if (!clear) continue;
+      strung.add(key);
+      made++;
+      hangings.push({ type: 'liana', from, to, sag });
+      // And a thin vine or two down from it.
+      for (const f of [0.3, 0.6]) {
+        if (rv() < 0.5) continue;
+        const x = from[0] + (to[0] - from[0]) * f;
+        const y = from[1] + (to[1] - from[1]) * f;
+        const z = from[2] + (to[2] - from[2]) * f - sag * 4 * f * (1 - f) - 0.1;
+        hangings.push({ type: 'vine', from: [x, y, z], length: Math.min(z - floorAt(x, y) - 1, rv.range(2, 5)) });
+      }
+    }
+  }
+  // Leafy strands over the thicket's edge where it faces the way, one
+  // every few tiles: tied just under its top, hanging partway down.
+  const way = (c) => c && !c.wall && c.side !== T.thicket && c.ceilZ === SKY;
+  for (let y = 2; y < H - 2; y++) {
+    for (let x = 2; x < W - 2; x++) {
+      const c = p.get(x, y);
+      if (c.wall || c.side !== T.thicket || (x * 7 + y * 13) % 9) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const n = p.get(x + dx, y + dy);
+        if (!way(n) || c.floorZ - (n.floorZ ?? 0) < 2.5 || rv() < 0.5) continue;
+        // The face between them, 0.05 out into the open tile.
+        const fx = dx > 0 ? x + 1.05 : dx < 0 ? x - 0.05 : null;
+        const fy = dy > 0 ? y + 1.05 : dy < 0 ? y - 0.05 : null;
+        const z = c.floorZ - 0.1;
+        const len = Math.min(c.floorZ - (n.floorZ ?? 0) - 0.4, rv.range(1.2, 3));
+        const w = rv.range(0.6, 0.9);
+        const from = fx !== null ? [fx, y + 0.5 - w / 2, z] : [x + 0.5 - w / 2, fy, z];
+        const to = fx !== null ? [fx, y + 0.5 + w / 2, z] : [x + 0.5 + w / 2, fy, z];
+        hangings.push({ type: 'vine-strands', from, to, length: len });
+        break;
+      }
+    }
+  }
 }
-hangings.push(
-  { type: 'vine', from: [162.2, 230, 11], to: [184.6, 220, 10], sag: 3 },
-  { type: 'vine', from: [150, 192, 9], to: [170, 205, 10], sag: 3 },
-  { type: 'vine', from: [44, 100, 11], to: [84, 96, 6], sag: 2.5 },
-);
 for (const [x, y] of [[30, 20], [36, 34], [44, 23], [44, 42], [34, 52], [64, 30], [88, 30]]) hangings.push({ type: 'vine', from: [x + 0.5, y + 0.5, 2.7], length: 1.6 });
 
 // The map's edge: a wall round it, and the sky brought down to the
