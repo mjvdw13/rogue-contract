@@ -28,13 +28,16 @@ MODDING.md, if content authors need it). Keep this file short.
 
 These need Mark to try something, or to decide. Don't start them without him.
 
-- **Yavin 4, the slice** (`?map=m0`, 2026-12-04; `docs/mission0.md`).
-  The jungle's kit on a small map: a clearing, a trail between Massassi
-  trees, a stream to wade, the temple's apron and first terrace, Yavin
-  in the sky. To judge: the kit's look (thicket, trunks and crowns,
-  canopy, ferns, vines, the temple's stone, the haze), and whether a
-  green ramp in the palette is worth a game-wide change. Then: the
-  story (a proposal in the doc) and the full flow.
+- **Yavin 4: the whole level planned** (2026-12-05; `docs/mission0.md`).
+  A prologue before Mos Eisley: the Alliance has just moved onto Yavin 4,
+  an Imperial survey team has a relay on an old temple's summit, and
+  Kyle goes from a river through the jungle (trail, ravine, their camp),
+  past a Rebel patrol pinned at a shrine, over a causeway, into the
+  temple (gallery, great hall, flooded undercroft) and up its light well
+  to the summit. 240 x 288, par 600, 15 areas in a chain. To judge: the
+  story (prologue or later; the commander's name), the flow and the
+  layout, before blocking it out. Still open from the slice (`?map=m0`):
+  the kit's look, and a green ramp in the palette.
 
 - **Ready to play** (2026-12-04; the game without `?map=`). New game
   runs M1 to M5 in order (was only M3), then the finale; the
@@ -1937,7 +1940,34 @@ to work out the Yavin kit before mapping the whole flow. The design is
       sprites, before the full level.
 - [ ] The palette's greens (only `olive` and 4 `toxic`): a green ramp is
       a game-wide change for Mark to decide.
-- [ ] Waiting on Mark: the kit's look, then the full flow.
+- [x] The whole level's plan: story, flow, areas (`docs/mission0.md`).
+- [ ] Waiting on Mark: the plan, and the kit's look. Then, in order:
+- [ ] Frame time first (above): the full jungle is three times the slice.
+- [ ] Blockout, act by act, each a commit for Mark to walk: the jungle
+      (river, trail, ravine, camp), the temples' outsides (apron, shrine,
+      terrace, causeway and swamp, forecourt), the inside (breach,
+      gallery, hall, undercroft, light well, generator room, summit).
+      Stand-in fights; snapshots of each area; par by a timed route.
+- [ ] The temple over the canopy: check it shows from the sandbar (sky
+      60 over it, 16 over the jungle), as Mos Eisley's comm tower does.
+- [ ] Characters: a Rebel trooper sheet (Mark's); scout troopers or
+      stormtroopers; the patrol's lines; the commander on the radio.
+      Optional: friendlies that shoot back (engine).
+- [ ] Models: speeder bikes, prefab shelters, sensor tripod, field comm,
+      the relay mast and dish with its beacon, the cutting rig, work
+      lamps on stands, the Imperials' generator and cots, Massassi
+      carvings, rubble, the Great Temple on the horizon.
+- [ ] Textures: the temple's inside (darker, carved, from the DF pack),
+      the waterfall (scrolling down a wall), the swamp's black water.
+- [ ] Light and air: mist on the river and swamp, shafts of daylight
+      inside, the beacon blinking.
+- [ ] Sound and music: birds and insects, the waterfall, a jungle track.
+- [ ] Fights and pickups by skill (a table, as `docs/mission3.md`), the
+      secrets' contents.
+- [ ] The opening and ending: the Crow over the river, the pickup on the
+      summit, the uplink console's trigger.
+- [ ] Into the episode: before Mission 1, its briefing, its spot on the
+      intermission picture, Mission 1's briefing to follow from it.
 
 ## Small fixes and known rough edges
 
