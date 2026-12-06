@@ -258,16 +258,33 @@ the full level (in git history before 2026-12-05).
 | `sky-yavin` | RESKY01 | Humid pale haze, and Yavin: a banded disc (`planets`, new in derive.mjs) |
 
 **Drawn** (`tools/art/textures/jungle.js`; DF has no plants): `leaves` (a
-spray with gaps, for bushes; `leaves-fence` is the same as a fence),
-`canopy` (one ragged mass of lit leaves, 256 square), `thicket` (leaves
-packed solid, the jungle's walls), `fern` (a clump of arching fronds).
+spray with gaps; `leaves-fence` is the same as a fence), `canopy` (one
+ragged mass of lit leaves, 256 square) and `bush` (the same, smaller
+leaves), `thicket` (leaves packed solid, the jungle's walls) with
+`thicket-trunks` and `thicket-flowers` laid over it in patches, `fern`,
+`frond` (one frond lengthwise), `big-leaf`, `reeds`, `leaf-litter`
+(fallen leaves, fading out at the edges), and the vines' cloths
+`vine-strands` and `vine-strands-long`.
 
-**Models** (`models/jungle.js`): ferns in three sizes and bushes in two
-(crossed quads you walk through); a Massassi tree's buttress roots (two
-sizes); `canopy-a`/`-b`, spreads of leaves laid nearly flat 6 to 7 m up;
-`crown`/`crown-big`, upright leaves round a trunk's top, so where it ends
-(at the sky's height) never shows; a fallen trunk (solid). And the `vine`
-hanging: down from the canopy, or slung between trees.
+**Models** (`models/jungle.js`; Mark, 2026-12-06: more real): ferns in
+three sizes, each six to nine fronds arching from one root (strips bent
+in three); bushes, a ragged mass crossed four ways; broad-leaved plants
+(big leaves on stalks); young trees (a slim bent trunk, a crown of
+fronds); sedge by the water; a Massassi tree's buttress roots (lit as
+the ground beside the trunk); `canopy-a`/`-b`, spreads of leaves laid
+nearly flat 6 to 7 m up; `crown`/`crown-big`, upright leaves round a
+trunk's top, so where it ends never shows; a fallen trunk. All you walk
+through but the trunk. Detail: leaf litter on the floor (it hides the
+tiles' grid), stumps round the camp's clearing, shelf fungus low on the
+big trunks, the Massassi's fallen stones and column drums toward the
+temple, mossy rocks by the water (`boulder.js`). Solid ones only on an
+edge with room round them.
+
+**Vines**, each tied to something: `vine` and `vine-strands-long` down
+the big trunks' flat faces from inside their crowns, vines down the thin
+trunks near the way, thick `liana`s strung trunk to trunk where nothing
+is in the way (a vine dropping from some), and `vine-strands` over the
+thicket's edge.
 
 **How the jungle is built:**
 
@@ -279,7 +296,8 @@ hanging: down from the canopy, or slung between trees.
   (`SKY` 16), where they end.
 - **Bushes along the thicket's top** where it faces open ground break its
   outline, which otherwise reads as a hedge.
-- **Ferns and bushes** along the foot of every open place.
+- **Plants** along the foot of every open place: ferns, broad leaves,
+  bushes, now and then a young tree; sedge by the water.
 - **Past the map**, the backdrop is jungle hills (`canyonBackdrop` in
   thicket, `low`, so it doesn't rise over the trunks).
 - **Light and air:** shade 144 under the canopy, pools of 168 to 184 where

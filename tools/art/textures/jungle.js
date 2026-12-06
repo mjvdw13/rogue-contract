@@ -8,7 +8,9 @@
 // - `canopy` (256 x 256): one ragged mass of lit leaves, worn once by each
 //   of the canopy's quads overhead.
 // - `thicket` (64 x 128, tiles): the same leaves packed over a dark tangle,
-//   no gaps: the solid wall of jungle at the map's edge.
+//   no gaps: the solid wall of jungle at the map's edge. `thicket-trunks`
+//   has young trunks standing in it and more dark between the leaves;
+//   `thicket-flowers` has clusters of blossoms. Laid in patches.
 // - `fern` (64 x 64): one frond, its stem from the bottom middle curving up,
 //   leaflets either side; the rest transparent. The ferns' crossed quads.
 // - `vine-strands` (64 x 128, a cloth's texture): strands of a leafy vine
@@ -24,6 +26,8 @@
 // - `big-leaf` (64 x 64): one broad leaf, its stalk at the bottom middle,
 //   veined, for the broad-leaved plants.
 // - `reeds` (64 x 64): blades of sedge from the bottom, seed heads on some.
+// - `leaf-litter` (128 x 128): fallen leaves lying flat, thinning to nothing at
+//   the edges: patches on the jungle's floor that hide the tiles' grid.
 import { PixelCanvas, C, mix, darken, fbm, rng, seedFrom } from '../lib/tex.js';
 
 const T = (name) => `assets/textures/${name}.png`;
@@ -70,13 +74,26 @@ function leaf(c, x, y, angle, len, wide, tone, wrap = true) {
 }
 
 /** A spray of leaves: `count` of them, tiling. With `solid`, a dark tangle fills the gaps first. */
-function spray(name, w, h, { count, solid = false }) {
+function spray(name, w, h, { count, solid = false, trunks = 0, flowers = 0 }) {
   return () => {
     const r = rng(seedFrom(name));
     const c = new PixelCanvas(w, h);
     if (solid) {
       const n = fbm(seedFrom(name) + 1, w, { cells: 4, sizeY: h });
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) c.set(x, y, mix(C('olive', 0.02), C('olive', 0.2), n(x, y)));
+    }
+    // Stems and young trunks standing in the tangle, a few pixels wide,
+    // lit down one side, leaning a little.
+    for (let k = 0; k < trunks; k++) {
+      const x0 = r.range(0, w);
+      const wide = r.range(2, 5);
+      const lean = r.range(-0.06, 0.06);
+      for (let y = 0; y < h; y++) {
+        for (let dx = 0; dx < wide; dx++) {
+          const x = (((Math.floor(x0 + lean * y + dx) % w) + w) % w);
+          c.set(x, y, mix(C('rust', 0.08), C('beige', 0.25), dx / wide < 0.4 ? 0.7 : 0.25 + 0.1 * Math.sin(y / 3)));
+        }
+      }
     }
     // Twigs first, under the leaves: dark lines the leaves hang from.
     for (let k = 0; k < count / 6; k++) {
@@ -94,6 +111,20 @@ function spray(name, w, h, { count, solid = false }) {
       x: r.range(0, w), y: r.range(0, h), a: r.range(0, Math.PI * 2), len: r.range(10, 18), wide: r.range(3, 5.5), tone: r.range(0, 1),
     })).sort((a, b) => a.tone - b.tone);
     for (const l of leaves) leaf(c, l.x, l.y, l.a, l.len, l.wide, l.tone * 0.8);
+    // Blossoms over the leaves: little stars of five petals round a pale
+    // eye, in a few clusters of one colour each.
+    for (let k = 0; k < flowers; k++) {
+      const [ramp, tone] = r.pick([['blood', 0.6], ['orange', 0.65], ['flesh', 0.7], ['purple', 0.6]]);
+      const cx = r.range(0, w);
+      const cy = r.range(0, h);
+      for (let j = 0; j < 7; j++) {
+        const x = Math.floor(cx + r.range(-7, 7));
+        const y = Math.floor(cy + r.range(-7, 7));
+        for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          c.set((((x + dx) % w) + w) % w, (((y + dy) % h) + h) % h, dx || dy ? C(ramp, tone) : C('yellow', 0.8));
+        }
+      }
+    }
     return c;
   };
 }
@@ -260,15 +291,55 @@ function reeds(name) {
   };
 }
 
+/**
+ * Fallen leaves, scattered and lying flat: browns, tans and a few still
+ * green, thinning out to nothing at the edges so a patch has no outline.
+ */
+function litter(name, size) {
+  return () => {
+    const r = rng(seedFrom(name));
+    const c = new PixelCanvas(size, size);
+    const n = Math.round(size * 3);
+    for (let k = 0; k < n; k++) {
+      const x = r.range(8, size - 8);
+      const y = r.range(8, size - 8);
+      const d = Math.hypot(x - size / 2, y - size / 2) / (size / 2);
+      if (d > 1 || r() < d * d) continue;
+      const [ramp, lo, hi] = r.pick([['rust', 0.25, 0.45], ['rust', 0.3, 0.5], ['beige', 0.3, 0.45], ['olive', 0.25, 0.45], ['sand', 0.3, 0.42]]);
+      const tone = r.range(lo, hi);
+      const a = r.range(0, Math.PI * 2);
+      const len = r.range(6, 11);
+      const wide = r.range(2, 3.2);
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      for (let dy = -10; dy <= 10; dy++) {
+        for (let dx = -10; dx <= 10; dx++) {
+          const u = (dx * ca + dy * sa) / len;
+          const v = -dx * sa + dy * ca;
+          if (u < 0 || u > 1 || Math.abs(v) > wide * Math.sin(Math.PI * Math.pow(u, 0.75))) continue;
+          const px = Math.floor(x + dx);
+          const py = Math.floor(y + dy);
+          if (px < 0 || py < 0 || px >= size || py >= size) continue;
+          c.set(px, py, Math.abs(v) < 0.5 ? C(ramp, tone * 0.7) : C(ramp, tone));
+        }
+      }
+    }
+    return c;
+  };
+}
+
 export default [
   { name: 'leaves', out: T('leaves'), draw: spray('leaves', 64, 64, { count: 40 }) },
   { name: 'canopy', out: T('canopy'), draw: canopyMass('canopy', 256) },
   { name: 'thicket', out: T('thicket'), draw: spray('thicket', 64, 128, { count: 120, solid: true }) },
+  { name: 'thicket-trunks', out: T('thicket-trunks'), draw: spray('thicket-trunks', 64, 128, { count: 85, solid: true, trunks: 3 }) },
+  { name: 'thicket-flowers', out: T('thicket-flowers'), draw: spray('thicket-flowers', 64, 128, { count: 115, solid: true, flowers: 6 }) },
   { name: 'fern', out: T('fern'), draw: fern('fern') },
   { name: 'vine-strands', out: T('vine-strands'), draw: strands('vine-strands', 64, 128, 6) },
   { name: 'bush', out: T('bush'), draw: canopyMass('bush', 128, 0.8) },
   { name: 'frond', out: T('frond'), draw: frond('frond') },
   { name: 'big-leaf', out: T('big-leaf'), draw: bigLeaf('big-leaf') },
+  { name: 'leaf-litter', out: T('leaf-litter'), draw: litter('leaf-litter', 128) },
   { name: 'reeds', out: T('reeds'), draw: reeds('reeds') },
   { name: 'vine-strands-long', out: T('vine-strands-long'), draw: strands('vine-strands-long', 64, 256, 8, 150, [3, 6]) },
 ];

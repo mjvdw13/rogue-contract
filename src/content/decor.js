@@ -213,6 +213,17 @@ export default [
   ...['canopy-a', 'canopy-b'].map((id) => defineDecoration({ id, model: id, fixed: true, sway: { amount: 0.2, period: 5.5 } })),
   ...['tree-roots', 'tree-roots-big'].map((id) => defineDecoration({ id, model: id, fixed: true })),
   defineDecoration({ id: 'log', model: 'log', solid: true, height: JUNGLE.log.radius * 1.85, fixed: true }),
+  // Mission 0's detail: fallen leaves on the floor, stumps the survey
+  // team left clearing their camp, shelf fungus on the big trunks (placed
+  // against a face, standing out along its angle), the Massassi's fallen
+  // stones and column drums, mossy rocks.
+  defineDecoration({ id: 'leaf-litter', model: 'leaf-litter', fixed: true }),
+  ...Object.entries(JUNGLE.stumps).map(([id, [r, h]]) => defineDecoration({ id, model: id, solid: true, radius: r, height: h, fixed: true })),
+  defineDecoration({ id: 'fungus', model: 'fungus', fixed: true }),
+  ...Object.entries(JUNGLE.stones).map(([id, [, , h, t]]) => defineDecoration({ id, model: id, solid: true, height: h + Math.max(0, t), fixed: true })),
+  defineDecoration({ id: 'massassi-drum', model: 'massassi-drum', solid: true, height: JUNGLE.drum.radius * 1.8, fixed: true }),
+  defineDecoration({ id: 'mossy-rock', model: 'mossy-rock', solid: true, height: 1.4, fixed: true }),
+  defineDecoration({ id: 'mossy-rock-small', model: 'mossy-rock-small', solid: true, height: 0.6, fixed: true }),
   defineDecoration({ id: 'boulder-large', model: 'boulder-large', solid: true, height: 1.8 }),
   defineDecoration({ id: 'boulder-small', model: 'boulder-small', solid: true, height: 0.8 }),
   defineDecoration({ id: 'floodlight-tower', model: 'floodlight-tower', solid: true, radius: 0.5, height: 7 }),

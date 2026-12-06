@@ -5,7 +5,7 @@ import reactorRing from './reactor-ring.js';
 import coolantTank from './coolant-tank.js';
 import shuttle from './shuttle.js';
 import barricades from './barricade.js';
-import { boulderLarge, boulderSmall } from './boulder.js';
+import { boulderLarge, boulderSmall, mossyRock, mossyRockSmall } from './boulder.js';
 import floodlightTowers from './floodlight-tower.js';
 import { sensorMast, sensorDish } from './sensor-mast.js';
 import canyon from './canyon.js';
@@ -52,4 +52,4 @@ import yard5 from './yard5.js';
 import breakers from './breakers.js';
 import jungle from './jungle.js';
 
-export default [terminal, reactorRing, coolantTank, shuttle, ...barricades, boulderLarge, boulderSmall, ...floodlightTowers, sensorMast, sensorDish, ...canyon, ...domes, doorJamb, ...doorLips, ...arches, ...buttresses, ...awnings, ...tin, ...pipes, ...clutter, landspeeder, ...bay, moldyCrow, ...market, ...cantina, ...hitching, ...pod, ...stains, ...sandcrawler, ...junkPiles, ...furnace, ...skiff, ...droids, ...racks, ...freighter, ...scaffolds, ...balcony, ...hold, ...garage, ...hostel, ...quarter, ...stable, ...vaporators, ...farm, ...garden, ...reservoir, ...workshop, ...yard, ...station, ...stationCrew, ...crane, ...yard5, ...breakers, ...jungle];
+export default [terminal, reactorRing, coolantTank, shuttle, ...barricades, boulderLarge, boulderSmall, mossyRock, mossyRockSmall, ...floodlightTowers, sensorMast, sensorDish, ...canyon, ...domes, doorJamb, ...doorLips, ...arches, ...buttresses, ...awnings, ...tin, ...pipes, ...clutter, landspeeder, ...bay, moldyCrow, ...market, ...cantina, ...hitching, ...pod, ...stains, ...sandcrawler, ...junkPiles, ...furnace, ...skiff, ...droids, ...racks, ...freighter, ...scaffolds, ...balcony, ...hold, ...garage, ...hostel, ...quarter, ...stable, ...vaporators, ...farm, ...garden, ...reservoir, ...workshop, ...yard, ...station, ...stationCrew, ...crane, ...yard5, ...breakers, ...jungle];

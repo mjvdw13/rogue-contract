@@ -176,7 +176,7 @@ const GARRISON = ['gar-coupler', 'gar-hazard', 'gar-column-pipes', 'gar-pipes', 
 // holes for models, the thicket solid for the jungle's walls; the leaves
 // again as a fence, a screen of foliage between two tiles.
 const YAVIN = ['massassi-block', 'massassi-face', 'temple-flags', 'massassi-grey', 'massassi-grey-face', 'temple-flags-grey', 'jungle-floor', 'jungle-moss', 'jungle-mud', 'bark'];
-const JUNGLE = ['leaves', 'canopy', 'thicket', 'fern', 'bush', 'frond', 'big-leaf', 'reeds'];
+const JUNGLE = ['leaves', 'canopy', 'thicket', 'thicket-trunks', 'thicket-flowers', 'fern', 'bush', 'frond', 'big-leaf', 'reeds', 'leaf-litter'];
 
 const ANIMATED = {
   'imp-computer': { frames: 3, fps: 3 },

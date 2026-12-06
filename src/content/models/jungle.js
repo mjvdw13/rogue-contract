@@ -226,6 +226,86 @@ function log(id, length, radius) {
   return m.build();
 }
 
+/** A patch of fallen leaves `wide` across, lying just over the floor. */
+function litter(id, wide) {
+  const m = new ModelBuilder(id);
+  const h = wide / 2;
+  m.face([[-h, -h, 0.02], [h, -h, 0.02], [h, h, 0.02], [-h, h, 0.02]], { tex: 'leaf-litter', uv: [[0, 0], [1, 0], [1, 1], [0, 1]] }, [0, 0, -1]);
+  return m.build();
+}
+
+/**
+ * A stump where a trunk was cut: `radius` thick, `tall`, its cut face
+ * pale and flat, a buttress or two at its foot. Solid.
+ */
+function stump(id, radius, tall) {
+  const m = new ModelBuilder(id);
+  m.cylinder([0, 0, 0], radius, tall, { segments: 8, turn: Math.PI / 8, ...BARK, top: { color: ['beige', 0.55] }, bottom: false });
+  for (const a of [0.4, 2.6, 4.3]) {
+    const c = Math.cos(a);
+    const sn = Math.sin(a);
+    const at = (along, across, z) => [c * along - sn * across, sn * along + c * across, z];
+    const mid = at(radius + 0.3, 0, -1);
+    m.face([at(radius - 0.2, -0.18, 0), at(radius + 0.7, 0, 0), at(radius - 0.2, 0, tall * 0.6)], BARK, mid);
+    m.face([at(radius - 0.2, 0.18, 0), at(radius - 0.2, 0, tall * 0.6), at(radius + 0.7, 0, 0)], BARK, mid);
+  }
+  m.outlineLines(Array.from({ length: 8 }, (_, i) => [Math.cos(((i + 0.5) / 8) * Math.PI * 2) * radius, Math.sin(((i + 0.5) / 8) * Math.PI * 2) * radius]));
+  return m.build();
+}
+
+/**
+ * Shelf fungus on a trunk's face: brackets standing out east (+x) from
+ * the face at x = 0, at heights round z = 0, pale tops and darker rims.
+ */
+function fungus(id, brackets) {
+  const m = new ModelBuilder(id);
+  for (const [y, z, r] of brackets) {
+    const arc = [0, 1, 2, 3, 4].map((i) => {
+      const a = -Math.PI / 2 + (i / 4) * Math.PI;
+      return [Math.cos(a) * r, y + Math.sin(a) * r * 1.3];
+    });
+    // The top, sloping down from the trunk, and the rim under its edge.
+    m.face([[0, y - r * 1.3, z], ...arc.slice(1, 4).map(([x, yy]) => [x, yy, z - x * 0.25]), [0, y + r * 1.3, z]], { color: ['beige', 0.7], twoSided: true });
+    for (let i = 0; i < 4; i++) {
+      const [ax, ay] = arc[i];
+      const [bx, by] = arc[i + 1];
+      m.face([[ax, ay, z - ax * 0.25], [bx, by, z - bx * 0.25], [bx, by, z - bx * 0.25 - 0.16], [ax, ay, z - ax * 0.25 - 0.16]], { color: ['orange', 0.45], twoSided: true });
+    }
+  }
+  return m.build();
+}
+
+/**
+ * A fallen block of the Massassi's stone, sunk at a slant in the
+ * jungle's floor: `w` by `d`, `tall`, its top mossy. Solid.
+ */
+function fallenStone(id, w, d, tall, tilt) {
+  const m = new ModelBuilder(id);
+  const x = w / 2;
+  const y = d / 2;
+  // Lower at one end, as if it fell and sank.
+  const lo = [[-x, -y], [x, -y], [x, y], [-x, y]];
+  const zt = (px) => tall + (px / w) * tilt;
+  const top = lo.map(([px, py]) => [px, py, zt(px)]);
+  const bot = lo.map(([px, py]) => [px, py, -0.3]);
+  const ctr = [0, 0, tall / 2];
+  m.face(top, { tex: 'jungle-moss' }, ctr);
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    m.face([bot[i], bot[j], top[j], top[i]], { tex: 'massassi-face' }, ctr);
+  }
+  m.outlineLines(lo);
+  return m.build();
+}
+
+/** A drum of a fallen column lying on its side along x: `radius`, `length`. Solid. */
+function drum(id, radius, length) {
+  const m = new ModelBuilder(id);
+  m.cylinder([-length / 2, 0, radius * 0.8], radius, length, { axis: 'x', segments: 10, tex: 'massassi-block', top: { tex: 'massassi-face' }, bottom: { tex: 'massassi-face' } });
+  m.outlineLines([[-length / 2, -radius], [length / 2, -radius], [length / 2, radius], [-length / 2, radius]]);
+  return m.build();
+}
+
 /** The models' sizes, for their decorations (decor.js). */
 export const JUNGLE = {
   // [wide, tall, fronds]
@@ -237,6 +317,11 @@ export const JUNGLE = {
   saplings: { 'sapling': [5, 6], 'sapling-tall': [7.5, 7] },
   reeds: { 'reeds': [1.8, 1.2] },
   log: { length: 9, radius: 0.6 },
+  // [radius, tall]
+  stumps: { 'stump': [0.8, 0.9], 'stump-big': [1.2, 1.3] },
+  // [w, d, tall, tilt]
+  stones: { 'massassi-stone': [2.4, 1.6, 1.2, -0.5], 'massassi-stone-big': [3.6, 2, 1.6, 0.7] },
+  drum: { radius: 1, length: 1.8 },
 };
 
 export default [
@@ -252,4 +337,9 @@ export default [
   crown('crown', 9, 6, 0),
   crown('crown-big', 14, 7, 0),
   log('log', JUNGLE.log.length, JUNGLE.log.radius),
+  litter('leaf-litter', 4),
+  ...Object.entries(JUNGLE.stumps).map(([id, [r, h]]) => stump(id, r, h)),
+  fungus('fungus', [[0, 0, 0.5], [0.7, -0.6, 0.38], [-0.45, 0.7, 0.3]]),
+  ...Object.entries(JUNGLE.stones).map(([id, [w, d, h, t]]) => fallenStone(id, w, d, h, t)),
+  drum('massassi-drum', JUNGLE.drum.radius, JUNGLE.drum.length),
 ];

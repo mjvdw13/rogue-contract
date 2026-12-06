@@ -41,6 +41,11 @@ These need Mark to try something, or to decide. Don't start them without him.
   The rain is gone (Mark): pollen and seed fluff hang in the air, a few
   motes glowing green in the shade. To judge: the routes' clarity, the
   climb, the air (more, less?) and how far the leaves move.
+  Then the detail pass (2026-12-06): every vine tied to a trunk, lianas
+  between trees, ferns as real fronds, ragged bushes, broad-leaved
+  plants, young trees, sedge, blossom and young trunks in the thicket,
+  leaf litter, stumps round the camp, shelf fungus, fallen Massassi
+  stones. To judge: the plants up close, the vines' amount.
 
 - **Ready to play** (2026-12-04; the game without `?map=`). New game
   runs M1 to M5 in order (was only M3), then the finale; the
@@ -1953,16 +1958,11 @@ to work out the Yavin kit before mapping the whole flow. The design is
       flights through rooms to a pad partway up (no summit); the leaves
       sway (`sway` on decorations); floating pollen and motes (the rain
       tried and dropped).
-- [ ] Detail pass (Mark, 2026-12-06: realistic plants and trees, vines
-      properly anchored and more of them, texture and model detail):
-  - [x] Vines tied to something: down the big trunks under their crowns,
-        down thin trunks to the thicket's top, lianas strung trunk to
-        trunk (thicker), leafy strands over the thicket's edge.
-  - [x] Plants in 3D: ferns as arching fronds round a root, bushes as
-        layered leaves, new broad-leaved plants and young trees.
-  - [ ] Detail: the thicket not one hedge (trunks, flowers, depth in its
-        texture), the ground's litter and moss, mossy rocks, fallen
-        Massassi stones, stumps, fungus.
+- [x] Detail pass (Mark, 2026-12-06): vines tied to trunks, lianas
+      between them; ferns in fronds, ragged bushes, broad leaves, young
+      trees, sedge; the thicket in patches of trunks and blossom; leaf
+      litter, stumps, fungus, fallen stones, mossy rocks. Frame time
+      15.9 to 18.7 ms average (models 4.5 to 6).
 - [ ] Waiting on Mark: playing the rework (above). Then, from his notes:
 - [ ] Sound: the jungle's birds and insects (the engine has no looping
       ambient sound yet).

@@ -52,6 +52,8 @@ const T = {
   mud: 'jungle-mud',
   water: 'yavin-water',
   thicket: 'thicket',
+  thicketTrunks: 'thicket-trunks',
+  thicketFlowers: 'thicket-flowers',
   bark: 'bark',
   block: 'massassi-block',
   face: 'massassi-face',
@@ -400,7 +402,9 @@ const tree = (cx, cy, size, floorZ) => {
   p.pillar(cx - h, cy - h, cx + h, cy + h, Math.round(size / 3.5), { wall: T.bark }, ground(floorZ));
   trees.push([cx, cy, size, floorZ]);
   placed.push(at(size >= 7 ? 'crown-big' : 'crown', cx, cy, { z: SKY - 4.5, angle: (cx * 13 + cy * 7) % 360 }));
-  placed.push(at(size >= 7 ? 'tree-roots-big' : 'tree-roots', cx, cy, { z: floorZ, angle: (cx * 37 + cy * 11) % 360 }));
+  // (Lit as the ground beside the trunk: they stand in its solid tiles,
+  // whose light is dark, and read as black wedges.)
+  placed.push(at(size >= 7 ? 'tree-roots-big' : 'tree-roots', cx, cy, { z: floorZ, angle: (cx * 37 + cy * 11) % 360, lit: SHADE }));
 };
 tree(158, 230, 8, GROUND);
 tree(188, 220, 6, GROUND);
@@ -532,6 +536,47 @@ for (let y = 2; y < H - 2; y += 2) {
     placed.push(at(type, x + 0.5, y + 0.5, { z: c.floorZ ?? 0, angle: Math.round(r.range(0, 360)) }));
   }
 }
+// The floor's detail: fallen leaves in patches over the open jungle
+// floor (they hide the tiles' grid); stumps round the clearing the
+// survey team cut for their camp; the Massassi's fallen stones and
+// column drums near the temple, where the jungle took back its outer
+// courts; mossy rocks by the water. The solid ones only on an edge,
+// where the ground is wide enough round them not to block the way.
+{
+  const rd = random(47);
+  const roomy = (x, y) => {
+    let n = 0;
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (open(p.get(x + dx, y + dy)) || openHigh(p.get(x + dx, y + dy))) n++;
+    return n >= 24;
+  };
+  const openHigh = (c) => c && !c.wall && !c.door && !c.slab && c.ceilZ === TSKY && c.floorZ === TERRACE;
+  const edgeHigh = (x, y) => openHigh(p.get(x, y)) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => p.get(x + dx, y + dy)?.side === T.thicket);
+  for (let y = 2; y < H - 2; y += 3) {
+    for (let x = 2; x < W - 2; x += 3) {
+      const c = p.get(x, y);
+      if (!open(c) || rd() > 0.32) continue;
+      placed.push(at('leaf-litter', x + rd.range(0, 1), y + rd.range(0, 1), { z: c.floorZ ?? 0, angle: Math.round(rd.range(0, 360)) }));
+    }
+  }
+  const solid = (x, y, list, odds) => {
+    if (rd() > odds || !roomy(x, y)) return;
+    const c = p.get(x, y);
+    placed.push(at(rd.pick(list), x + 0.5, y + 0.5, { z: c.floorZ ?? 0, angle: Math.round(rd.range(0, 360)) }));
+  };
+  for (let y = 2; y < H - 2; y += 2) {
+    for (let x = 2; x < W - 2; x += 2) {
+      const c = p.get(x, y);
+      const camp = x >= 154 && x < 208 && y >= 150 && y < 186;
+      const temple = x >= 20 && x < 180 && y >= 70 && y < 160;
+      const wet = c?.floor === T.mud || [[2, 0], [-2, 0], [0, 2], [0, -2]].some(([dx, dy]) => p.get(x + dx, y + dy)?.floor === T.water);
+      if (edge(x, y) && camp) solid(x, y, ['stump', 'stump', 'stump-big'], 0.45);
+      else if (edge(x, y) && temple) solid(x, y, ['massassi-stone', 'massassi-stone-big', 'massassi-drum', 'mossy-rock'], 0.22);
+      else if (edgeHigh(x, y)) solid(x, y, ['massassi-stone', 'massassi-stone-big', 'massassi-drum'], 0.12);
+      else if (edge(x, y) && wet) solid(x, y, ['mossy-rock', 'mossy-rock-small', 'mossy-rock-small'], 0.3);
+      else if (edge(x, y)) solid(x, y, ['mossy-rock-small'], 0.04);
+    }
+  }
+}
 // Bushes along the thicket's top where it faces open ground, so its
 // outline against the sky isn't a hedge's straight line.
 const openAny = (c) => c && !c.wall && !c.door && c.side !== T.thicket;
@@ -584,6 +629,17 @@ for (let y = 2; y < H - 2; y++) {
       // tile wide; the rest bare vines.
       if (strip) hangings.push({ type: 'vine-strands-long', from: [x - ny * 0.75, y - nx * 0.75, z], to: [x + ny * 0.75, y + nx * 0.75, z], length: Math.min(length, 11) });
       else hangings.push({ type: 'vine', from: [x, y, z], length });
+    }
+  }
+  // Shelf fungus low on the big trunks, three or four clusters each.
+  for (const t of big) {
+    const [x0, y0, x1, y1] = t.box;
+    for (let k = 0; k < 4; k++) {
+      if (rv() < 0.25) continue;
+      const a = rv.range(0, Math.PI * 2);
+      const [x, y, nx, ny] = face(t.box, (x0 + x1) / 2 + Math.cos(a) * 10, (y0 + y1) / 2 + Math.sin(a) * 10, rv.range(-1, 1));
+      if (floorAt(x, y) > t.z + 1) continue;
+      placed.push(at('fungus', x - nx * 0.04, y - ny * 0.04, { z: floorAt(x, y) + rv.range(0.6, 2.4), angle: Math.round((Math.atan2(-ny, nx) * 180) / Math.PI + 360) % 360 }));
     }
   }
   // Down the thin trunks near the way, to just over the thicket.
@@ -670,6 +726,18 @@ for (const [x, y] of [[30, 20], [36, 34], [44, 23], [44, 42], [34, 52], [64, 30]
 p.rect(0, 0, W, 1, { wall: T.thicket }).rect(0, H - 1, W, H, { wall: T.thicket });
 p.rect(0, 0, 1, H, { wall: T.thicket }).rect(W - 1, 0, W, H, { wall: T.thicket });
 p.rect(1, 1, W - 1, H - 1, (x, y, c) => (x > 1 && y > 1 && x < W - 2 && y < H - 2) || c.wall || c.slab || c.ceiling !== 'sky' ? c : { ...c, ceilZ: (c.floorZ ?? 0) + 0.25 });
+
+// Last, so nothing above mistakes them for open ground: the thicket's
+// face in patches of young trunks and of blossom (Mark, 2026-12-06: more
+// texture). (Not the floor: patches of moss or mud show the tile grid.)
+p.rect(0, 0, W, H, (x, y, c) => {
+  if (c.side === T.thicket && !c.wall) {
+    const n = valueNoise(x, y, 7, 91);
+    if (n > 0.66) return { ...c, side: T.thicketTrunks };
+    if (n < 0.24) return { ...c, side: T.thicketFlowers };
+  }
+  return c;
+});
 
 // ---------------------------------------------------------------- things
 // Stand-in fights (docs/mission0.md: placement by skill is a to-do):
