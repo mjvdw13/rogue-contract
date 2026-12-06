@@ -645,8 +645,8 @@ for (let y = 2; y < H - 2; y++) {
   // Down the thin trunks near the way, to just over the thicket.
   for (const t of small) {
     const [x0, y0, x1, y1] = t.box;
-    for (let k = 0; k < 2; k++) {
-      if (rv() < 0.4) continue;
+    for (let k = 0; k < 3; k++) {
+      if (rv() < 0.3) continue;
       const a = rv.range(0, Math.PI * 2);
       const [x, y] = face(t.box, (x0 + x1) / 2 + Math.cos(a) * 10, (y0 + y1) / 2 + Math.sin(a) * 10, rv.range(-1, 1));
       const z = rv.range(10.5, 12);
@@ -668,8 +668,8 @@ for (let y = 2; y < H - 2; y++) {
       const key = [all.indexOf(a), all.indexOf(b)].sort().join();
       if (strung.has(key)) continue;
       const [bx, by] = mid(b);
-      const from = [...face(a.box, bx, by, rv.range(-0.6, 0.6)), rv.range(10, 12.5)];
-      const to = [...face(b.box, ax, ay, rv.range(-0.6, 0.6)), rv.range(9.5, 12)];
+      const from = [...face(a.box, bx, by, rv.range(-0.6, 0.6)).slice(0, 2), rv.range(10, 12.5)];
+      const to = [...face(b.box, ax, ay, rv.range(-0.6, 0.6)).slice(0, 2), rv.range(9.5, 12)];
       const sag = rv.range(2, 4);
       let clear = true;
       for (let i = 1; i < 20 && clear; i++) {
@@ -694,6 +694,65 @@ for (let y = 2; y < H - 2; y++) {
       }
     }
   }
+  // More lianas, strung low across the way (Mark, 2026-12-06): between
+  // two trunks either side of open ground, their lowest point 2 to 3.5 m
+  // over the path, where you walk under them.
+  // (Any trunk near the way will do as an anchor, a little deeper too.)
+  const anchors = [...big, ...thin.filter(([, , , far]) => far <= 10).map(([x, y, size]) => ({ box: [x, y, x + size, y + size], z: floorAt(x - 1, y), big: false }))];
+  const across = [];
+  for (let i = 0; i < anchors.length; i++) {
+    for (let j = i + 1; j < anchors.length; j++) {
+      const [ax, ay] = mid(anchors[i]);
+      const [bx, by] = mid(anchors[j]);
+      const d = Math.hypot(bx - ax, by - ay);
+      if (d < 7 || d > 24) continue;
+      // A quarter of the way or more over open ground.
+      let over = 0;
+      for (let k = 1; k < 20; k++) {
+        const c = p.get(Math.floor(ax + ((bx - ax) * k) / 20), Math.floor(ay + ((by - ay) * k) / 20));
+        if (c && !c.wall && !c.slab && c.side !== T.thicket && c.ceilZ === SKY) over++;
+      }
+      if (over >= 5) across.push([anchors[i], anchors[j], rv()]);
+    }
+  }
+  across.sort((u, v) => u[2] - v[2]);
+  let low = 0;
+  for (const [a, b] of across) {
+    if (low === 40) break;
+    const key = `${mid(a)}|${mid(b)}`;
+    if (strung.has(key)) continue;
+    const [ax, ay] = mid(a);
+    const [bx, by] = mid(b);
+    const from = [...face(a.box, bx, by, rv.range(-0.6, 0.6)).slice(0, 2), rv.range(9.5, 12)];
+    const to = [...face(b.box, ax, ay, rv.range(-0.6, 0.6)).slice(0, 2), rv.range(9.5, 12)];
+    let under = -Infinity;
+    for (let k = 1; k < 20; k++) {
+      const c = p.get(Math.floor(from[0] + ((to[0] - from[0]) * k) / 20), Math.floor(from[1] + ((to[1] - from[1]) * k) / 20));
+      if (c && c.side !== T.thicket) under = Math.max(under, c.floorZ ?? 0);
+    }
+    const sag = (from[2] + to[2]) / 2 - under - rv.range(4, 7);
+    let clear = sag > 1;
+    for (let i = 1; i < 20 && clear; i++) {
+      const f = i / 20;
+      const x = from[0] + (to[0] - from[0]) * f;
+      const y = from[1] + (to[1] - from[1]) * f;
+      const z = from[2] + (to[2] - from[2]) * f - sag * 4 * f * (1 - f);
+      const c = p.get(Math.floor(x), Math.floor(y));
+      if (!c || c.wall || c.slab || (c.floorZ ?? 0) > z - 0.5 || c.ceilZ < z + 1) clear = false;
+    }
+    if (!clear) continue;
+    strung.add(key);
+    low++;
+    hangings.push({ type: 'liana', from, to, sag });
+    if (rv() < 0.4) {
+      const f = rv.range(0.35, 0.65);
+      const x = from[0] + (to[0] - from[0]) * f;
+      const y = from[1] + (to[1] - from[1]) * f;
+      const z = from[2] + (to[2] - from[2]) * f - sag * 4 * f * (1 - f) - 0.1;
+      const length = Math.min(z - floorAt(x, y) - 2.2, rv.range(1, 2.5));
+      if (length > 0.5) hangings.push({ type: 'vine', from: [x, y, z], length });
+    }
+  }
   // Leafy strands over the thicket's edge where it faces the way, one
   // every few tiles: tied just under its top, hanging partway down.
   const way = (c) => c && !c.wall && c.side !== T.thicket && c.ceilZ === SKY;
@@ -714,6 +773,62 @@ for (let y = 2; y < H - 2; y++) {
         const to = fx !== null ? [fx, y + 0.5 + w / 2, z] : [x + 0.5 + w / 2, fy, z];
         hangings.push({ type: 'vine-strands', from, to, length: len });
         break;
+      }
+    }
+  }
+}
+// The temple overgrown (Mark, 2026-12-06: a few, not a ton): vines down
+// from its rooms' ceilings, strands down their walls, and long strands
+// spilling over its tiers' faces outside.
+{
+  const rt2 = random(59);
+  const imperial = (c) => c.floor === T.impFloor || c.side === T.imp;
+  const room = (c) => c && !c.wall && c.slab && c.ceilZ === TSKY && c.slab.bottom > (c.floorZ ?? 0) + 2 && !imperial(c);
+  const outer = (c) => c && !c.wall && !c.slab && c.ceilZ === TSKY;
+  const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (let y = 8; y < 74; y++) {
+    for (let x = 22; x < 184; x++) {
+      const c = p.get(x, y);
+      const hash = (x * 7 + y * 13) % 17;
+      if (room(c)) {
+        const h = c.slab.bottom - c.floorZ;
+        // Down from the ceiling, here and there.
+        // (Leafy strands, not bare vines: a vine is a line too thin to see
+        // in the temple's dark.)
+        if (hash === 0 && rt2() < 0.35) {
+          const z = c.slab.bottom - 0.05;
+          const v = y + rt2.range(0.3, 0.7);
+          hangings.push({ type: 'vine-strands', from: [x + 0.1, v, z], to: [x + 0.9, v, z], length: rt2.range(1, h * 0.6) });
+        }
+        // Down a wall, from the ceiling.
+        if ((hash === 5 || hash === 12) && rt2() < 0.5) {
+          for (const [dx, dy] of sides) {
+            const n = p.get(x + dx, y + dy);
+            if (!n || !(n.wall || (n.floorZ ?? 0) >= c.slab.bottom)) continue;
+            const fx = dx > 0 ? x + 0.95 : dx < 0 ? x + 0.05 : null;
+            const fy = dy > 0 ? y + 0.95 : dy < 0 ? y + 0.05 : null;
+            const z = c.slab.bottom - 0.05;
+            // (Up to a tile either side, if the wall goes on.)
+            const from = fx !== null ? [fx, y + 0.1, z] : [x + 0.1, fy, z];
+            const to = fx !== null ? [fx, y + 0.9, z] : [x + 0.9, fy, z];
+            hangings.push({ type: 'vine-strands-long', from, to, length: rt2.range(h * 0.5, h - 0.3) });
+            break;
+          }
+        }
+      } else if (outer(c) && (hash === 3 || hash === 10) && rt2() < 0.6) {
+        // Over a tier's face outside: from its top (or 6 m up) partway down.
+        for (const [dx, dy] of sides) {
+          const n = p.get(x + dx, y + dy);
+          if (!n || n.wall || n.slab || (n.floorZ ?? 0) < (c.floorZ ?? 0) + 6) continue;
+          const fx = dx > 0 ? x + 0.95 : dx < 0 ? x + 0.05 : null;
+          const fy = dy > 0 ? y + 0.95 : dy < 0 ? y + 0.05 : null;
+          const z = Math.min(n.floorZ, c.floorZ + 12) - 0.1;
+          const w = rt2.range(0.6, 1);
+          const from = fx !== null ? [fx, y + 0.5 - w, z] : [x + 0.5 - w, fy, z];
+          const to = fx !== null ? [fx, y + 0.5 + w, z] : [x + 0.5 + w, fy, z];
+          hangings.push({ type: 'vine-strands-long', from, to, length: Math.min(z - c.floorZ - 0.5, rt2.range(6, 11)) });
+          break;
+        }
       }
     }
   }

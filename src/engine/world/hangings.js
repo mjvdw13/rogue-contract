@@ -4,7 +4,7 @@ import { TEXELS_PER_UNIT } from '../config.js';
 /** Hangings further than this from the camera (tiles) hold still. */
 export const SLEEP_RANGE = 40;
 /** Points and links in a level at most (all its hangings together). */
-export const POINT_CAP = 4096;
+export const POINT_CAP = 8192;
 export const LINK_CAP = POINT_CAP * 4;
 /** A rope's segments, and a cloth's columns and rows of cells, at most. */
 export const MAX_SEGMENTS = 32;

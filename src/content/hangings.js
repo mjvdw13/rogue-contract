@@ -19,10 +19,10 @@ export default [
   // (its points further apart than a rope's: there are hundreds).
   defineHanging({ id: 'vine', shape: 'rope', color: ['olive', 0.32], width: 0.06, spacing: 0.75, breeze: 0.4, drag: 1.5 }),
   // A liana strung between Yavin's trees: thick, woody, barely stirring.
-  defineHanging({ id: 'liana', shape: 'rope', color: ['olive', 0.1], width: 0.1, breeze: 0.15, drag: 0.8 }),
+  defineHanging({ id: 'liana', shape: 'rope', color: ['olive', 0.1], width: 0.1, spacing: 0.75, breeze: 0.15, drag: 0.8 }),
   // Leafy vine strands draped over the thicket's edge: a cloth that's
   // mostly holes, light, moving in the air.
-  defineHanging({ id: 'vine-strands', shape: 'cloth', texture: 'vine-strands', color: ['olive', 0.3], spacing: 0.5, folds: 0.04, breeze: 0.6, drag: 2 }),
+  defineHanging({ id: 'vine-strands', shape: 'cloth', texture: 'vine-strands', color: ['olive', 0.3], spacing: 0.6, folds: 0.04, breeze: 0.6, drag: 2 }),
   // The same down a trunk, from under its crown: long, slower.
   defineHanging({ id: 'vine-strands-long', shape: 'cloth', texture: 'vine-strands-long', color: ['olive', 0.3], spacing: 0.6, folds: 0.04, breeze: 0.35, drag: 1.5 }),
   // A rope: lighter, swings more.

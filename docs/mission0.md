@@ -284,7 +284,9 @@ edge with room round them.
 the big trunks' flat faces from inside their crowns, vines down the thin
 trunks near the way, thick `liana`s strung trunk to trunk where nothing
 is in the way (a vine dropping from some), and `vine-strands` over the
-thicket's edge.
+thicket's edge. More lianas hang low across the way (2 to 3.5 m
+over it). In the temple, a few: leafy strands from its rooms' ceilings
+and down their walls, long ones spilling over its tiers outside.
 
 **How the jungle is built:**
 

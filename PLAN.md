@@ -45,7 +45,9 @@ These need Mark to try something, or to decide. Don't start them without him.
   between trees, ferns as real fronds, ragged bushes, broad-leaved
   plants, young trees, sedge, blossom and young trunks in the thicket,
   leaf litter, stumps round the camp, shelf fungus, fallen Massassi
-  stones. To judge: the plants up close, the vines' amount.
+  stones. To judge: the plants up close, the vines' amount. And
+  more vines: lianas low across the way, a few in the temple and
+  spilling over its tiers (2026-12-06).
 
 - **Ready to play** (2026-12-04; the game without `?map=`). New game
   runs M1 to M5 in order (was only M3), then the finale; the
@@ -1963,6 +1965,11 @@ to work out the Yavin kit before mapping the whole flow. The design is
       trees, sedge; the thicket in patches of trunks and blossom; leaf
       litter, stumps, fungus, fallen stones, mossy rocks. Frame time
       15.9 to 18.7 ms average (models 4.5 to 6).
+- [x] More vines (Mark, 2026-12-06): lianas strung low across the way
+      (2 to 3.5 m over it), more down the thin trunks; in the temple,
+      leafy strands from its rooms' ceilings and down their walls, long
+      ones spilling over its tiers outside. Hangings' cap 4096 to 8192
+      points (6817 used).
 - [ ] Waiting on Mark: playing the rework (above). Then, from his notes:
 - [ ] Sound: the jungle's birds and insects (the engine has no looping
       ambient sound yet).

@@ -850,7 +850,7 @@ a third of the view costs about 0.4 ms.
 They settle before the level starts, and ones more than 40 tiles from you
 hold still. Cost (Chromium, the Mos Eisley street, ms a frame): a cable
 right across the view about 0.012 to draw, a 1 x 1 m cloth about 0.032;
-both about 0.003 to move. A level has room for 4096 points in all.
+both about 0.003 to move. A level has room for 8192 points in all.
 
 ## Levels
 
