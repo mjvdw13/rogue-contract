@@ -187,7 +187,7 @@ const ANIMATED = {
  * that far, strides slosh, shots and falls splash (src/content/explosions.js).
  * 0.5 is about knee-deep on a trooper.
  */
-const WATER = (depth) => ({ depth, step: 'wade-step', shot: 'water-hit', fall: 'water-fall' });
+const WATER = (depth) => ({ depth, step: 'wade-step', shot: 'water-hit', fall: 'water-fall', out: 'wade-out' });
 export default [
   ...STATIC.map((id) => defineTexture({ id, src: `assets/textures/${id}.png` })),
   ...DESERT.map((id) => defineTexture({ id, src: `assets/textures/${id}.png`, fullbright: false })),

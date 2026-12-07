@@ -312,6 +312,13 @@ export default [
     },
     pitchVariance: 0.15,
   }),
+  // ... water pouring off as a body climbs out of it (Dark Forces' SWIM-OUT
+  // in the hosted game) ...
+  defineSound({
+    id: 'wade-out',
+    synth: { wave: 'noise', duration: 0.5, attack: 0.04, release: 0.4, lowpass: [2400, 700], volume: 0.28 },
+    pitchVariance: 0.1,
+  }),
   // ... a shot coming down on it: a sharp plip ...
   defineSound({
     id: 'water-hit',

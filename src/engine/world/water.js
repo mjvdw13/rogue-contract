@@ -5,7 +5,8 @@
  * eye goes down the same way, and a body's hit box loses its top by as much,
  * so shots go where it shows. Strides in the water splash and slosh, a body
  * coming down into it (a jump, a fall, a step off a bank) or dropping dead
- * in it throws up a bigger splash, and so does a shot that hits it. The
+ * in it throws up a bigger splash, and so does a shot that hits it;
+ * climbing out onto dry ground pours off with the water's `out`. The
  * splashes are explosions (cosmetic), named by the water's texture.
  */
 
@@ -78,11 +79,16 @@ export function waterThink(world, t, dt) {
   const wasIn = t.wasIn;
   t.wasIn = depth > 0;
   if (depth === 0) {
+    // Out of the water onto dry ground (not a jump: the floor under is dry).
+    if (wasIn && !t.dead && t.wadeSpec?.out && !(map.inBounds(Math.floor(t.x), Math.floor(t.y)) && map.wade[Math.floor(t.y) * map.w + Math.floor(t.x)] > 0)) {
+      world.explode(t.wadeSpec.out, t.x, t.y, t.z);
+    }
     t.wadeTime = 0;
     t.wadeDead = 0;
     return;
   }
   const spec = specAt(map, t.x, t.y);
+  t.wadeSpec = spec;
   if (!spec) return;
   if (t.dead) {
     // Dropped dead in the water: a splash as the body comes down, once.

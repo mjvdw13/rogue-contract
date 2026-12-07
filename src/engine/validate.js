@@ -217,12 +217,12 @@ export function validateContent(reg) {
     const owner = `Texture "${t.id}" wade`;
     const w = t.wade;
     if (!w || typeof w !== 'object') {
-      err(`${owner}: must be { depth, step, shot, fall }`);
+      err(`${owner}: must be { depth, step, shot, fall, out }`);
       continue;
     }
     if (!(typeof w.depth === 'number' && w.depth > 0 && w.depth <= MAX_WADE)) err(`${owner}: "depth" is how deep bodies stand in it, above 0 and at most ${MAX_WADE}`);
-    for (const k of Object.keys(w)) if (!['depth', 'step', 'shot', 'fall'].includes(k)) err(`${owner}: unknown field "${k}" (depth, step, shot, fall)`);
-    for (const k of ['step', 'shot', 'fall']) checkExplosion(`${owner} ${k}`, w[k]);
+    for (const k of Object.keys(w)) if (!['depth', 'step', 'shot', 'fall', 'out'].includes(k)) err(`${owner}: unknown field "${k}" (depth, step, shot, fall, out)`);
+    for (const k of ['step', 'shot', 'fall', 'out']) checkExplosion(`${owner} ${k}`, w[k]);
     if (t.sky || t.fence || t.decal) err(`${owner}: only a floor's texture is water`);
   }
 

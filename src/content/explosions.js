@@ -123,6 +123,12 @@ export default [
     sound: 'wade-step',
     particles: [{ type: 'water-drop', count: 6, speed: [0.8, 2], radius: 0.3, dir: 'up', spread: 0.7 }],
   }),
+  // ... climbing out of it onto the bank: water pouring off, a few drops ...
+  defineExplosion({
+    id: 'wade-out',
+    sound: 'wade-out',
+    particles: [{ type: 'water-drop', count: 4, speed: [0.3, 1], radius: 0.3, dir: 'up', spread: 0.9 }],
+  }),
   // ... a shot coming down on it: a spout of drops straight up ...
   defineExplosion({
     id: 'water-hit',

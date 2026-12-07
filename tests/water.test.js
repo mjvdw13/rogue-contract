@@ -205,5 +205,21 @@ test('the validator rejects a wade without a depth, too deep, with an unknown ex
   assert.match(check({ depth: 5 })[0], /depth/);
   assert.match(check({ depth: 0.4, step: 'no-such-splash' })[0], /unknown explosion/);
   assert.match(check({ depth: 0.4, splash: 'wade-step' })[0], /unknown field/);
+  assert.match(check({ depth: 0.4, out: 'no-such-splash' })[0], /unknown explosion/);
   assert.match(check({ depth: 0.4 }, { wade: -1 })[0], /depth/);
+});
+
+test('climbing out of the water onto the bank pours off, and jumping in it does not', () => {
+  const out = WATER.wade.out;
+  const w = makeWorld(pool(['', '', '', '      <']), { noMonsters: true });
+  run(w, mockInput(), 0.2);
+  const ids = watch(w);
+  const jump = mockInput();
+  jump.tap('jump');
+  run(w, jump, 1);
+  assert.equal(count(ids, out), 0, 'a jump');
+  const input = mockInput();
+  input.hold('forward');
+  run(w, input, 1);
+  assert.equal(count(ids, out), 1, 'onto the bank');
 });

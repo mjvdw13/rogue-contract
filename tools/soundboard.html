@@ -49,13 +49,21 @@
   const audio = () => (ctx ??= new AudioContext());
   const decoded = new Map();
 
-  function playBuffer(buf, volume = 1) {
+  // (With parts, one of them at random, as the game plays it: seconds into the file, faded at the ends.)
+  function playBuffer(buf, volume = 1, parts = null) {
     const src = audio().createBufferSource();
     src.buffer = buf;
     const g = ctx.createGain();
     g.gain.value = volume;
     src.connect(g).connect(ctx.destination);
-    src.start(0, leadingSilence(buf.getChannelData(0), buf.sampleRate) / buf.sampleRate);
+    if (!parts?.length) return src.start(0, leadingSilence(buf.getChannelData(0), buf.sampleRate) / buf.sampleRate);
+    const [a, b] = parts[Math.floor(Math.random() * parts.length)];
+    const now = ctx.currentTime;
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(volume, now + 0.008);
+    g.gain.setValueAtTime(volume, now + Math.max(0.008, b - a - 0.06));
+    g.gain.linearRampToValueAtTime(0, now + b - a);
+    src.start(0, a, b - a);
   }
   function playSynth(def) {
     const samples = renderSynth(def.synth, SYNTH_RATE, def.id);
@@ -63,9 +71,9 @@
     buf.getChannelData(0).set(samples);
     playBuffer(buf, def.volume ?? 1);
   }
-  async function playFile(src, volume) {
+  async function playFile(src, volume, parts) {
     if (!decoded.has(src)) decoded.set(src, fetch('../' + src).then((r) => r.arrayBuffer()).then((d) => audio().decodeAudioData(d)));
-    playBuffer(await decoded.get(src), volume);
+    playBuffer(await decoded.get(src), volume, parts);
   }
   const button = (label, onclick) => Object.assign(document.createElement('button'), { textContent: label, onclick });
 
@@ -84,7 +92,7 @@
   const current = structuredClone(overrides);
   const json = document.getElementById('json');
   const showJson = () => {
-    const lines = Object.entries(current).filter(([, v]) => v.src).map(([k, v]) => `  ${JSON.stringify(k)}: { "src": ${JSON.stringify(v.src)}, "volume": ${v.volume} }`);
+    const lines = Object.entries(current).filter(([, v]) => v.src).map(([k, v]) => `  ${JSON.stringify(k)}: { "src": ${JSON.stringify(v.src)}, "volume": ${v.volume}${v.parts ? `, "parts": ${JSON.stringify(v.parts).replaceAll(',', ', ')}` : ''} }`);
     json.value = `{\n${lines.join(',\n')}\n}\n`;
   };
 
@@ -98,6 +106,8 @@
     pick.value = o.src;
     const vol = Object.assign(document.createElement('input'), { type: 'number', step: 0.05, min: 0, max: 2, value: o.volume });
     const update = () => {
+      // (Parts belong to the file they were cut from.)
+      if (o.src !== pick.value) delete o.parts;
       o.src = pick.value;
       o.volume = Number(vol.value);
       const was = overrides[def.id];
@@ -105,7 +115,7 @@
       showJson();
     };
     pick.onchange = vol.onchange = update;
-    const cells = [def.id, button('Play', () => playSynth(def)), pick, vol, button('Play file', () => pick.value && playFile(pick.value, Number(vol.value)))];
+    const cells = [def.id, button('Play', () => playSynth(def)), pick, vol, button('Play file', () => pick.value && playFile(pick.value, Number(vol.value), o.parts))];
     tr.replaceChildren(...cells.map((c) => { const td = document.createElement('td'); td.append(c); return td; }));
     tbody.append(tr);
   }

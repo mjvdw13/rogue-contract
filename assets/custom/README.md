@@ -121,6 +121,12 @@ is about as loud as the synth sound it replaces.
 }
 ```
 
+An override can play only parts of its file: `"parts": [[start, end], ...]`
+(seconds into the file) plays one of those stretches at random each time,
+faded in and out. The wading strides are four strokes cut out of SWIM.mp3
+this way (there's no short wading sound in the pack, and no ffmpeg to cut
+files with).
+
 To try other files or volumes, serve the repo (`npm run serve`) and open
 `/tools/soundboard.html`: it plays every game sound's synth and its file side
 by side, lets you pick another file and volume, and gives you the JSON to

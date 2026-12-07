@@ -82,5 +82,36 @@ test('the committed sound overrides name known sounds and existing files', () =>
     assert.ok(registry.sounds.has(id), `unknown sound "${id}"`);
     assert.ok(fs.existsSync(o.src), `${id}: no file ${o.src}`);
     assert.ok(o.volume > 0 && o.volume <= 2, `${id}: volume ${o.volume}`);
+    if (o.parts) assert.ok(o.parts.every(([a, b]) => a >= 0 && b > a), `${id}: parts ${JSON.stringify(o.parts)}`);
   }
+});
+
+test('an override with parts plays one stretch of its file at a time, faded, and bad parts are refused', () => {
+  const audio = new AudioSystem(registry);
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    audio.setOverrides({ 'blaster-fire': { src: 'x/SWIM.mp3', parts: [[0.5, 0.2]] }, explode: { src: 'x/y.mp3', parts: 'all' } });
+  } finally {
+    console.warn = warn;
+  }
+  assert.equal(audio.overrides.size, 0);
+  audio.setOverrides({ 'blaster-fire': { src: 'x/SWIM.mp3', parts: [[1, 1.3], [2, 2.25]] } });
+  const def = audio.soundDef('blaster-fire');
+  assert.deepEqual(def.parts, [[1, 1.3], [2, 2.25]]);
+  // A stand-in audio context: what the part starts at, how long, and where its gain goes.
+  const started = [];
+  const ramps = [];
+  const param = () => ({ value: 1, setValueAtTime: () => {}, linearRampToValueAtTime: (v) => ramps.push(v) });
+  audio.ctx = {
+    currentTime: 0,
+    createBufferSource: () => ({ playbackRate: { value: 1 }, connect: () => {}, start: (...a) => started.push(a), stop: () => {} }),
+    createGain: () => ({ gain: param(), connect: () => {} }),
+  };
+  audio.sfxGain = {};
+  audio.buffers.set('x/SWIM.mp3#parts', { duration: 3 });
+  for (let i = 0; i < 20; i++) audio.play('blaster-fire');
+  const kinds = new Set(started.map(([, at, length]) => `${at}+${length.toFixed(2)}`));
+  assert.deepEqual([...kinds].sort(), ['1+0.30', '2+0.25']);
+  assert.equal(ramps.at(-1), 0, 'faded out at its end');
 });

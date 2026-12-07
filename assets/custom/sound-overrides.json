@@ -27,6 +27,8 @@
   "player-jump": { "src": "assets/custom/sounds/player/JUMP-1.mp3", "volume": 0.64 },
   "player-land": { "src": "assets/custom/sounds/player/LAND-1.mp3", "volume": 1 },
   "splash-in": { "src": "assets/custom/sounds/player/SPLASH1.mp3", "volume": 1 },
+  "wade-step": { "src": "assets/custom/sounds/player/SWIM.mp3", "volume": 0.45, "parts": [[0.12, 0.48], [1.1, 1.4], [2.02, 2.36], [2.84, 3.16]] },
+  "wade-out": { "src": "assets/custom/sounds/player/SWIM-OUT.mp3", "volume": 0.55, "parts": [[0.1, 0.95]] },
   "droid-sight": { "src": "assets/custom/sounds/enemies/PROBALM.mp3", "volume": 0.81 },
   "droid-active": { "src": "assets/custom/sounds/enemies/PROBALM2.mp3", "volume": 0.66 },
   "rocket-fire": { "src": "assets/custom/sounds/weapons/MISSILE1.mp3", "volume": 1.37 },

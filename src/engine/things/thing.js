@@ -58,6 +58,8 @@ export class Thing extends Animated {
     this.wadeTime = 0;
     this.wadeDead = 0;
     this.wasIn = false;
+    /** The wade (its splashes) of the water it was last in, for climbing out of it. */
+    this.wadeSpec = null;
     /** Where it was last tick, for its speed through the water (undefined until its first). */
     this.wadeX = undefined;
     this.wadeY = undefined;

@@ -38,12 +38,15 @@ These need Mark to try something, or to decide. Don't start them without him.
   dead in it (the dead lie half as deep). Shots that come down in it
   splash instead of puffing. Depths: Yavin's water and the Homestead's
   reservoir 0.5 (knee-deep on a trooper), the harbour 0.9, the bilge
-  0.4, the compactor's sludge 0.6. Checked in snapshots and tests only:
-  nobody has heard the slosh (synthesized; there's no short wading
-  sound in the Dark Forces rips) or seen the splashes move. To judge:
-  the depths, how the cut at the surface reads (a hard line, no ripple
-  round the legs), the splashes' size, the sounds, and whether wading
-  should slow you down (it doesn't).
+  0.4, the compactor's sludge 0.6. Strides on the hosted site are one
+  of four strokes cut out of Dark Forces' SWIM.mp3 at random (0.12-0.48,
+  1.1-1.4, 2.02-2.36, 2.84-3.16 s; `parts` in sound-overrides.json),
+  and climbing out onto the bank pours off with the first 0.85 s of
+  SWIM-OUT.mp3. Nobody has heard the cuts yet (the soundboard plays
+  them). To judge: the depths, how the cut at the surface reads (a hard
+  line, no ripple round the legs), the splashes' size, which strokes
+  sound right and how loud (0.45; the quietest stroke is half the
+  loudest), and whether wading should slow you down (it doesn't).
 
 - **Yavin 4, after your first play** (`?map=m0`, 2026-12-05;
   `docs/mission0.md`). From your notes: one way through the jungle (the

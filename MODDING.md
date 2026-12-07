@@ -1764,7 +1764,7 @@ to `depth` units (at most 1.2; 0.5 is about knee-deep on a trooper):
 
 ```js
 defineTexture({ id: 'yavin-water', src: '...', scroll: [0.4, 0],
-  wade: { depth: 0.5, step: 'wade-step', shot: 'water-hit', fall: 'water-fall' } }),
+  wade: { depth: 0.5, step: 'wade-step', shot: 'water-hit', fall: 'water-fall', out: 'wade-out' } }),
 ```
 
 - **Looks:** a body in it is drawn `depth` lower, cut off at the surface,
@@ -1782,8 +1782,9 @@ defineTexture({ id: 'yavin-water', src: '...', scroll: [0.4, 0],
   as a body steps in; `fall` as one comes down into it faster than 6
   units a second (a jump, a fall off a ledge) and 0.35 s after one drops
   dead in it (`step` if there's no `fall`); `shot` where a hitscan shot
-  or a projectile comes down on it, instead of the shot's puff. Any of
-  them can be left out.
+  or a projectile comes down on it, instead of the shot's puff; `out` as
+  a body climbs out onto dry ground (not as it jumps). Any of them can be
+  left out.
 
 A tile's own `wade` (in the legend) changes the depth on that tile: a
 shallow edge, or `wade: 0` for a dry spot of the same picture. Only the

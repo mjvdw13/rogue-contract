@@ -4,6 +4,14 @@ import { MusicPlayer } from './music.js';
 const MAX_VOICES = 18;
 const NEAR = 3.2; // full volume inside this distance (tiles)
 const FAR = 48; // silent beyond this distance
+/** Seconds a part of a file (an override's `parts`) fades in and out over, so it doesn't click. */
+const PART_FADE_IN = 0.008;
+const PART_FADE_OUT = 0.06;
+
+/** Whether `parts` is a list of [start, end] seconds, 0 <= start < end. */
+function goodParts(parts) {
+  return Array.isArray(parts) && parts.length > 0 && parts.every((p) => Array.isArray(p) && p.length === 2 && p[0] >= 0 && p[1] > p[0]);
+}
 
 /**
  * Where a recorded sound really starts: the first sample above 1% of its
@@ -25,9 +33,12 @@ export function leadingSilence(samples, rate) {
  * audio after a user gesture, so call unlock() from a key/click handler.
  *
  * Sound overrides: `assets/custom/sound-overrides.json` maps a sound id to a
- * recorded file, `{ src, volume? }`. The file plays instead of the synth (the
- * synth stands in until the file is decoded, and for good if it fails to
- * load). Skipped under test automation, so tests hear the synthesized sounds.
+ * recorded file, `{ src, volume?, parts? }`. The file plays instead of the
+ * synth (the synth stands in until the file is decoded, and for good if it
+ * fails to load). With `parts` ([[start, end], ...] seconds into the file),
+ * each play is one of those stretches at random, faded in and out: strides
+ * cut from a long recording. Skipped under test automation, so tests hear
+ * the synthesized sounds.
  */
 export class AudioSystem {
   /** @param {import('../registry.js').Registry} registry */
@@ -118,11 +129,12 @@ export class AudioSystem {
     if (this.ctx) this._decodeOverrides();
   }
 
-  /** Use recorded files for sound ids: `{ id: { src, volume? } }`. */
+  /** Use recorded files for sound ids: `{ id: { src, volume?, parts? } }`. */
   setOverrides(map) {
     this.overrides.clear();
     for (const [id, o] of Object.entries(map ?? {})) {
       if (!this.registry.sounds.has(id)) console.warn(`Sound override for unknown sound "${id}"`);
+      else if (o?.parts !== undefined && !goodParts(o.parts)) console.warn(`Sound override "${id}": "parts" is a list of [start, end] seconds`);
       else if (o?.src) {
         this.overrides.set(id, o);
         console.info(`Sound override: ${id} -> ${o.src}`);
@@ -135,7 +147,7 @@ export class AudioSystem {
     const def = this.registry.sounds.get(id);
     const o = this.overrides.get(id);
     if (!def || !o) return def ?? null;
-    return { ...def, src: o.src, synth: undefined, volume: o.volume ?? def.volume, standIn: def.synth ? def : null };
+    return { ...def, src: o.src, parts: o.parts, synth: undefined, volume: o.volume ?? def.volume, standIn: def.synth ? def : null };
   }
 
   _fetch(src) {
@@ -153,7 +165,8 @@ export class AudioSystem {
   }
 
   _buffer(def) {
-    const key = def.src ?? def.id;
+    // (Parts are timed in the file as it is: that buffer keeps its leading silence.)
+    const key = def.parts ? `${def.src}#parts` : (def.src ?? def.id);
     if (this.buffers.has(key)) return this.buffers.get(key);
     if (def.synth) {
       const samples = renderSynth(def.synth, SYNTH_RATE, def.id);
@@ -166,7 +179,7 @@ export class AudioSystem {
       this.pending.add(key);
       this._fetch(def.src)
         .then((data) => this.ctx.decodeAudioData(data.slice(0)))
-        .then((buf) => this.buffers.set(key, this._trim(buf)))
+        .then((buf) => this.buffers.set(key, def.parts ? buf : this._trim(buf)))
         .catch((err) => {
           console.warn(`Could not load sound "${def.id}" (${def.src})`, err);
           // An override that won't load falls back to the synth for good.
@@ -213,8 +226,22 @@ export class AudioSystem {
     const variance = def.pitchVariance ?? 0;
     src.playbackRate.value = (opts.rate ?? 1) * (1 + (Math.random() * 2 - 1) * variance);
     const g = ctx.createGain();
-    g.gain.value = (opts.volume ?? 1) * (def.volume ?? 1);
+    const volume = (opts.volume ?? 1) * (def.volume ?? 1);
+    g.gain.value = volume;
     src.connect(g);
+    let part = null;
+    if (def.parts) {
+      // One stretch of the file, faded in and out (in real seconds, at this rate).
+      part = def.parts[Math.floor(Math.random() * def.parts.length)];
+      const now = ctx.currentTime;
+      const length = Math.max(0.01, Math.min(part[1], buf.duration) - part[0]);
+      const end = now + length / src.playbackRate.value;
+      g.gain.setValueAtTime(0, now);
+      g.gain.linearRampToValueAtTime(volume, now + PART_FADE_IN);
+      g.gain.setValueAtTime(volume, Math.max(now + PART_FADE_IN, end - PART_FADE_OUT));
+      g.gain.linearRampToValueAtTime(0, end);
+      part = [part[0], length];
+    }
     let tail = g;
     if (ctx.createStereoPanner && opts.pan) {
       const p = ctx.createStereoPanner();
@@ -239,7 +266,8 @@ export class AudioSystem {
       if (i >= 0) this.voices.splice(i, 1);
     };
     this.voices.push(voice);
-    src.start();
+    if (part) src.start(0, part[0], part[1]);
+    else src.start();
   }
 
   /** Positional sound: volume falls off with distance, panned by direction. */
