@@ -48,6 +48,19 @@ These need Mark to try something, or to decide. Don't start them without him.
   sound right and how loud (0.45; the quietest stroke is half the
   loudest), and whether wading should slow you down (it doesn't).
 
+- **Yavin 4's sound, horizon and birds** (`?map=m0`, 2026-12-09).
+  A sound bed from unseen sources: insects all over the jungle, bird
+  calls, the river and the ravine's stream (DF's WATER1 on the site),
+  frogs in the swamp, drips in the undercroft, wind on the east terrace
+  (half of DF's WIND1). From the east terrace, the Alliance's temple
+  stands over the canopy to the east: grey stepped tiers in the
+  backdrop, 86 tiles off in the haze. Eleven flocks over the fights:
+  at the first shots or a blast within 14 tiles, 14 birds burst out of
+  the undergrowth and climb to the canopy with a clatter of wings, then
+  they're quiet for 40 to 70 s. The light shafts were tried and taken
+  out. To judge: the sounds' levels (none heard yet), the temple's
+  size and place, whether you see the birds (they're small specks).
+
 - **Yavin 4, after your first play** (`?map=m0`, 2026-12-05;
   `docs/mission0.md`). From your notes: one way through the jungle (the
   river a short stretch, the ravine by the trunk only, the shrine the
@@ -2004,17 +2017,6 @@ to work out the Yavin kit before mapping the whole flow. The design is
       ones spilling over its tiers outside. Hangings' cap 4096 to 8192
       points (6817 used).
 - [ ] Waiting on Mark: playing the rework (above). Then, from his notes:
-- [ ] Life and air (Mark, 2026-12-09: ideas 1, 5, 6 and 14):
-  - [x] Sound bed: insects in the thicket, birds now and then, the river
-        and stream, frogs in the swamp, drips in the undercroft, wind on
-        the east terrace (`unseen` decorations, only their sounds).
-  - [x] The Alliance's temple on the horizon: stepped tiers in the
-        backdrop east of the east terrace, grey stone (backdrop `areas`;
-        models aren't drawn past the first wall).
-  - [x] Shafts of daylight inside: tried (glowing slits, pools, dust in
-        the beams) and taken out (Mark, 2026-12-09: didn't like them).
-  - [x] Birds: flocks in the canopy that burst up and fly off when a shot
-        or a blast goes off near them (`startle` on decorations).
 - [ ] Par by a timed route once the shape settles.
 - [ ] Characters: a Rebel trooper sheet (Mark's) for the patrol's
       stand-ins; scout troopers or stormtroopers.
