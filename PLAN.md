@@ -2011,8 +2011,8 @@ to work out the Yavin kit before mapping the whole flow. The design is
   - [x] The Alliance's temple on the horizon: stepped tiers in the
         backdrop east of the east terrace, grey stone (backdrop `areas`;
         models aren't drawn past the first wall).
-  - [ ] Shafts of daylight inside: a light under each slit, dust drifting
-        down in its column.
+  - [x] Shafts of daylight inside: a glowing slit under the gallery's
+        and the hall's ceilings, a pool under each, dust in the beam.
   - [ ] Birds: flocks in the canopy that burst up and fly off when a shot
         or a blast goes off near them (engine: a startle).
 - [ ] Par by a timed route once the shape settles.
@@ -2024,8 +2024,7 @@ to work out the Yavin kit before mapping the whole flow. The design is
       3's sensor mast and dish.
 - [ ] Textures: the temple's inside (darker, carved, from the DF pack),
       the waterfall (scrolling down a wall), the swamp's black water.
-- [ ] Light and air: mist on the river and swamp, shafts of daylight
-      inside.
+- [ ] Light and air: mist on the river and swamp.
 - [ ] Sound and music: birds and insects, the waterfall, a jungle track.
 - [ ] Fights and pickups by skill (a table, as `docs/mission3.md`).
 - [ ] Secret 3's niche behind a loose face (a secret door); the

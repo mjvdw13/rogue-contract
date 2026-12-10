@@ -324,6 +324,15 @@ export const JUNGLE = {
   drum: { radius: 1, length: 1.8 },
 };
 
+// A slit in the old temple's wall with daylight through it: a narrow
+// glowing face flush on the wall (its back to it, along y = 0 to -0.03),
+// 0.4 wide and 1.4 high, the bright sky beyond.
+const lightSlit = (() => {
+  const m = new ModelBuilder('light-slit');
+  m.box([-0.2, -0.03, 0], [0.2, 0, 1.4], { color: [236, 238, 214], glow: true, bottom: false, top: false });
+  return m.build();
+})();
+
 export default [
   ...Object.entries(JUNGLE.ferns).map(([id, [w, h, n]], i) => fern(id, w, h, n, 11 + i * 7)),
   ...Object.entries(JUNGLE.bushes).map(([id, [w, h]]) => bush(id, w, h)),
@@ -342,4 +351,5 @@ export default [
   fungus('fungus', [[0, 0, 0.5], [0.7, -0.6, 0.38], [-0.45, 0.7, 0.3]]),
   ...Object.entries(JUNGLE.stones).map(([id, [w, d, h, t]]) => fallenStone(id, w, d, h, t)),
   drum('massassi-drum', JUNGLE.drum.radius, JUNGLE.drum.length),
+  lightSlit,
 ];

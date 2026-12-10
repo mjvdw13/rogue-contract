@@ -38,6 +38,7 @@ export const BENCH_KINDS = {
   'water-spray': { label: 'Water spray (disc, lit, half, swelling)', vel: (r) => [r(-0.5, 0.5), r(-0.5, 0.5), r(0.5, 1.5)], z: [0.05, 0.2] },
   pollen: { label: 'Pollen (dot, lit, add, drifting)', vel: (r) => [r(-0.2, 0.2), r(-0.2, 0.2), r(-0.05, 0.05)], z: [0.5, 3] },
   'jungle-mote': { label: 'Jungle motes (dot, glowing, add, drifting)', vel: (r) => [r(-0.1, 0.1), r(-0.1, 0.1), r(-0.03, 0.03)], z: [0.5, 3] },
+  'shaft-dust': { label: 'Shaft dust (dot, lit, add, sinking)', vel: (r) => [r(-0.05, 0.05), r(-0.05, 0.05), r(-0.03, 0)], z: [0.5, 4] },
   flame: { label: 'Flames (small disc, glowing, add, rising)', vel: (r) => [r(-0.2, 0.2), r(-0.2, 0.2), r(0.2, 0.6)], z: [0.5, 1] },
   fire: { label: 'Fire (disc, glowing, add, swelling)', vel: (r) => [r(-0.5, 0.5), r(-0.5, 0.5), r(0, 1)], z: [0.3, 1.5] },
   fireball: { label: 'Fireball (big disc, glowing, add, swelling)', vel: (r) => [r(-0.5, 0.5), r(-0.5, 0.5), r(0, 1)], z: [0.5, 2] },
