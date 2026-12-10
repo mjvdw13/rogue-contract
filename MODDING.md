@@ -681,6 +681,22 @@ Sound goes through walls, out to 48 tiles, so keep outdoor ones well
 away from rooms; and each plays on one of 18 voices, so a few far apart
 beat many close together.
 
+A decoration can be **startled** by gunfire: `startle: { radius, bursts,
+sound, rest }`. A shot (any attack but a punch, from you or a monster,
+where the shooter stands) or a blast within `radius` tiles sets it off
+once: its `bursts` (as an emit's, `at` in its own frame) and its `sound`.
+Then it rests `rest` seconds (or `[min, max]`; 30 by default): it can't
+be startled again, and its `emit` is quiet, as birds are once they've
+flown. Only within 32 tiles of you, as emitters. Mission 0's flocks
+(`amb-birds`) call from the canopy and burst out of it at the first
+shots:
+
+```js
+startle: { radius: 14, rest: [40, 70], sound: 'birds-flush', bursts: [
+  { type: 'bird', count: 8, at: [0, 0, 1.5], radius: 3, dir: [0, 0, 1], spread: 1, speed: [3, 5.5] },
+] },
+```
+
 `if` and `unless` on a burst (story flags, as on triggers) hold it back
 while the flags don't allow it: the tractor beam's coupling crackles
 `unless: 'beam-off'`, and falls quiet once the switch sets the flag.

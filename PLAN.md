@@ -2013,8 +2013,8 @@ to work out the Yavin kit before mapping the whole flow. The design is
         models aren't drawn past the first wall).
   - [x] Shafts of daylight inside: a glowing slit under the gallery's
         and the hall's ceilings, a pool under each, dust in the beam.
-  - [ ] Birds: flocks in the canopy that burst up and fly off when a shot
-        or a blast goes off near them (engine: a startle).
+  - [x] Birds: flocks in the canopy that burst up and fly off when a shot
+        or a blast goes off near them (`startle` on decorations).
 - [ ] Par by a timed route once the shape settles.
 - [ ] Characters: a Rebel trooper sheet (Mark's) for the patrol's
       stand-ins; scout troopers or stormtroopers.

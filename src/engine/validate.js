@@ -307,11 +307,25 @@ export function validateContent(reg) {
         }
       }
     }
+    if (t.startle !== undefined && t.startle !== null) {
+      const st = t.startle;
+      const owner2 = `${owner} startle`;
+      const range = (v) => [].concat(v).every((n) => typeof n === 'number' && n > 0) && [].concat(v).length <= 2;
+      if (t.kind !== 'decoration') err(`${owner}: only a decoration can be startled`);
+      if (typeof st !== 'object') err(`${owner2}: { radius, bursts?, sound?, rest? }`);
+      else {
+        if (!(typeof st.radius === 'number' && st.radius > 0)) err(`${owner2}: radius is tiles, above 0`);
+        if (st.rest !== undefined && !range(st.rest)) err(`${owner2}: rest is seconds above 0, or [min, max]`);
+        if (st.sound !== undefined) checkSound(owner2, st.sound);
+        if (st.bursts !== undefined) checkBursts(owner2, st.bursts);
+        if (!st.bursts?.length && st.sound === undefined) err(`${owner2}: needs bursts or a sound (it would do nothing)`);
+      }
+    }
     if (t.kind === 'decoration' && t.unseen !== false) {
       // Only a sound source (or emitter): nothing to draw.
       if (t.unseen !== true) err(`${owner}: unseen is true or false`);
       else if (t.model || t.sheet) err(`${owner}: an unseen decoration has no model or sheet`);
-      else if (!t.emit?.length) err(`${owner}: an unseen decoration needs an emit (it would do nothing)`);
+      else if (!t.emit?.length && !t.startle) err(`${owner}: an unseen decoration needs an emit or a startle (it would do nothing)`);
       else if (t.solid || t.shootable) err(`${owner}: an unseen decoration can't be solid or shootable`);
     } else if (t.model) {
       if (!reg.models.has(t.model)) err(`${owner}: unknown model "${t.model}"`);

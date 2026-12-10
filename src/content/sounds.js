@@ -283,6 +283,20 @@ export default [
     synth: { wave: 'pulse', freq: 150, freqEnd: 120, duration: 0.13, attack: 0.01, release: 0.08, lowpass: 900, volume: 0.22, duty: 0.2, vibrato: { rate: 45, depth: 4 }, repeat: { count: 3, interval: 0.17, decay: 0.9, pitch: 1.03 } },
     pitchVariance: 0.15,
   }),
+  // A flock flushed by a shot: a clatter of wings (fast soft thumps of
+  // noise) under alarmed shrieks.
+  defineSound({
+    id: 'birds-flush',
+    synth: {
+      wave: 'noise', duration: 0.05, attack: 0.005, release: 0.04, lowpass: 1800, volume: 0.32, noiseHold: 2,
+      repeat: { count: 18, interval: 0.045, decay: 0.92, pitch: 1 },
+      layers: [
+        { wave: 'square', freq: 2900, freqEnd: 3600, duration: 0.09, attack: 0.005, release: 0.06, lowpass: 5000, volume: 0.1, duty: 0.3, repeat: { count: 4, interval: 0.13, decay: 0.8, pitch: 0.92 } },
+        { wave: 'square', freq: 2300, freqEnd: 3100, duration: 0.07, attack: 0.005, release: 0.05, lowpass: 5000, volume: 0.08, duty: 0.3, delay: 0.2, repeat: { count: 3, interval: 0.16, decay: 0.8, pitch: 1.05 } },
+      ],
+    },
+    pitchVariance: 0.1,
+  }),
   defineSound({
     id: 'cave-drip',
     synth: { wave: 'sine', freq: 1500, freqEnd: 700, duration: 0.07, attack: 0.001, release: 0.06, volume: 0.25, echo: { time: 0.16, feedback: 0.45, mix: 0.45 } },

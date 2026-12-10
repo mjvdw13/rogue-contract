@@ -651,6 +651,22 @@ export default [
     onFloor: 'die',
     cap: 300,
   }),
+  // Birds bursting out of the jungle at a shot (Mission 0's flocks, a
+  // decoration's `startle`): specks flying out under the canopy, climbing
+  // slowly, their wings flashing pale and dark as they beat, gone into
+  // the canopy or the haze in 2 to 3.5 s.
+  defineParticle({
+    id: 'bird',
+    colors: [['beige', 6], ['gray', 2], ['beige', 6], ['gray', 2], ['beige', 6], ['gray', 2], ['beige', 6], ['gray', 2], ['beige', 6], ['gray', 2]],
+    life: [2, 3.5],
+    size: 0.09,
+    maxPx: 3,
+    blend: 'solid',
+    gravity: -0.35,
+    drag: 0.1,
+    onFloor: 'die',
+    cap: 160,
+  }),
   defineParticle({
     id: 'rain-splash',
     colors: [{ ramp: 'steel', from: 26, to: 20 }],

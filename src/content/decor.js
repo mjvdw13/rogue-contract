@@ -221,7 +221,21 @@ export default [
   defineDecoration({ id: 'amb-insects', unseen: true, fixed: true, emit: [{ every: 3.6, sound: 'jungle-insects' }] }),
   defineDecoration({ id: 'amb-river', unseen: true, fixed: true, emit: [{ every: 3.34, sound: 'river-flow' }] }),
   defineDecoration({ id: 'amb-wind', unseen: true, fixed: true, emit: [{ every: 4.86, sound: 'terrace-wind' }] }),
-  defineDecoration({ id: 'amb-birds', unseen: true, fixed: true, emit: [{ every: [7, 19], sound: 'bird-whistle' }, { every: [11, 27], sound: 'bird-trill' }, { every: [16, 38], sound: 'bird-hoot' }] }),
+  // A flock in the canopy: calling now and then, and bursting out of the
+  // trees at a shot or a blast within 14 tiles (14 birds out of the
+  // undergrowth, 0.75 and 2 m over where it stands, scattering every way
+  // and climbing to the canopy), then gone quiet for 40 to 70 s.
+  defineDecoration({
+    id: 'amb-birds', unseen: true, fixed: true,
+    emit: [{ every: [7, 19], sound: 'bird-whistle' }, { every: [11, 27], sound: 'bird-trill' }, { every: [16, 38], sound: 'bird-hoot' }],
+    startle: {
+      radius: 14, rest: [40, 70], sound: 'birds-flush',
+      bursts: [
+        { type: 'bird', count: 8, at: [0, 0, 1.5], radius: 3, dir: [0, 0, 1], spread: 1, speed: [3, 5.5] },
+        { type: 'bird', count: 6, at: [0, 0, 4], radius: 4, dir: [0, 0, 1], spread: 1, speed: [2.5, 4.5] },
+      ],
+    },
+  }),
   defineDecoration({ id: 'amb-frogs', unseen: true, fixed: true, emit: [{ every: [2.5, 7], sound: 'frog-croak' }] }),
   defineDecoration({ id: 'amb-drips', unseen: true, fixed: true, emit: [{ every: [0.9, 3.2], sound: 'cave-drip' }] }),
   // Daylight into the old temple: a slit high in a wall, and the dust in

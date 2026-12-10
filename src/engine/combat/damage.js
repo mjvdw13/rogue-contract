@@ -176,6 +176,7 @@ export function blastReach(world, t, x, y, z, radius) {
  * bodies it hurt.
  */
 export function radiusDamage(world, x, y, radius, maxDamage, inflictor, source, z = world.map.floorAt(x, y) + 0.8, { falloff = true } = {}) {
+  world.startle(x, y);
   const hurt = [];
   for (const t of [...world.things]) {
     if (!t.shootable || t.dead || t.removed) continue;

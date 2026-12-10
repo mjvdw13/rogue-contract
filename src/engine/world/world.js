@@ -28,7 +28,7 @@ import { pushable } from '../things/push.js';
 import { projectileThink, launchProjectile, effectThink } from '../things/projectile.js';
 import { tryPickup } from '../things/pickups.js';
 import { damage, radiusDamage, hitscan, meleeTarget, corpseThink } from '../combat/damage.js';
-import { emitThink } from '../things/emit.js';
+import { emitThink, startleNear } from '../things/emit.js';
 import { weaponSprites, bestWeapon } from '../things/weapons.js';
 import { TEXELS_PER_UNIT } from '../config.js';
 import { ThingGrid } from './thinggrid.js';
@@ -156,6 +156,8 @@ export class World {
     this.skillInfo = SKILLS[skill] ?? SKILLS[3];
     this.time = 0;
     this.things = [];
+    /** Things with a `startle` (things/emit.js), kept apart so a shot needn't look through every thing. */
+    this.startlers = [];
     this.exitRequested = null;
     this.restartRequested = false;
     this.lastNoise = -1;
@@ -334,6 +336,7 @@ export class World {
     if (def.kind === 'decoration' && def.hanging) t.z = this.map.ceilAt(x, y, 0, reach) - (t.sheet ? spriteHeight(t.sheet, def) : t.height);
     else if (def.kind !== 'projectile' && def.kind !== 'effect') t.z = this.map.floorAt(x, y, 0, reach) + (def.z ?? 0);
     this.things.push(t);
+    if (def.startle) this.startlers.push(t);
     def.hooks?.onSpawn?.(this, t);
     this.grid.update(t);
     return t;
@@ -804,6 +807,11 @@ export class World {
 
   monsterPain(m) {
     monsterPain(this, m);
+  }
+
+  /** A shot or a blast at (x, y): startles flocks near it (things/emit.js). */
+  startle(x, y) {
+    startleNear(this, x, y);
   }
 
   noiseAlert(source) {

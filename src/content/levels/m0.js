@@ -943,8 +943,9 @@ const patrol = [
 ];
 // The jungle's sounds (unseen sources, decor.js `amb-*`): insects all
 // over the jungle, 40 tiles apart (two to four in earshot at once, so
-// they don't fill the 18 voices); birds in the canopy round the way and
-// east of the terrace; the river at the start and the ravine's stream;
+// they don't fill the 18 voices); flocks of birds in the canopy over
+// each fight and east of the terrace, calling, and bursting out of the
+// trees at the first shots; the river at the start and the ravine's stream;
 // frogs in the swamp; drips in the undercroft; wind on the east terrace.
 // None of the outside ones within 34 tiles of the temple's rooms: sound
 // carries through stone here, so they'd be heard indoors.
@@ -953,7 +954,7 @@ for (let y = 110; y <= 270; y += 40) {
   for (let x = 60 + ((y / 40) % 2) * 20; x <= 220; x += 40) sounds.push(at('amb-insects', x, y));
 }
 sounds.push(
-  ...[[176, 240], [130, 214], [204, 176], [150, 150], [70, 150], [118, 104], [200, 120], [196, 20]].map(([x, y]) => at('amb-birds', x, y)),
+  ...[[176, 238], [172, 214], [130, 214], [196, 194], [178, 168], [150, 150], [100, 152], [62, 150], [118, 104], [200, 120], [196, 20]].map(([x, y]) => at('amb-birds', x, y)),
   ...[[150, 268], [178, 266], [202, 266]].map(([x, y]) => at('amb-river', x, y)),
   ...[[120, 199], [170, 199], [212, 199]].map(([x, y]) => at('amb-river', x, y)),
   ...[[82, 100], [104, 98]].map(([x, y]) => at('amb-frogs', x, y)),

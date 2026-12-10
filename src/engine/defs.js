@@ -487,6 +487,11 @@ export function defineItem(def) {
  * `unless` (story flags) hold a burst back while the flags don't allow it;
  * `bob: false` starts a bobbing thing's burst from its resting height.
  * None by default.
+ * `startle: { radius, bursts?, sound?, rest? }`: a shot or a blast within
+ * `radius` tiles sets it off once (things/emit.js): its `bursts` (as an
+ * emit's, from `at` in its frame) and `sound`, a flock bursting out of the
+ * trees. Then it rests `rest` seconds (or [min, max], default 30): it
+ * can't be startled again, and its `emit` is quiet. None by default.
  * `unseen: true` has no sheet and no model: nothing is drawn, so it's only
  * its `emit` (a sound source: a river's gurgle, birds in a canopy). False
  * by default.
@@ -494,10 +499,11 @@ export function defineItem(def) {
  *   radius?:number, height?:number, z?:number, hanging?:boolean, fixed?:boolean, health?:number,
  *   spin?:number, bob?:{height:number, period:number, roll?:number}, sway?:{amount:number, period:number},
  *   emit?:(BurstSpec & {every:number|[number,number], at?:[number,number,number], radius?:number, sound?:string, if?:string|string[], unless?:string|string[], bob?:boolean})[],
+ *   startle?:{radius:number, bursts?:(BurstSpec & {at?:[number,number,number]})[], sound?:string, rest?:number|[number,number]},
  *   explode?:{radius:number, damage:number, sound?:string}}} def
  */
 export function defineDecoration(def) {
-  const d = baseThing(def, 'decoration', { radius: 0.5, height: 1.6, fixed: false, unseen: false });
+  const d = baseThing(def, 'decoration', { radius: 0.5, height: 1.6, fixed: false, unseen: false, startle: null });
   if (d.health > 0) d.shootable = def.shootable ?? true;
   if (!d.anims.idle) d.anims.idle = normalizeAnim([0], ANIM_DEFAULTS.idle);
   return d;

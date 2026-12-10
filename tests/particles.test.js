@@ -11,6 +11,8 @@ import { Registry } from '../src/engine/registry.js';
 import { validateContent } from '../src/engine/validate.js';
 import content from '../src/content/index.js';
 import { registry, room, makeWorld, headlessRenderer, mockInput } from './helpers.js';
+import { performAttack } from '../src/engine/combat/attacks.js';
+import { radiusDamage } from '../src/engine/combat/damage.js';
 
 // Particles (PLAN.md Phase 1b T): a pool of points and discs, moved on the
 // tile grid and drawn straight into the frame.
@@ -542,4 +544,45 @@ test('the validator turns down an unseen decoration with a model, or with nothin
   const errors = validateContent(new Registry({ ...content, things: [...content.things, ...things] })).errors;
   assert.ok(errors.some((e) => e.includes('test-unseen-model') && e.includes('no model or sheet')), errors.join('\n'));
   assert.ok(errors.some((e) => e.includes('test-unseen-quiet') && e.includes('needs an emit')), errors.join('\n'));
+});
+
+/** A world with a flock (unseen; calls every 0.2 s, startled within 6 tiles) at (6.5, 3.5) in a 46-wide room. */
+function flockWorld() {
+  const dot = defineParticle({ id: 'test-dot', colors: [['gray', 10]], life: 10 });
+  const flock = defineDecoration({ id: 'test-flock', unseen: true, emit: [{ every: 0.2, sound: 'droid-pain' }], startle: { radius: 6, rest: 5, sound: 'droid-pain', bursts: [{ type: 'test-dot', count: 4, at: [0, 0, 2] }] } });
+  const reg = new Registry({ ...content, particles: [...content.particles, dot], things: [...content.things, flock] });
+  assert.deepEqual(validateContent(reg).errors.filter((e) => e.includes('test-flock')), []);
+  const wide = OPEN.map((row) => row[0] + row.slice(1, -1).padEnd(46, row[1]) + row.at(-1));
+  const w = makeWorld(room(wide, ['', ' >'], { legend: { '.': ROOM } }), { noMonsters: true, registry: reg });
+  const t = w.spawn('test-flock', 6.5, 3.5);
+  const played = [];
+  w.playSoundFrom = (id) => played.push(id);
+  return { w, t, played };
+}
+
+test('a shot near a flock sets it off once, then it rests, quiet, before it can be startled again', () => {
+  const { w, played } = flockWorld();
+  for (let k = 0; k < 30; k++) w.tick(DT, mockInput());
+  assert.ok(played.length >= 2, 'it calls while it rests in the trees');
+  played.length = 0;
+  performAttack(w, w.player, { kind: 'hitscan', damage: 1, range: 10 }, 0);
+  assert.equal(w.particles.n, 4, 'the burst');
+  assert.equal(played.length, 1, 'and its sound');
+  // A second shot while it rests: nothing, and no calls either.
+  performAttack(w, w.player, { kind: 'hitscan', damage: 1, range: 10 }, 0);
+  for (let k = 0; k < 60; k++) w.tick(DT, mockInput());
+  assert.equal(w.particles.n, 4);
+  assert.equal(played.length, 1, 'quiet while it rests');
+  // Rested, a blast sets it off again.
+  for (let k = 0; k < 5 * 60; k++) w.tick(DT, mockInput());
+  const before = w.particles.n;
+  radiusDamage(w, 8, 3.5, 2, 10, null, null);
+  assert.equal(w.particles.n - before, 4);
+});
+
+test("a punch doesn't startle a flock, nor a shot further off than its radius", () => {
+  const { w } = flockWorld();
+  performAttack(w, w.player, { kind: 'melee', damage: 1, range: 2 }, 0);
+  w.startle(20.5, 3.5);
+  assert.equal(w.particles.n, 0);
 });

@@ -55,6 +55,8 @@ export function performAttack(world, attacker, spec, angle, opts = {}) {
     return false;
   }
   if (spec.sound) world.playSoundFrom(spec.sound, attacker);
+  // (A shot startles birds near it; a punch doesn't.)
+  if (spec.kind !== 'melee') world.startle(attacker.x, attacker.y);
   let aim = opts.aim;
   if (!aim && spec.lockOn && attacker.player && world.settings.autoAim !== false) {
     const lock = lockOn(world, attacker, angle, spec.lockOn, spec.range, spec.kind === 'projectile');
