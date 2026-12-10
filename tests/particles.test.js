@@ -4,7 +4,7 @@ import { buildLevel } from '../src/engine/world/level.js';
 import { Particles, particleColors, POINT_CAP, DISC_CAP } from '../src/engine/world/particles.js';
 import { blendTable } from '../src/engine/gfx/blend.js';
 import { Palette } from '../src/engine/gfx/palette.js';
-import { defineParticle } from '../src/engine/defs.js';
+import { defineParticle, defineDecoration } from '../src/engine/defs.js';
 import { World } from '../src/engine/world/world.js';
 import { Rng } from '../src/engine/core/rng.js';
 import { Registry } from '../src/engine/registry.js';
@@ -519,4 +519,27 @@ test('the validator rejects a splash of an unknown type, or on a particle that d
   assert.match(check({ splash: { type: 'no-such' } })[0], /unknown particle type/);
   assert.match(check({ onFloor: 'bounce', splash: { type: 'spark' } })[0], /onFloor 'die'/);
   assert.match(check({ splash: { type: 'spark', count: 0 } })[0], /count/);
+});
+
+test('an unseen decoration draws nothing and is only its sounds', () => {
+  const unseen = defineDecoration({ id: 'test-unseen', unseen: true, emit: [{ every: 0.5, sound: 'droid-pain' }] });
+  const reg = new Registry({ ...content, things: [...content.things, unseen] });
+  assert.deepEqual(validateContent(reg).errors.filter((e) => e.includes('test-unseen')), []);
+  const w = makeWorld(room(OPEN, ['', ' >'], { legend: { '.': ROOM } }), { noMonsters: true, registry: reg });
+  const t = w.spawn('test-unseen', 6.5, 3.5);
+  assert.equal(t.sheet, null, 'no sprite to draw');
+  let played = 0;
+  w.playSoundFrom = () => played++;
+  for (let k = 0; k < 2 * 60; k++) w.tick(DT, mockInput());
+  assert.ok(played >= 4, `${played} sounds in 2 s`);
+});
+
+test('the validator turns down an unseen decoration with a model, or with nothing to emit', () => {
+  const things = [
+    defineDecoration({ id: 'test-unseen-model', unseen: true, model: 'log', emit: [{ every: 1, sound: 'droid-pain' }] }),
+    defineDecoration({ id: 'test-unseen-quiet', unseen: true }),
+  ];
+  const errors = validateContent(new Registry({ ...content, things: [...content.things, ...things] })).errors;
+  assert.ok(errors.some((e) => e.includes('test-unseen-model') && e.includes('no model or sheet')), errors.join('\n'));
+  assert.ok(errors.some((e) => e.includes('test-unseen-quiet') && e.includes('needs an emit')), errors.join('\n'));
 });

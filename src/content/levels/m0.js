@@ -932,9 +932,28 @@ const patrol = [
   at('rebel-trooper', 86.5, 131.5, { talk: ["Took one in the leg. I'll live."] }),
   at('rebel-trooper', 94.5, 133.5, { talk: ['There are more of them than the commander thinks.'] }),
 ];
+// The jungle's sounds (unseen sources, decor.js `amb-*`): insects all
+// over the jungle, 40 tiles apart (two to four in earshot at once, so
+// they don't fill the 18 voices); birds in the canopy round the way and
+// east of the terrace; the river at the start and the ravine's stream;
+// frogs in the swamp; drips in the undercroft; wind on the east terrace.
+// None of the outside ones within 34 tiles of the temple's rooms: sound
+// carries through stone here, so they'd be heard indoors.
+const sounds = [];
+for (let y = 110; y <= 270; y += 40) {
+  for (let x = 60 + ((y / 40) % 2) * 20; x <= 220; x += 40) sounds.push(at('amb-insects', x, y));
+}
+sounds.push(
+  ...[[176, 240], [130, 214], [204, 176], [150, 150], [70, 150], [118, 104], [200, 120], [196, 20]].map(([x, y]) => at('amb-birds', x, y)),
+  ...[[150, 268], [178, 266], [202, 266]].map(([x, y]) => at('amb-river', x, y)),
+  ...[[120, 199], [170, 199], [212, 199]].map(([x, y]) => at('amb-river', x, y)),
+  ...[[82, 100], [104, 98]].map(([x, y]) => at('amb-frogs', x, y)),
+  ...[[34, 22], [46, 40], [32, 54], [76, 30]].map(([x, y]) => at('amb-drips', x, y)),
+  at('amb-wind', 168, 30),
+);
 const list = [
   at('player', 172, 270, { angle: 90 }),
-  ...fights, ...items, ...dress, ...patrol,
+  ...fights, ...items, ...dress, ...patrol, ...sounds,
 ];
 
 export default defineLevel({

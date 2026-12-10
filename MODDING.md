@@ -667,6 +667,20 @@ steam), not on a trickle every tenth of a second. A burst with a `sound`
 and no `type` is only the sound: a machine's hum, `every` as long as the
 sound, so it runs on without a gap.
 
+A sound with nothing to see (a river's gurgle, birds in the canopy,
+drips in a cellar) comes from an **unseen** decoration: `unseen: true`,
+no `sheet` or `model`, and an `emit` of sound-only bursts. Nothing is
+drawn, and it can't be solid or shot. Mission 0's jungle is full of them
+(`amb-insects`, `amb-birds` ... in `decor.js`):
+
+```js
+defineDecoration({ id: 'amb-birds', unseen: true, fixed: true, emit: [{ every: [7, 19], sound: 'bird-whistle' }, { every: [16, 38], sound: 'bird-hoot' }] }),
+```
+
+Sound goes through walls, out to 48 tiles, so keep outdoor ones well
+away from rooms; and each plays on one of 18 voices, so a few far apart
+beat many close together.
+
 `if` and `unless` on a burst (story flags, as on triggers) hold it back
 while the flags don't allow it: the tractor beam's coupling crackles
 `unless: 'beam-off'`, and falls quiet once the switch sets the flag.

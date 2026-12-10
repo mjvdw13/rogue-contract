@@ -241,6 +241,53 @@ export default [
     id: 'field-hum',
     synth: { wave: 'sine', freq: 46, duration: 3.7, attack: 0.3, sustain: 1, release: 0.3, volume: 0.3, vibrato: { rate: 0.8, depth: 0.2 }, layers: [{ wave: 'saw', freq: 92, duration: 3.7, attack: 0.3, release: 0.3, lowpass: 250, volume: 0.1 }] },
   }),
+  // Yavin 4's jungle (Mission 0), each played by an unseen source in the
+  // level (decor.js, `amb-*`). The steady ones run on: insects chirring in
+  // the thicket (a high whine over hiss, 4 s with a slow swell in and out,
+  // the next starting 0.4 s before one ends), the river (3.34 s, DF's
+  // WATER1 on the site) and the wind on the temple's terrace (4.86 s,
+  // either half of DF's WIND1), each repeated as it ends.
+  defineSound({
+    id: 'jungle-insects',
+    synth: { wave: 'square', freq: 4300, duration: 4, attack: 0.5, sustain: 1, release: 0.5, lowpass: 6000, volume: 0.045, duty: 0.3, vibrato: { rate: 34, depth: 0.04 }, layers: [{ wave: 'noise', duration: 4, attack: 0.5, release: 0.5, highpass: 5200, volume: 0.05, noiseHold: 1 }, { wave: 'sine', freq: 3100, duration: 4, attack: 0.9, release: 0.9, volume: 0.025, vibrato: { rate: 23, depth: 0.08 } }] },
+    pitchVariance: 0.06,
+  }),
+  defineSound({
+    id: 'river-flow',
+    synth: { wave: 'noise', duration: 3.34, attack: 0.06, sustain: 1, release: 0.06, lowpass: 1100, highpass: 180, volume: 0.2, noiseHold: 2, layers: [{ wave: 'noise', duration: 3.34, attack: 0.06, release: 0.06, highpass: 2600, lowpass: 4500, volume: 0.04 }] },
+  }),
+  defineSound({
+    id: 'terrace-wind',
+    synth: { wave: 'noise', duration: 4.86, attack: 0.1, sustain: 1, release: 0.1, lowpass: [500, 900], volume: 0.16, noiseHold: 3, layers: [{ wave: 'sine', freq: 340, freqEnd: 300, duration: 4.86, attack: 1.6, release: 1.6, volume: 0.02, vibrato: { rate: 0.6, depth: 0.5 } }] },
+  }),
+  // Now and then: birds in the canopy (a rising whistle three times, a
+  // warbling trill, a low two-note hoot), frogs in the swamp, and water
+  // dripping off the roots in the undercroft, ringing in the stone.
+  defineSound({
+    id: 'bird-whistle',
+    synth: { wave: 'sine', freq: 2100, freqEnd: 3300, duration: 0.16, attack: 0.01, release: 0.1, volume: 0.22, repeat: { count: 3, interval: 0.21, decay: 0.85, pitch: 0.94 }, echo: { time: 0.18, feedback: 0.2, mix: 0.2 } },
+    pitchVariance: 0.12,
+  }),
+  defineSound({
+    id: 'bird-trill',
+    synth: { wave: 'triangle', freq: 2600, freqEnd: 2200, duration: 0.7, attack: 0.02, release: 0.25, volume: 0.16, vibrato: { rate: 26, depth: 3 }, echo: { time: 0.2, feedback: 0.25, mix: 0.25 } },
+    pitchVariance: 0.15,
+  }),
+  defineSound({
+    id: 'bird-hoot',
+    synth: { wave: 'sine', freq: 520, freqEnd: 430, duration: 0.32, attack: 0.04, release: 0.2, volume: 0.24, repeat: { count: 2, interval: 0.42, decay: 0.8, pitch: 0.86 }, echo: { time: 0.25, feedback: 0.3, mix: 0.3 } },
+    pitchVariance: 0.08,
+  }),
+  defineSound({
+    id: 'frog-croak',
+    synth: { wave: 'pulse', freq: 150, freqEnd: 120, duration: 0.13, attack: 0.01, release: 0.08, lowpass: 900, volume: 0.22, duty: 0.2, vibrato: { rate: 45, depth: 4 }, repeat: { count: 3, interval: 0.17, decay: 0.9, pitch: 1.03 } },
+    pitchVariance: 0.15,
+  }),
+  defineSound({
+    id: 'cave-drip',
+    synth: { wave: 'sine', freq: 1500, freqEnd: 700, duration: 0.07, attack: 0.001, release: 0.06, volume: 0.25, echo: { time: 0.16, feedback: 0.45, mix: 0.45 } },
+    pitchVariance: 0.25,
+  }),
   defineSound({
     id: 'door-open',
     synth: { ...hiss(0.32, 0.55), layers: [{ wave: 'saw', freq: 70, freqEnd: 130, duration: 0.28, attack: 0.01, release: 0.12, lowpass: 700, volume: 0.35, vibrato: { rate: 30, depth: 0.5 } }] },

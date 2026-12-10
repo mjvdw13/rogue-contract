@@ -307,7 +307,13 @@ export function validateContent(reg) {
         }
       }
     }
-    if (t.model) {
+    if (t.kind === 'decoration' && t.unseen !== false) {
+      // Only a sound source (or emitter): nothing to draw.
+      if (t.unseen !== true) err(`${owner}: unseen is true or false`);
+      else if (t.model || t.sheet) err(`${owner}: an unseen decoration has no model or sheet`);
+      else if (!t.emit?.length) err(`${owner}: an unseen decoration needs an emit (it would do nothing)`);
+      else if (t.solid || t.shootable) err(`${owner}: an unseen decoration can't be solid or shootable`);
+    } else if (t.model) {
       if (!reg.models.has(t.model)) err(`${owner}: unknown model "${t.model}"`);
     } else if (t.kind !== 'projectile' || t.sheet) checkSheet(owner, t.sheet); // (a projectile with no sheet flies unseen)
     checkAnims(owner, t.anims);

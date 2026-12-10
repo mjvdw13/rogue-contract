@@ -1991,8 +1991,16 @@ to work out the Yavin kit before mapping the whole flow. The design is
       ones spilling over its tiers outside. Hangings' cap 4096 to 8192
       points (6817 used).
 - [ ] Waiting on Mark: playing the rework (above). Then, from his notes:
-- [ ] Sound: the jungle's birds and insects (the engine has no looping
-      ambient sound yet).
+- [ ] Life and air (Mark, 2026-12-09: ideas 1, 5, 6 and 14):
+  - [x] Sound bed: insects in the thicket, birds now and then, the river
+        and stream, frogs in the swamp, drips in the undercroft, wind on
+        the east terrace (`unseen` decorations, only their sounds).
+  - [ ] The Great Temple on the horizon: a far model past the map's
+        edge, seen from the causeway and the terrace.
+  - [ ] Shafts of daylight inside: a light under each slit, dust drifting
+        down in its column.
+  - [ ] Birds: flocks in the canopy that burst up and fly off when a shot
+        or a blast goes off near them (engine: a startle).
 - [ ] Par by a timed route once the shape settles.
 - [ ] Characters: a Rebel trooper sheet (Mark's) for the patrol's
       stand-ins; scout troopers or stormtroopers.

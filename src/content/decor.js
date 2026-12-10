@@ -212,6 +212,15 @@ export default [
   ...['crown', 'crown-big'].map((id) => defineDecoration({ id, model: id, fixed: true, sway: { amount: 0.3, period: 4.5 } })),
   ...['canopy-a', 'canopy-b'].map((id) => defineDecoration({ id, model: id, fixed: true, sway: { amount: 0.2, period: 5.5 } })),
   ...['tree-roots', 'tree-roots-big'].map((id) => defineDecoration({ id, model: id, fixed: true })),
+  // The jungle's sounds, from unseen sources placed over Mission 0: the
+  // steady ones repeated without a gap (sounds.js), birds, frogs and drips
+  // now and then.
+  defineDecoration({ id: 'amb-insects', unseen: true, fixed: true, emit: [{ every: 3.6, sound: 'jungle-insects' }] }),
+  defineDecoration({ id: 'amb-river', unseen: true, fixed: true, emit: [{ every: 3.34, sound: 'river-flow' }] }),
+  defineDecoration({ id: 'amb-wind', unseen: true, fixed: true, emit: [{ every: 4.86, sound: 'terrace-wind' }] }),
+  defineDecoration({ id: 'amb-birds', unseen: true, fixed: true, emit: [{ every: [7, 19], sound: 'bird-whistle' }, { every: [11, 27], sound: 'bird-trill' }, { every: [16, 38], sound: 'bird-hoot' }] }),
+  defineDecoration({ id: 'amb-frogs', unseen: true, fixed: true, emit: [{ every: [2.5, 7], sound: 'frog-croak' }] }),
+  defineDecoration({ id: 'amb-drips', unseen: true, fixed: true, emit: [{ every: [0.9, 3.2], sound: 'cave-drip' }] }),
   defineDecoration({ id: 'log', model: 'log', solid: true, height: JUNGLE.log.radius * 1.85, fixed: true }),
   // Mission 0's detail: fallen leaves on the floor, stumps the survey
   // team left clearing their camp, shelf fungus on the big trunks (placed
