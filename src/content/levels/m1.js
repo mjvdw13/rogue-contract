@@ -1987,7 +1987,7 @@ list.push(
 // The market: wares on the stalls' counters, and in the droid seller's pen
 // droids' domes, parts and power units for sale.
 list.push(
-  at('droid-dome', 64.37, 61.3, { z: 1, angle: 30 }), at('crate-grey-small', 90.3, 61.37, { z: 1, angle: 8 }), at('droid-dome', 98.4, 77.63, { z: 1, angle: 200 }),
+  at('droid-dome', 64.37, 61.3, { z: 1, angle: 30 }), at('crate-grey-small', 90.3, 61.37, { z: 1, angle: 8 }),
   at('power-unit', 99.5, 58.01, { angle: 0 }), at('scrap', 101.99, 59.6, { angle: 270 }), at('junk-heap', 98.6, 61.4, { angle: 15 }),
   at('droid-dome', 97.6, 60.3, { angle: 120 }), at('droid-dome', 100.4, 62.5, { angle: 290 }), at('canister-rust', 101.2, 61.2),
   at('crate-grey-small', 97.3, 62.8, { angle: 20 }), at('droid-dome', 97.3, 62.8, { z: 0.6, angle: 75 }),
