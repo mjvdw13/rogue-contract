@@ -237,7 +237,7 @@ export default defineLevel({
     '       x x',
     '          T',
     '',
-    '',
+    '        ɖ',
     '                                     p',
     '',
     '',

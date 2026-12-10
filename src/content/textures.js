@@ -222,6 +222,9 @@ export default [
   defineTexture({ id: 'yavin-water', src: 'assets/custom/textures/yavin-water.png', fullbright: false, scroll: [0.4, 0], wade: WATER(0.5) }),
   ...JUNGLE.map((id) => defineTexture({ id, src: `assets/textures/${id}.png`, fullbright: false })),
   defineTexture({ id: 'leaves-fence', src: 'assets/textures/leaves.png', fence: true, fullbright: false }),
+  // The 3D dewback's skins (models/dewback.js), cut from Mark's sheet by
+  // assets/custom/dewback/skins.py.
+  ...['side', 'front', 'back'].map((v) => defineTexture({ id: `dewback-${v}`, src: `assets/custom/dewback/skin-${v}.png`, fullbright: false })),
   defineTexture({ id: 'sky-yavin', src: 'assets/custom/textures/sky-yavin.png', sky: true }),
   defineTexture({ id: 'sky-space', src: 'assets/custom/textures/sky-space.png', sky: true }),
   defineTexture({ id: 'sky-night', src: 'assets/textures/sky-night.png', sky: true }),

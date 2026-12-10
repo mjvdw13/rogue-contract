@@ -1160,6 +1160,19 @@ These need Mark to try something, or to decide. Don't start them without him.
   every 4 s), and where it stands: it's only placed once so far, and the stable
   and the patrol want more. Place one with `at('dewback', x, y, { angle })`.
 
+- **The dewback in 3D** (`?map=sandbox`, in the canyon at (8.5, 24.5);
+  2026-12-09): a try at the dewback as a model (`models/dewback.js`, the
+  `dewback-model` decoration), shaped after Mark's sheet (the body's
+  outline read off the side view, its widths off the front) and wearing it:
+  `assets/custom/dewback/skins.py` cuts the side, front and back views into
+  skins, and each face takes the one it looks most toward, projected straight
+  on. 2.1 tall to the horn and 4.5 long like the sprite, 372 faces (the
+  budget is 400). It stands still (a model can't move its head and tail
+  as the sprite does), and collides as its outline. To see: whether it
+  reads as the sheet's dewback from all round, how the top of the back
+  looks (the side view's top edge drawn across it), and whether it should
+  replace the sprite in m1 (the cantina's trough, the stable, the street).
+
 ## Next up
 
 In this order unless Mark says otherwise.
