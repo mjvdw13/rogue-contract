@@ -1187,9 +1187,13 @@ These need Mark to try something, or to decide. Don't start them without him.
   over 6.5 s, bending; the snout moves at most 4 texels, the tail's tip
   7, the feet stay planted. To see: whether it reads as the sheet's
   dewback from all round, how the top of the back looks (the side view's
-  top edge drawn across it), whether the idle is too much or too little,
-  and whether it should replace the sprite in m1 (the cantina's trough,
-  the stable, the street).
+  top edge drawn across it), and whether the idle is too much or too
+  little. It has a shadow like the landspeeder's (2026-12-09), and it
+  replaces the sprite in m1: the stable's two nose to nose at the feed
+  trough (turned 14 and 11 degrees in toward it), the main street's by the
+  north wall at (44.6, 64.8) with its head turned 16 degrees out into the
+  street, and the cantina nook's at the trough, 13 degrees in toward it.
+  To judge: the angles and spots, the shadow's size and darkness.
 
 ## Next up
 

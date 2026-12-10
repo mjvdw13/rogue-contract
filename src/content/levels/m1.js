@@ -102,9 +102,9 @@ town.door(58, 54, 'E', { h: 10, wall: 'adobe-rose', floorZ: 3.5 });
 // roof the suns fall through in stripes, dim and dusty under the slats.
 // Four stalls along the back wall behind plank rails, each 7 wide, the posts
 // in line with the rails, a ring and a water trough in each. The patrol's
-// spare dewbacks stand out in the aisle in the middle (their sprites are 6
-// wide, so in a stall they cut through the rails), nose to nose at a feed
-// trough (a halved drum), tied to the middle post. The third stall is being
+// spare dewbacks stand out in the aisle in the middle (4.5 long, too big
+// for a stall), nose to nose at a feed trough (a halved drum), tied to the
+// middle post, each turned a little in toward it, not square to the house. The third stall is being
 // mucked out by the stable hand; the fourth holds the patrol's saddles on a
 // rack, feed canisters and an Imperial supply crate.
 const STABLE = { x0: 22, y0: 31, x1: 50, y1: 44 };
@@ -116,13 +116,12 @@ town.slats(STABLE.x0, STABLE.y0, STABLE.x1, STABLE.y1 - 1, { z: 4.5 });
 const STALL_RAILS = [29, 36, 43];
 // (The rails are 6 long, placed by their middle.)
 for (const x of STALL_RAILS) list.push(at('stall-rails', x, STABLE.y0 + 3), at('stable-post', x, STABLE.y1 - 0.5));
-// The rings and troughs, and the dewbacks a sprite's half-width (3) or more
-// clear of the rails and posts. (Things against the back wall are lit as
+// The rings and troughs, and the dewbacks clear of the rails and posts. (Things against the back wall are lit as
 // under the slats: the light at the wall's foot is darker.)
 const UNDER = 128;
 town.fixture('hitching-ring', 27.5, STABLE.y0, 'S', { z: 1.3 }).fixture('hitching-ring', 30.5, STABLE.y0, 'S', { z: 1.3 });
 list.push(
-  at('dewback', 32.5, 41, { angle: 0 }), at('dewback', 39.5, 41, { angle: 180 }), at('feed-trough', 36, 40.9),
+  at('dewback-model', 32.5, 41, { angle: 14 }), at('dewback-model', 39.6, 41.2, { angle: 169 }), at('feed-trough', 36, 40.9),
   at('water-trough', 25, 31.55, { lit: UNDER }), at('water-trough', 33, 31.55, { lit: UNDER }), at('water-trough', 39.5, 31.55, { lit: UNDER }),
   // The third stall, being mucked out.
   at('villager-man', 39.2, 35.6, { angle: 200, wander: 0 }), at('litter', 40.6, 34.4, { angle: 60 }), at('oil-small', 38.2, 33.6, { angle: 130 }),
@@ -1951,7 +1950,8 @@ list.push(
   at('crate-rust-long', 48.3, 63.5, { angle: 3 }), at('crate-grey-small', 48.1, 63.45, { z: 0.7, angle: 350 }), at('barrel-rust', 49.6, 64.2),
   at('cargo-pod', 22.3, 78.5, { angle: 176 }), at('canister', 23.45, 78.6),
   at('vaporator', 34.2, 80.4),
-  at('dewback', 44.5, 64.5, { angle: 180 }),
+  // A dewback by the north wall, its head turned out into the street.
+  at('dewback-model', 44.6, 64.8, { angle: 196 }),
   // An X-34 landspeeder left in the middle of the square's quiet south-east
   // corner, out of the way, nose north-west at about 40 degrees to the walls
   // (Mark: near 45, but not exactly).
@@ -2135,11 +2135,12 @@ list.push(
 // The cantina's front, after Mark's stills (2026-10-30, 2026-10-31): the
 // white dome pod in front of the cut corner, three Jawas against the wall
 // in front of the smaller door, and in the nook against N a dewback at a
-// stone trough along N's wall, and a drum.
+// stone trough along N's wall (its head turned in toward the trough's end),
+// and a drum.
 list.push(
   at('dome-pod', 87.6, 81.6, { angle: 60 }),
   at('jawa', 97.3, 81.15, { angle: 80, calm: { wander: 0 } }), at('jawa', 98.05, 81.15, { angle: 95, calm: { wander: 0 } }), at('jawa', 98.8, 81.15, { angle: 100, calm: { wander: 0 } }),
-  at('dewback', 99.8, 77.4, { angle: 90 }), at('water-trough', 101.5, 77.6, { angle: 90 }), at('barrel-grey', 96.6, 79.2),
+  at('dewback-model', 99.8, 77.5, { angle: 77 }), at('water-trough', 101.5, 77.6, { angle: 90 }), at('barrel-grey', 96.6, 79.2),
 );
 
 // The cantina's people. Bossk drinking at the bar and Boba Fett watching
