@@ -48,6 +48,16 @@ These need Mark to try something, or to decide. Don't start them without him.
   sound right and how loud (0.45; the quietest stroke is half the
   loudest), and whether wading should slow you down (it doesn't).
 
+- **Yavin 4's wildlife** (`?map=m0`, 2026-12-09). Two original
+  critters, generated stand-ins: scurriers (round, big-eared, a long bare
+  tail) on the sandbar, at the trail's bend and by the camp's stores;
+  lizards (olive, rust spots, a long tail) basking on the apron, the
+  forecourt and the east terrace. Within 4 tiles (scurrier) or 5 (lizard)
+  they bolt with a scuttle or a squeak, run 10 or 11 tiles off, then settle
+  and potter about there. Not solid, can't be shot. To judge: their size
+  (drawn at 0.75: a 30 cm scurrier, a 50 cm lizard), whether you notice
+  them in the undergrowth, how near before they run, how many and where.
+
 - **Yavin 4's sound, horizon and birds** (`?map=m0`, 2026-12-09).
   A sound bed from unseen sources: insects all over the jungle, bird
   calls, the river and the ravine's stream (DF's WATER1 on the site),

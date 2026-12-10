@@ -70,6 +70,8 @@ export function initNpc(world, t) {
   t.stuck = 0;
   t.lastLine = null;
   t.scared = false;
+  t.spooked = false; // running from the player for now (`shy`), not for good
+  t.calm = 0;
 }
 
 function idle(world, t) {
@@ -160,9 +162,26 @@ function startFlee(t) {
   if (!t.setAnim('flee', false)) t.setAnim('walk', false);
 }
 
-/** Stand still, cowering, until the player comes near again. */
-function cower(t) {
+/**
+ * Stand still, cowering, until the player comes near again. A shy one that
+ * was only startled settles where it stopped instead: it strolls round its
+ * new spot, and won't bolt again for a moment (so a cornered one doesn't
+ * twitch between running and stopping).
+ */
+function cower(world, t) {
+  if (t.spooked && !t.scared) {
+    t.spooked = false;
+    t.calm = 1.5;
+    t.area = wanderArea(world, t);
+    return idle(world, t);
+  }
   t.setAnim('idle', false);
+}
+
+/** A shy friendly bolts when the player comes within `shy` tiles. */
+function startled(world, t) {
+  const p = world.player;
+  return t.def.shy > 0 && t.calm <= 0 && p && !p.player?.dead && t.distanceTo(p) < t.def.shy;
 }
 
 /**
@@ -172,7 +191,7 @@ function cower(t) {
  */
 function flee(world, t, dt) {
   const p = world.player;
-  if (p.player?.dead || t.distanceTo(p) >= (t.def.fleeDistance ?? 20)) return cower(t);
+  if (p.player?.dead || t.distanceTo(p) >= (t.def.fleeDistance ?? 20)) return cower(world, t);
   let a;
   if (t.stuck > 0) {
     t.stuck -= dt;
@@ -183,7 +202,7 @@ function flee(world, t, dt) {
     const n = nav.next(t.x, t.y, reach, true);
     if (n) a = Math.atan2(n.y - t.y, n.x - t.x);
     else if (nav.distanceAt(Math.floor(t.x), Math.floor(t.y), reach) === UNREACHABLE) a = p.angleTo(t);
-    else return cower(t);
+    else return cower(world, t);
   }
   if (!t.setAnim('flee', false)) t.setAnim('walk', false);
   const ca = Math.cos(a);
@@ -207,6 +226,7 @@ export function npcThink(world, t, dt) {
   });
   if (t.dead) return;
   t.reactCooldown = Math.max(0, t.reactCooldown - dt);
+  t.calm = Math.max(0, t.calm - dt);
   if (world.playerBumped === t) {
     world.playerBumped = null;
     if (npcReact(world, t)) return;
@@ -220,6 +240,13 @@ export function npcThink(world, t, dt) {
       else idle(world, t);
     }
     return;
+  }
+
+  if (t.state !== 'flee' && t.state !== 'pain' && startled(world, t)) {
+    t.spooked = true;
+    t.stuck = 0;
+    world.playSoundFrom(t.def.sounds?.startle, t);
+    startFlee(t);
   }
 
   switch (t.state) {

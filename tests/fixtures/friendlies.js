@@ -109,4 +109,20 @@ export default [
     bubble: 'bubble-heart',
     sounds: { react: 'npc-yay' },
   }),
+
+  // A shy little critter: no glyph, placed by type in tests.
+  defineNpc({
+    id: 'skitter',
+    name: 'SKITTER',
+    sheet: S(),
+    solid: false,
+    radius: 0.2,
+    height: 0.3,
+    wander: 2,
+    speed: 1,
+    shy: 3,
+    fleeSpeed: 6,
+    fleeDistance: 7,
+    anims: { idle: [0], walk: [1, 2] },
+  }),
 ];

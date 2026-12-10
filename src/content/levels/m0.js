@@ -952,9 +952,20 @@ sounds.push(
   ...[[34, 22], [46, 40], [32, 54], [76, 30]].map(([x, y]) => at('amb-drips', x, y)),
   at('amb-wind', 168, 30),
 );
+// Wildlife that darts off as you come near (npcs/wildlife.js): scurriers
+// where there's water or food, lizards basking on the temple's warm stone.
+const wildlife = [
+  // The sandbar and the trail: scurriers at the water's edge and the bend.
+  at('scurrier', 164.5, 266.5, { angle: 200 }), at('scurrier', 180.5, 268.5, { angle: 30 }), at('scurrier', 168, 232, { angle: 120 }),
+  // The camp: after the survey team's stores.
+  at('scurrier', 160, 173, { angle: 0 }), at('scurrier', 197, 180, { angle: 150 }),
+  // The apron, the forecourt and the east terrace: lizards on the stone.
+  at('lizard', 60, 140, { angle: 60 }), at('lizard', 134, 80, { angle: 300 }), at('lizard', 150, 74, { angle: 200 }),
+  at('lizard', 180, 36, { angle: 90 }),
+];
 const list = [
   at('player', 172, 270, { angle: 90 }),
-  ...fights, ...items, ...dress, ...patrol, ...sounds,
+  ...fights, ...items, ...dress, ...patrol, ...sounds, ...wildlife,
 ];
 
 // Past the map, the jungle goes on over hills: the thicket rising from

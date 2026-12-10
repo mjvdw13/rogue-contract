@@ -216,6 +216,13 @@ running animation (else `walk`), `death` its fall (it lies there; without
 one it vanishes), and `sounds.pain` and `sounds.death` its cries. Killing
 one doesn't count as a kill. Knockback uses `mass` as for monsters.
 
+**Wildlife.** A friendly with `shy` (tiles, default 0: never) bolts when
+you come within that distance: it plays `sounds.startle` and runs as a
+frightened one does, until `fleeDistance` away or cornered. Then it settles
+where it stopped and strolls round there; it won't bolt again for 1.5 s.
+`shy` must be less than `fleeDistance`. Small critters are best `solid:
+false` with no `health`, so you walk over them and your aim ignores them.
+
 **Pushing.** Walk into a friendly or a calm monster and keep walking, and
 after `pushDelay` seconds (0.3) they give way: they turn to face you and
 step back on their `walk`, slowed to the pace, at `pushSpeed` (1.2 tiles a

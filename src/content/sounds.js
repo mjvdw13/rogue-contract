@@ -283,6 +283,22 @@ export default [
     synth: { wave: 'pulse', freq: 150, freqEnd: 120, duration: 0.13, attack: 0.01, release: 0.08, lowpass: 900, volume: 0.22, duty: 0.2, vibrato: { rate: 45, depth: 4 }, repeat: { count: 3, interval: 0.17, decay: 0.9, pitch: 1.03 } },
     pitchVariance: 0.15,
   }),
+  // Wildlife bolting from you (npcs/wildlife.js): a lizard's scuttle through
+  // the litter (quick soft pats of noise), and the same under a scurrier's
+  // two squeaks.
+  defineSound({
+    id: 'critter-scuttle',
+    synth: { wave: 'noise', duration: 0.03, attack: 0.003, release: 0.025, lowpass: 2600, highpass: 500, volume: 0.16, noiseHold: 2, repeat: { count: 7, interval: 0.04, decay: 0.85, pitch: 1 } },
+    pitchVariance: 0.1,
+  }),
+  defineSound({
+    id: 'critter-squeak',
+    synth: {
+      wave: 'noise', duration: 0.03, attack: 0.003, release: 0.025, lowpass: 2600, highpass: 500, volume: 0.16, noiseHold: 2, repeat: { count: 7, interval: 0.04, decay: 0.85, pitch: 1 },
+      layers: [{ wave: 'sine', freq: 3400, freqEnd: 4200, duration: 0.05, attack: 0.004, release: 0.03, volume: 0.1, repeat: { count: 2, interval: 0.08, decay: 0.8, pitch: 1.08 } }],
+    },
+    pitchVariance: 0.12,
+  }),
   // A flock flushed by a shot: a clatter of wings (fast soft thumps of
   // noise) under alarmed shrieks.
   defineSound({

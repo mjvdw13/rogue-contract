@@ -162,6 +162,39 @@ test('a shot villager flinches, then runs from the player round the corner, and 
   assert.equal(said(w, 'TOWNSWOMAN').length, 0, 'she has nothing to say');
 });
 
+test('a shy critter bolts when the player comes near, then settles where it stopped', () => {
+  const level = { ...lane, things: undefined, list: [{ type: 'player', x: 1.5, y: 2.5, angle: 0 }, { type: 'skitter', x: 6.5, y: 2.5 }] };
+  const w = world(level, { noMonsters: true });
+  const critter = npc(w, 'skitter');
+  run(w, mockInput(), 2);
+  assert.notEqual(critter.state, 'flee', 'it ignores the player far off');
+  const input = mockInput();
+  input.hold('forward');
+  let bolted = false;
+  run(w, input, 1.5, () => (bolted ||= critter.state === 'flee'));
+  input.release('forward');
+  assert.ok(bolted, 'it bolts as the player walks up');
+  run(w, input, 4);
+  assert.ok(critter.distanceTo(w.player) >= critter.def.shy, 'it ran off');
+  assert.notEqual(critter.state, 'flee', 'and settled');
+  const here = w.map.index(Math.floor(critter.x), Math.floor(critter.y));
+  assert.ok(critter.area.has(here), 'its new spot is where it strolls now');
+  assert.ok(!critter.shootable && !critter.solid, 'not solid and not shootable');
+});
+
+test('the validator checks a shy friendly', () => {
+  const S = { src: 'assets/sprites/monsters/officer.png', frameWidth: 64, frameHeight: 64 };
+  const bad = [
+    defineNpc({ id: 'bad-shy', name: 'BAD', sheet: S, anims: { idle: [0] }, shy: -1 }),
+    defineNpc({ id: 'bad-far', name: 'BAD', sheet: S, anims: { idle: [0] }, shy: 8, fleeDistance: 8 }),
+  ];
+  const { errors } = validateContent(new Registry({ ...content, things: [...content.things, ...bad] }));
+  assert.deepEqual(errors.filter((e) => e.includes('bad-')), [
+    'npc "bad-shy": shy must be a number of tiles, 0 or more',
+    'npc "bad-far": shy (8) must be less than fleeDistance (8), or it never stops running',
+  ]);
+});
+
 test('the player locks on to a villager as to a monster, and can kill one', () => {
   const w = world(hall, { noMonsters: true });
   const villager = w.spawn('villager-man', 7.5, 2.9, Math.PI);

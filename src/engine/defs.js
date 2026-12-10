@@ -432,12 +432,14 @@ export function defineMonster(def) {
  * they flee the player at `fleeSpeed` for good, until `fleeDistance` tiles
  * away, and say nothing more. They die with `death`, crying out with
  * `sounds.pain` and `sounds.death`; `flee` is their running animation (else
- * `walk`).
+ * `walk`). A `shy` one (wildlife) bolts when the player comes within `shy`
+ * tiles, with `sounds.startle`, runs until `fleeDistance` away (or
+ * cornered), then settles and strolls round where it stopped.
  * @param {{id:string, name:string, glyph?:string, sheet:SheetSpec,
  *   anims:{idle:AnimSpec, walk?:AnimSpec, react?:AnimSpec, pain?:AnimSpec, flee?:AnimSpec, death?:AnimSpec},
  *   lines?:LinesSpec, wander?:number, speed?:number, idleTime?:[number,number], reactTime?:number,
  *   reactCooldown?:number, bubble?:string, health?:number, mass?:number, fleeSpeed?:number, fleeDistance?:number,
- *   sounds?:{react?:string, pain?:string, death?:string}, hooks?:{onReact?:Function, onPain?:Function, onDeath?:Function}}} def
+ *   shy?:number, sounds?:{react?:string, pain?:string, death?:string, startle?:string}, hooks?:{onReact?:Function, onPain?:Function, onDeath?:Function}}} def
  */
 export function defineNpc(def) {
   const n = baseThing(def, 'npc', {
@@ -453,6 +455,7 @@ export function defineNpc(def) {
     lines: [],
     fleeSpeed: 6,
     fleeDistance: 20,
+    shy: 0,
   });
   if (n.health > 0) n.shootable = def.shootable ?? true;
   return n;

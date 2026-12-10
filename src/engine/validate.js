@@ -391,6 +391,8 @@ export function validateContent(reg) {
       if (!(typeof t.health === 'number' && t.health >= 0)) err(`${owner}: health must be a number, 0 or more`);
       if (!(t.fleeSpeed > 0)) err(`${owner}: fleeSpeed must be above 0`);
       if (!(t.fleeDistance > 0)) err(`${owner}: fleeDistance must be above 0`);
+      if (!(typeof t.shy === 'number' && t.shy >= 0)) err(`${owner}: shy must be a number of tiles, 0 or more`);
+      else if (t.shy > 0 && t.shy >= t.fleeDistance) err(`${owner}: shy (${t.shy}) must be less than fleeDistance (${t.fleeDistance}), or it never stops running`);
       if (t.health > 0 && !t.anims.death) warn(`${owner}: can be hurt but has no "death" animation (it vanishes when killed)`);
     }
     if (t.kind === 'decoration' && typeof t.fixed !== 'boolean') err(`${owner}: fixed must be true or false`);
