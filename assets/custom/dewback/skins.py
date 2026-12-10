@@ -40,6 +40,17 @@ OUTLINE = 3
 # The palette mutes the hide's green; push it back up a little.
 SATURATION = 1.2
 
+# The side view's eye (at 116, 710 on the sheet) sits high on the head, so
+# on the model it lands on the slope up to the top of the head. It's moved
+# down DROP px, with its brow: the rows from TOP to the eye's middle stretch
+# (the forehead fills out above it) and the cheek below squeezes up to
+# BOTTOM, across COLUMNS (fading out over FADE px each side).
+EYE = 712
+DROP = 14
+TOP, BOTTOM = 660, 752
+COLUMNS = (92, 138)
+FADE = 12
+
 
 def skin(rgb, alpha, box, size):
     x0, y0, x1, y1 = box
@@ -53,9 +64,28 @@ def skin(rgb, alpha, box, size):
     return Image.fromarray(filled.astype(np.uint8)).resize(size, Image.LANCZOS)
 
 
+def lower_eye(rgb):
+    """Moves the side view's eye down: each pixel in the warp takes the
+    colour `shift` rows above it, `shift` rising from 0 at TOP to DROP at the
+    eye's new row and falling back to 0 at BOTTOM."""
+    out = rgb.copy()
+    mid = EYE + DROP
+    x0, x1 = COLUMNS
+    for x in range(x0 - FADE, x1 + FADE):
+        wx = min(1, (x - x0 + FADE) / FADE, (x1 + FADE - x) / FADE)
+        for y in range(TOP, BOTTOM):
+            shift = DROP * wx * ((y - TOP) / (mid - TOP) if y < mid else (BOTTOM - y) / (BOTTOM - mid))
+            sy = y - shift
+            k = int(np.floor(sy))
+            f = sy - k
+            out[y, x] = rgb[k, x] * (1 - f) + rgb[k + 1, x] * f
+    return out
+
+
 def main():
     rgb = load(SOURCE)
     alpha, fg = key(rgb, BACKDROP)
+    fg = lower_eye(fg)
     for name, (box, size) in SKINS.items():
         out = HERE / f'skin-{name}.png'
         skin(fg, alpha, box, size).save(out)

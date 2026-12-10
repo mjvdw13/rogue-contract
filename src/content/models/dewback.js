@@ -37,14 +37,17 @@ const mean = (pts) => pts.reduce((s, p) => [s[0] + p[0] / pts.length, s[1] + p[1
  * A face wound away from `inside`, skinned with the view it looks most
  * toward: the front or back if it faces mostly along x, else the side
  * (the top of the back takes the side view's top edge: the fur, the
- * saddle's leather).
+ * saddle's leather). `sideOnly` gives it the side view whichever way it
+ * faces: the legs, which are thin, so their front and back are drawn in
+ * the painted leg's own colours (the front and back views have only a
+ * sliver of leg where they'd land).
  */
-function skin(pts, inside) {
+function skin(pts, inside, sideOnly = false) {
   let n = cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]));
   const c = sub(mean(pts), inside);
   if (n[0] * c[0] + n[1] * c[1] + n[2] * c[2] < 0) n = n.map((k) => -k);
   const along = Math.abs(n[0]) > 1.5 * Math.max(Math.abs(n[1]), Math.abs(n[2]));
-  const view = along ? (n[0] > 0 ? VIEWS.front : VIEWS.back) : VIEWS.side;
+  const view = along && !sideOnly ? (n[0] > 0 ? VIEWS.front : VIEWS.back) : VIEWS.side;
   const [x0, y0, x1, y1] = view.box;
   const uv = pts.map((p) => {
     const [px, py] = view.at(p);
@@ -59,19 +62,19 @@ function skin(pts, inside) {
  * point inside the solid between ring i and i + 1. `caps` closes the
  * first and last rings.
  */
-function rings(list, axis, caps = true) {
+function rings(list, axis, caps = true, sideOnly = false) {
   for (let i = 0; i + 1 < list.length; i++) {
     const [a, b] = [list[i], list[i + 1]];
     const inside = axis(i);
     for (let k = 0; k < a.length; k++) {
       const j = (k + 1) % a.length;
-      skin([a[k], a[j], b[j]], inside);
-      skin([a[k], b[j], b[k]], inside);
+      skin([a[k], a[j], b[j]], inside, sideOnly);
+      skin([a[k], b[j], b[k]], inside, sideOnly);
     }
   }
   if (caps) {
-    skin(list[0], axis(0));
-    skin(list[list.length - 1], axis(list.length - 2));
+    skin(list[0], axis(0), sideOnly);
+    skin(list[list.length - 1], axis(list.length - 2), sideOnly);
   }
 }
 
@@ -105,12 +108,15 @@ function section([x, top, bot, w]) {
 rings(BODY.map(section), (i) => [(BODY[i][0] + BODY[i + 1][0]) / 2, 0, (BODY[i][1] + BODY[i][2] + BODY[i + 1][1] + BODY[i + 1][2]) / 4]);
 
 // ---------------------------------------------------------------- the legs
-/** A ring of `sides` points of radius `r` round `p`, square to `dir`. */
+/**
+ * A ring of `sides` points of radius `r` round `p`, square to `dir`. Its
+ * first point is always toward +x (as near as square to `dir` allows), so
+ * the rings along a limb line up and its sides don't twist.
+ */
 function ring(p, dir, r, sides) {
   const len = Math.hypot(...dir);
   const d = dir.map((k) => k / len);
-  const ref = Math.abs(d[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
-  let u = cross(d, ref);
+  let u = [1 - d[0] * d[0], -d[0] * d[1], -d[0] * d[2]];
   const ul = Math.hypot(...u);
   u = u.map((k) => k / ul);
   const v = cross(d, u);
@@ -120,44 +126,71 @@ function ring(p, dir, r, sides) {
   });
 }
 
-/** A tapered limb through `joints` ([point, radius] each), closed at its end. */
+/** A tapered limb through `joints` ([point, radius] each), open at both ends (its foot's pad hides the lower). */
 function limb(joints, sides = 6) {
   const list = joints.map(([p], i) => {
     const next = joints[Math.min(i + 1, joints.length - 1)][0];
     const prev = joints[Math.max(i - 1, 0)][0];
     return ring(p, sub(next, prev), joints[i][1], sides);
   });
-  rings(list, (i) => mean([joints[i][0], joints[i + 1][0]]), false);
-  skin(list[list.length - 1], mean([joints[joints.length - 2][0], joints[joints.length - 1][0]]));
+  rings(list, (i) => mean([joints[i][0], joints[i + 1][0]]), false, true);
 }
 
 /** A six-faced block from its four bottom and four top corners, in order round. */
-function block(lo, hi) {
+function block(lo, hi, sideOnly = false) {
   const inside = mean([...lo, ...hi]);
-  skin(hi, inside);
-  skin(lo, inside);
+  skin(hi, inside, sideOnly);
+  skin(lo, inside, sideOnly);
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4;
-    skin([lo[i], lo[j], hi[j], hi[i]], inside);
+    skin([lo[i], lo[j], hi[j], hi[i]], inside, sideOnly);
   }
 }
 
-/** A foot: a low wedge from the heel to the splayed toes, flat on the ground. */
-function foot(heel, toes, y, wHeel, wToes) {
-  block(
-    [[heel, y - wHeel, 0], [toes, y - wToes, 0], [toes, y + wToes, 0], [heel, y + wHeel, 0]],
-    [[heel, y - wHeel * 0.8, 0.16], [toes, y - wToes * 0.6, 0.06], [toes, y + wToes * 0.6, 0.06], [heel, y + wHeel * 0.8, 0.16]],
-  );
+/**
+ * A foot under the ankle at (x, y): a low six-sided pad and three slim
+ * toes splaying forward from it, `reach` long (the middle one; the
+ * outer two 0.8 of it, 30 degrees out), each a ridge sloping down to a
+ * claw on the ground. The pad's top wears the painted toes laid flat (the
+ * side view's rows under the ankle, read across the foot as well as along
+ * it), so it isn't one colour stretched across; the toes, too slim to show
+ * it, wear the side view.
+ */
+function foot(x, y, reach) {
+  const c = [x + 0.06, y, 0];
+  const lo = ring(c, [0, 0, 1], 0.13, 6);
+  const hi = ring([c[0], y, 0.12], [0, 0, 1], 0.08, 6);
+  const inside = [c[0], y, 0.05];
+  for (let k = 0; k < 6; k++) {
+    const j = (k + 1) % 6;
+    skin([lo[k], lo[j], hi[j], hi[k]], inside, true);
+  }
+  // The top: the side view's foot (rows 800 to 826), its middle under the
+  // pad's middle, across y as along x.
+  const [x0, y0, x1, y1] = VIEWS.side.box;
+  const uv = hi.map(([px, py]) => [(313.5 - PX * px - x0) / (x1 - x0), (814 + PX * (py - y) - y0) / (y1 - y0)]);
+  m.face(hi, { tex: VIEWS.side.tex, uv }, inside);
+  for (const [turn, len] of [[-0.52, 0.8], [0, 1], [0.52, 0.8]]) {
+    const d = [Math.cos(turn), Math.sin(turn)];
+    const at = (along, side, z) => [c[0] + d[0] * along - d[1] * side, y + d[1] * along + d[0] * side, z];
+    const root = 0.04;
+    const tip = at(root + reach * len, 0, 0.015);
+    const ridge = at(root, 0, 0.1);
+    const under = at(root + reach * len * 0.3, 0, 0.005);
+    skin([at(root, -0.055, 0), ridge, tip], under, true);
+    skin([ridge, at(root, 0.055, 0), tip], under, true);
+  }
 }
 
-// The legs sprawl, elbows and knees out, as a lizard's: the front pair
-// under the shoulders (the side view's toes reach x 1.35), the hind pair
-// under the hips, the thighs thick.
+// The legs sprawl, elbows and knees out, as a lizard's, but stand upright
+// seen from the side, each over its painted leg on the side view (so it
+// wears it): the front pair at x 0.8 (the sheet's x 222), the hind pair at
+// -0.58 (x 380), their feet's toes forward to the painted toes.
 for (const s of [-1, 1]) {
-  limb([[[0.95, s * 0.36, 0.95], 0.24], [[1.06, s * 0.66, 0.4], 0.17], [[1.0, s * 0.64, 0.1], 0.12]]);
-  foot(0.88, 1.36, s * 0.66, 0.13, 0.18);
-  limb([[[-0.5, s * 0.36, 0.95], 0.32], [[-0.38, s * 0.68, 0.44], 0.2], [[-0.6, s * 0.64, 0.1], 0.13]]);
-  foot(-0.8, -0.12, s * 0.66, 0.14, 0.18);
+  limb([[[0.8, s * 0.34, 0.95], 0.22], [[0.8, s * 0.62, 0.52], 0.17], [[0.8, s * 0.62, 0.1], 0.14]]);
+  foot(0.8, s * 0.62, 0.44);
+  limb([[[-0.56, s * 0.34, 0.95], 0.3], [[-0.56, s * 0.66, 0.5], 0.2], [[-0.58, s * 0.64, 0.1], 0.13]]);
+  foot(-0.58, s * 0.64, 0.3);
 }
 
 // ---------------------------------------------------------------- the saddle
