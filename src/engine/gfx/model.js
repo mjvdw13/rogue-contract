@@ -55,6 +55,41 @@ export class Model {
         nz,
       };
     });
+    /**
+     * Its idle motions (defs.js defineModel `idle`), ready for the renderer:
+     * the pivot, the unit axis, the swing in radians, the swell, the period
+     * and phase, and a weight per vertex. `idleReach` is the furthest any
+     * vertex can be drawn from its place, to widen the culling by.
+     */
+    this.idle = null;
+    this.idleReach = 0;
+    if (def.idle?.length) {
+      this.idle = def.idle.map((mo) => {
+        const [ax, ay, az] = mo.axis ?? [0, 0, 1];
+        const al = Math.hypot(ax, ay, az) || 1;
+        return {
+          pivot: Float64Array.from(mo.pivot),
+          axis: Float64Array.from([ax / al, ay / al, az / al]),
+          swing: ((mo.degrees ?? 0) * Math.PI) / 180,
+          swell: Float64Array.from(mo.swell ?? [0, 0, 0]),
+          period: mo.period,
+          phase: mo.phase ?? 0,
+          weights: Float32Array.from(mo.weights),
+        };
+      });
+      // (Each vertex moves at most its weight times its distance from the
+      // pivot times the swing plus the swell; the motions add up.)
+      for (let i = 0; i < n; i++) {
+        let reach = 0;
+        for (const mo of this.idle) {
+          const w = mo.weights[i];
+          if (!w) continue;
+          const d = Math.hypot(def.vertices[i][0] - mo.pivot[0], def.vertices[i][1] - mo.pivot[1], def.vertices[i][2] - mo.pivot[2]);
+          reach += Math.abs(w) * d * (Math.abs(mo.swing) + Math.max(...mo.swell.map(Math.abs)));
+        }
+        if (reach > this.idleReach) this.idleReach = reach;
+      }
+    }
     this.lines = (def.lines ?? []).map((l) => Float32Array.from(l));
     /** How far the lines reach from the origin (model units), for the collision grid. */
     this.linesReach = 0;

@@ -201,8 +201,18 @@ export function defineTexture(def) {
  *
  * `lines` ([x0, y0, x1, y1] in model space) are optional wall segments for
  * collision; without them a solid model collides as its thing's cylinder.
+ *
+ * `idle` (optional) gives it some life: a list of motions, each a slow sine
+ * over `period` seconds (from `phase`, 0 to 1, of the way through it).
+ * One turns its vertices `degrees` either way about `axis` ([x, y, z],
+ * default up) through `pivot`, and swells them by `swell` ([x, y, z],
+ * fractions) from the pivot, each vertex by its `weights` entry (one per
+ * vertex, 0 still to 1 the whole motion: a ramp bends a tail). Motions add
+ * up. Drawn only: collision stays as built. Small swings: a weight below 1
+ * moves a vertex part of the way along the full swing's straight line.
  * @param {{id:string, vertices:number[][], faces:{v:number[], color?:any[], tex?:string,
- *   uv?:number[][], uvw?:number[][], glow?:boolean, flat?:boolean, twoSided?:boolean, mirror?:boolean}[], lines?:number[][]}} def
+ *   uv?:number[][], uvw?:number[][], glow?:boolean, flat?:boolean, twoSided?:boolean, mirror?:boolean}[], lines?:number[][],
+ *   idle?:{pivot:number[], axis?:number[], degrees?:number, swell?:number[], period:number, phase?:number, weights:number[]}[]}} def
  */
 export function defineModel(def) {
   requireId(def, 'Model');

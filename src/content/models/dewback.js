@@ -223,6 +223,28 @@ for (const s of [-1, 1]) {
   rings([end(-0.44), end(0.44)], () => c);
 }
 
+// ---------------------------------------------------------------- the idle
+// A little life, drawn only. The slower the bigger the motion, and no two
+// periods in step, so it never quite repeats.
+/** 0 below a, 1 above b, smooth between. */
+const ramp = (v, a, b) => {
+  const k = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
+// It breathes: the body (not its legs) swells 2.5% across and 2% up from
+// its middle every 3.6 s, the saddle riding up and down on it, less toward
+// the head and the tail.
+m.idle({ pivot: [0.2, 0, 0.9], swell: [0, 0.025, 0.02], period: 3.6 }, ([x, , z]) => ramp(z, 0.6, 0.9) * ramp(x, -1.5, -0.8) * (1 - ramp(x, 1.2, 1.7)));
+// The head looks about, 7 degrees either way over 9 s, and nods 3 degrees
+// out of step with it, from the neck (the head's weight ramps in from the
+// shoulders, x 1.0, to 1.6, so the neck bends; not the front feet's toes,
+// which reach that far forward on the ground).
+m.idle({ pivot: [1.2, 0, 1.0], degrees: 7, period: 9 }, ([x, , z]) => ramp(x, 1.0, 1.6) * ramp(z, 0.2, 0.35));
+m.idle({ pivot: [1.2, 0, 1.0], axis: [0, 1, 0], degrees: 3, period: 5.3, phase: 0.3 }, ([x, , z]) => ramp(x, 1.0, 1.6) * ramp(z, 0.2, 0.35));
+// The tail swishes 8 degrees either way over 6.5 s, bending: its weight
+// grows from the haunches (x -0.8) to the tip.
+m.idle({ pivot: [-0.8, 0, 0.8], degrees: 8, period: 6.5, phase: 0.6 }, ([x]) => (x < -0.8 ? ((-0.8 - x) / 1.47) ** 1.3 : 0));
+
 // It collides as its outline, nose to tail along x.
 m.outlineLines([[2.24, 0], [1.4, -0.5], [0.9, -0.82], [-0.85, -0.82], [-1.5, -0.3], [-2.27, 0], [-1.5, 0.3], [-0.85, 0.82], [0.9, 0.82], [1.4, 0.5]]);
 

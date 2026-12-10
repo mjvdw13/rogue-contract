@@ -493,3 +493,56 @@ test('the validator checks a decoration\'s bob', () => {
   const { errors } = validateContent(new Registry({ ...content, things: [...content.things, bad] }));
   assert.deepEqual(errors.filter((e) => e.includes('bad-bob')), ['decoration "bad-bob": "bob" needs a "height" of 0 or more, a "period" above 0 (seconds) and a "roll" of 0 or more (degrees)']);
 });
+
+/** The square with an idle: its top two corners lean 20 degrees sideways (about x, through its foot), every 4 s. */
+const idleSquare = () =>
+  new Model(
+    defineModel({
+      id: 'idle-square',
+      vertices: [[0, -0.5, 0], [0, -0.5, 1], [0, 0.5, 1], [0, 0.5, 0]],
+      faces: [{ v: [0, 1, 2, 3], color: ['steel', 0.8] }],
+      idle: [{ pivot: [0, 0, 0], axis: [1, 0, 0], degrees: 20, period: 4, weights: [0, 1, 1, 0] }],
+    }),
+    palette,
+    () => 0,
+  );
+
+test('an idle model moves the vertices it weights, and leaves the rest where they were built', () => {
+  const model = idleSquare();
+  const empty = frame(open, []);
+  const still = frame(open, [thing(square(), 5.5, 2.5)]);
+  const start = frame(open, [thing(model, 5.5, 2.5, { idleT: 0 })]);
+  const turned = frame(open, [thing(model, 5.5, 2.5, { idleT: 1 })]);
+  const edge = (fb, z) => {
+    const y = rowAt(z, 4);
+    for (let x = 0; x < view.W; x++) if (fb[at(x, y)] !== empty[at(x, y)]) return x;
+    return -1;
+  };
+  assert.deepEqual(start, still, 'at the start of its swing it is as built');
+  assert.ok(Math.abs(edge(turned, 0.05) - edge(still, 0.05)) <= 1, 'its foot stays');
+  assert.ok(Math.abs(edge(turned, 0.6) - edge(still, 0.6)) > 4, 'its top leans');
+});
+
+test('an idle decoration runs at its own point in its motions, and its place stays put', () => {
+  const w = makeWorld(arena, { noMonsters: true, registry: gameReg });
+  w.assets = { sheetFor: () => null, modelFor: () => idleSquare() };
+  const a = w.spawn('test-prop-fixed', 3.5, 3.5);
+  const b = w.spawn('test-prop-fixed', 7.5, 6.5);
+  w.tick(1 / 30, mockInput());
+  const a0 = a.idleT;
+  for (let i = 0; i < 30; i++) w.tick(1 / 30, mockInput());
+  assert.ok(Math.abs(a.idleT - a0 - 1) < 1e-6, 'its clock runs with the world');
+  assert.notEqual(a.idleT.toFixed(3), b.idleT.toFixed(3), 'two of them are not in step');
+  assert.equal(a.x, 3.5);
+});
+
+test('the validator checks a model\'s idle', () => {
+  const bad = defineModel({
+    id: 'bad-idle',
+    vertices: [[0, 0, 0], [1, 0, 0], [0, 0, 1]],
+    faces: [{ v: [0, 1, 2], color: ['steel', 0.5] }],
+    idle: [{ pivot: [0, 0, 0], degrees: 5, period: 2, weights: [0, 1] }],
+  });
+  const { errors } = validateContent(new Registry({ ...content, models: [...content.models, bad] }));
+  assert.deepEqual(errors.filter((e) => e.includes('bad-idle')), ['model "bad-idle": idle motion 0 needs "weights", one 0 to 1 per vertex (3)']);
+});

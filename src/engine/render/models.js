@@ -21,6 +21,14 @@ const MIRROR_STEEP = 9;
 const MIRROR_MAX = 12;
 /** 4 x 4 ordered dither thresholds, centred on 0, for grime faces' fractional levels (as columns.js). */
 const DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16 - 0.5);
+/** Idle motions a model may have (more are left out). */
+const MAX_IDLE = 8;
+/**
+ * A frame's idle motions, IDLE_N numbers each: the pivot (3), the full
+ * swing's rotation as a matrix (9), the swell now (3).
+ */
+const IDLE_N = 15;
+const IDLE = new Float64Array(MAX_IDLE * IDLE_N);
 
 // Scratch space: per-vertex camera space, and the clipped polygon.
 let camD = new Float64Array(256);
@@ -77,8 +85,10 @@ export function drawModels(view, things, map, textures, fb, fbW, colormaps, skip
     const model = t.model;
     if (!model || t === skip || t.removed || t.hidden) continue;
     const s = t.def?.scale ?? 1;
-    // Cull on the bounding cylinder (widened by a sway's lean).
-    const r = model.radius * s + Math.abs(t.swayX ?? 0) + Math.abs(t.swayY ?? 0);
+    // Cull on the bounding cylinder (widened by a sway's lean and the idle's reach).
+    // (A cloth, world/hangings.js, isn't a Model and has none.)
+    const reach = model.idleReach > 0 ? model.idleReach * s : 0;
+    const r = model.radius * s + Math.abs(t.swayX ?? 0) + Math.abs(t.swayY ?? 0) + reach;
     const cdx = t.x - px;
     const cdy = t.y - py;
     const cDepth = invDet * (-planeY * cdx + planeX * cdy);
@@ -103,8 +113,8 @@ export function drawModels(view, things, map, textures, fb, fbW, colormaps, skip
     if (!t.bobRoll && model.zMax !== undefined) {
       const z0 = (t.z ?? 0) + model.zMin * s;
       const bz = t.bobZ ?? 0;
-      const a = z0 + (bz > 0 ? 0 : bz) - camZ;
-      const b = z0 + (model.zMax - model.zMin) * s + (bz > 0 ? bz : 0) - camZ;
+      const a = z0 + (bz > 0 ? 0 : bz) - reach - camZ;
+      const b = z0 + (model.zMax - model.zMin) * s + (bz > 0 ? bz : 0) + reach - camZ;
       yLo = Math.floor(horizon - (b * fy) / (b > 0 ? dMin : dMax)) - 1;
       yHi = Math.ceil(horizon - (a * fy) / (a < 0 ? dMin : dMax)) + 2;
     }
@@ -158,11 +168,66 @@ export function drawModels(view, things, map, textures, fb, fbW, colormaps, skip
     const swx = t.swayX ?? 0;
     const swy = t.swayY ?? 0;
     const swk = (swx !== 0 || swy !== 0) && model.zMax > 0 ? 1 / (model.zMax * s) : 0;
+    // (An idle model, `idle`: each motion's full swing now, as a rotation
+    // about its pivot, and its swell now. A vertex moves its weight of the
+    // way from where it was built to where those put it.)
+    const idle = model.idle;
+    const ni = idle ? (idle.length < MAX_IDLE ? idle.length : MAX_IDLE) : 0;
+    const it = t.idleT ?? 0;
+    for (let k = 0; k < ni; k++) {
+      const mo = idle[k];
+      const sw = Math.sin((it / mo.period + mo.phase) * 6.283185307179586);
+      const th = mo.swing * sw;
+      const co = Math.cos(th);
+      const si = Math.sin(th);
+      const ux = mo.axis[0];
+      const uy = mo.axis[1];
+      const uz = mo.axis[2];
+      const q = 1 - co;
+      const o = k * IDLE_N;
+      IDLE[o] = mo.pivot[0];
+      IDLE[o + 1] = mo.pivot[1];
+      IDLE[o + 2] = mo.pivot[2];
+      IDLE[o + 3] = co + ux * ux * q;
+      IDLE[o + 4] = ux * uy * q - uz * si;
+      IDLE[o + 5] = ux * uz * q + uy * si;
+      IDLE[o + 6] = uy * ux * q + uz * si;
+      IDLE[o + 7] = co + uy * uy * q;
+      IDLE[o + 8] = uy * uz * q - ux * si;
+      IDLE[o + 9] = uz * ux * q - uy * si;
+      IDLE[o + 10] = uz * uy * q + ux * si;
+      IDLE[o + 11] = co + uz * uz * q;
+      IDLE[o + 12] = mo.swell[0] * sw;
+      IDLE[o + 13] = mo.swell[1] * sw;
+      IDLE[o + 14] = mo.swell[2] * sw;
+    }
     const vs = model.verts;
     for (let i = 0; i < nv; i++) {
-      const mx = vs[i * 3] * s;
-      const my0 = vs[i * 3 + 1] * s;
-      const mz0 = vs[i * 3 + 2] * s;
+      let vx = vs[i * 3];
+      let vy = vs[i * 3 + 1];
+      let vz = vs[i * 3 + 2];
+      if (ni !== 0) {
+        let ox = 0;
+        let oy = 0;
+        let oz = 0;
+        for (let k = 0; k < ni; k++) {
+          const w = idle[k].weights[i];
+          if (w === 0) continue;
+          const o = k * IDLE_N;
+          const dx = vx - IDLE[o];
+          const dy = vy - IDLE[o + 1];
+          const dz = vz - IDLE[o + 2];
+          ox += w * (IDLE[o + 3] * dx + IDLE[o + 4] * dy + IDLE[o + 5] * dz - dx + IDLE[o + 12] * dx);
+          oy += w * (IDLE[o + 6] * dx + IDLE[o + 7] * dy + IDLE[o + 8] * dz - dy + IDLE[o + 13] * dy);
+          oz += w * (IDLE[o + 9] * dx + IDLE[o + 10] * dy + IDLE[o + 11] * dz - dz + IDLE[o + 14] * dz);
+        }
+        vx += ox;
+        vy += oy;
+        vz += oz;
+      }
+      const mx = vx * s;
+      const my0 = vy * s;
+      const mz0 = vz * s;
       const my = my0 * rc - mz0 * rs;
       let wx = t.x + mx * c - my * sn;
       let wy = t.y + mx * sn + my * c;
@@ -203,6 +268,25 @@ export function drawModels(view, things, map, textures, fb, fbW, colormaps, skip
       let nx = f.nx * c - f.ny * sn;
       let ny = f.nx * sn + f.ny * c;
       let nz = f.nz;
+      if (ni !== 0) {
+        // (Moving, it faces the way its corners are drawn: Newell's normal.)
+        nx = 0;
+        ny = 0;
+        nz = 0;
+        for (let i = 0; i < m; i++) {
+          const a = idx[i];
+          const b = idx[i + 1 < m ? i + 1 : 0];
+          nx += (worldY[a] - worldY[b]) * (worldZ[a] + worldZ[b]);
+          ny += (worldZ[a] - worldZ[b]) * (worldX[a] + worldX[b]);
+          nz += (worldX[a] - worldX[b]) * (worldY[a] + worldY[b]);
+        }
+        const nl = Math.hypot(nx, ny, nz);
+        if (nl > 0) {
+          nx /= nl;
+          ny /= nl;
+          nz /= nl;
+        }
+      }
       const v0 = idx[0];
       const facing = nx * (px - worldX[v0]) + ny * (py - worldY[v0]) + nz * (camZ - worldZ[v0]);
       if (facing <= 0) {

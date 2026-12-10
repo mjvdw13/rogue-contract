@@ -550,6 +550,18 @@ defineDecoration({ id: 'reactor-ring', model: 'reactor-ring', spin: 0.5 }) // ra
 - **Building in code:** `ModelBuilder` in `src/content/models/lib/build.js`
   makes boxes, prisms, lofts (tapered prisms) and cylinders along any axis,
   winds their faces, and projects textures upright at the walls' scale.
+- **Idle:** `idle` on a model gives it a little life, drawn only (it
+  collides as built). Each motion is a slow sine over `period` seconds
+  (from `phase`, 0 to 1): it turns the model's vertices `degrees` either
+  way about `axis` ([x, y, z], default up) through `pivot`, and swells them
+  by `swell` ([x, y, z] fractions) from the pivot, each vertex by its
+  weight (0 still, 1 the whole motion). A ramp of weights bends a part (a
+  tail swishing), 1 across a part and 0 elsewhere turns it whole (a head),
+  a swell breathes. Up to 8 motions, which add up; keep them small (45
+  degrees at most). Each thing runs at its own point in them. In code,
+  `m.idle({ pivot, axis, degrees, swell, period, phase }, (p) => weight)`
+  on the `ModelBuilder` works out the weights from each vertex's place
+  when the model's built (the `dewback`: breath, head and tail).
 - **From Blender:** export OBJ (Y up, -Z forward) with materials, then
   `node tools/import-model.mjs ship.obj --glow Lights`. A material whose
   texture file is named after a game texture uses it; others use their

@@ -1180,11 +1180,16 @@ These need Mark to try something, or to decide. Don't start them without him.
   `assets/custom/dewback/skins.py` cuts the side, front and back views into
   skins, and each face takes the one it looks most toward, projected straight
   on. 2.1 tall to the horn and 4.5 long like the sprite, 372 faces (the
-  budget is 400). It stands still (a model can't move its head and tail
-  as the sprite does), and collides as its outline. To see: whether it
-  reads as the sheet's dewback from all round, how the top of the back
-  looks (the side view's top edge drawn across it), and whether it should
-  replace the sprite in m1 (the cantina's trough, the stable, the street).
+  budget is 400). It collides as its outline. It idles (models' new
+  `idle`, MODDING.md): it breathes (the body swells 2.5% every 3.6 s,
+  the saddle riding on it), the head looks about 7 degrees either way
+  over 9 s and nods 3 degrees out of step, and the tail swishes 8 degrees
+  over 6.5 s, bending; the snout moves at most 4 texels, the tail's tip
+  7, the feet stay planted. To see: whether it reads as the sheet's
+  dewback from all round, how the top of the back looks (the side view's
+  top edge drawn across it), whether the idle is too much or too little,
+  and whether it should replace the sprite in m1 (the cantina's trough,
+  the stable, the street).
 
 ## Next up
 

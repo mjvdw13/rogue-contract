@@ -173,6 +173,28 @@ export function validateContent(reg) {
       if (!f.tex) err(`${owner}: face ${k} is a mirror, so it needs a "tex" for its shape`);
       else if (pts.some((p) => Math.abs(p[2] - pts[0][2]) > 1e-6) || !(up > 0)) err(`${owner}: face ${k} is a mirror, so it must lie level, facing up (a puddle)`);
     });
+    if (m.idle !== undefined) {
+      const vec = (v) => Array.isArray(v) && v.length === 3 && v.every((k) => typeof k === 'number' && Number.isFinite(k));
+      if (!Array.isArray(m.idle)) err(`${owner}: "idle" is a list of motions`);
+      else {
+        if (m.idle.length > 8) err(`${owner}: "idle" has ${m.idle.length} motions; 8 at most`);
+        m.idle.forEach((mo, k) => {
+          const at = `${owner}: idle motion ${k}`;
+          if (!mo || typeof mo !== 'object') return err(`${at} is an object`);
+          const known = ['pivot', 'axis', 'degrees', 'swell', 'period', 'phase', 'weights'];
+          for (const key of Object.keys(mo)) if (!known.includes(key)) err(`${at}: unknown field "${key}" (it takes ${known.join(', ')})`);
+          if (!vec(mo.pivot)) err(`${at} needs a "pivot" [x, y, z]`);
+          if (mo.axis !== undefined && !(vec(mo.axis) && Math.hypot(...mo.axis) > 0)) err(`${at}: "axis" is a direction [x, y, z], not all 0`);
+          if (mo.degrees !== undefined && !(typeof mo.degrees === 'number' && mo.degrees >= 0 && mo.degrees <= 45)) err(`${at}: "degrees" is 0 to 45 (a small swing either way)`);
+          if (mo.swell !== undefined && !(vec(mo.swell) && mo.swell.every((v) => Math.abs(v) <= 0.5))) err(`${at}: "swell" is [x, y, z] fractions, each 0.5 at most either way`);
+          if (!(mo.period > 0)) err(`${at} needs a "period" above 0 (seconds)`);
+          if (mo.phase !== undefined && !(mo.phase >= 0 && mo.phase <= 1)) err(`${at}: "phase" is 0 to 1`);
+          if (!(Array.isArray(mo.weights) && mo.weights.length === m.vertices.length && mo.weights.every((w) => w >= 0 && w <= 1))) {
+            err(`${at} needs "weights", one 0 to 1 per vertex (${m.vertices.length})`);
+          }
+        });
+      }
+    }
     if (m.faces.length > MODEL_BUDGET) warn(`${owner}: ${m.faces.length} faces is over the budget of ${MODEL_BUDGET}`);
   }
 

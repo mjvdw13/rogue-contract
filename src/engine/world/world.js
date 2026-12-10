@@ -104,6 +104,19 @@ function bobAt(t, time) {
 }
 
 /**
+ * The time a model's idle motions (defs.js defineModel `idle`) are drawn at:
+ * the world's, plus up to a minute of its own (from where it was put), so
+ * two of them don't breathe and turn together.
+ */
+function idleAt(t, time) {
+  if (t.idlePhase === undefined) {
+    const k = Math.sin(t.x * 39.3468 + t.y * 11.135) * 24634.6345;
+    t.idlePhase = (k - Math.floor(k)) * 60;
+  }
+  return time + t.idlePhase;
+}
+
+/**
  * How far a swaying decoration (`sway: { amount, period }`) leans at its
  * top at `time`, as t.swayX and t.swayY (units): a swing of `amount`
  * either way over `period` seconds, along the level's wind (east with
@@ -1058,6 +1071,7 @@ export class World {
           if (t.def.spin) t.angle += t.def.spin * dt;
           if (t.def.bob) t.bobZ = bobAt(t, this.time);
           if (t.def.sway) swayAt(t, this.time, this.weather);
+          if (t.model?.idle) t.idleT = idleAt(t, this.time);
           applyMomentum(this, t, dt);
           this.fall(t, dt);
           t.stepAnim(dt);

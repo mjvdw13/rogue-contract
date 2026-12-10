@@ -149,8 +149,25 @@ export class ModelBuilder {
     return this;
   }
 
+  /**
+   * An idle motion (defs.js defineModel `idle`), its weights from `weight`
+   * ([x, y, z] => 0 to 1) at each vertex, worked out when it's built (so
+   * call it after the faces).
+   */
+  idle(motion, weight) {
+    (this._idle ??= []).push({ motion, weight });
+    return this;
+  }
+
   build() {
-    return defineModel({ id: this.id, vertices: this.vertices, faces: this.faces, lines: this.lines });
+    const def = { id: this.id, vertices: this.vertices, faces: this.faces, lines: this.lines };
+    if (this._idle) {
+      def.idle = this._idle.map(({ motion, weight }) => ({
+        ...motion,
+        weights: this.vertices.map((p) => +Math.min(1, Math.max(0, weight(p))).toFixed(3)),
+      }));
+    }
+    return defineModel(def);
   }
 }
 
