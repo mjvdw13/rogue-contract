@@ -497,18 +497,9 @@ p.pool(88, 100, 10, SUN - 24);
 p.rect(24, 72, 184, 88, (x, y, old) => (old.ceilZ === TSKY && !old.wall ? { ...old, light: SUN } : old));
 p.rect(152, 50, 180, 72, (x, y, old) => (old.ceilZ === TSKY && !old.wall ? { ...old, light: SUN } : old));
 p.light(152, 10, 182, 50, SUN + 16);
-// Daylight through slits high in the gallery's and the hall's south wall
-// (y 64), just under their ceilings (10 and 24): the slit glowing on the
-// wall, a pool of light under it, and dust turning in the beam from the
-// slit down (lit by the pool's light, so the beam reads as where the dust
-// is lit).
-const slit = (x, top, poolY, radius, light) => {
-  placed.push(at('light-slit', x + 0.5, 63.98, { z: top - 1.8, angle: 0 }));
-  for (let z = TERRACE; z < top - 2; z += 5) placed.push(at('shaft-dust', x + 0.5, poolY, { z }));
-  lamps.push({ x: x + 0.5, y: poolY, radius, light, glint: false });
-};
-for (let x = 108; x < 140; x += 8) slit(x, 10, 62.5, 3, 64);
-for (let x = 64; x < 100; x += 8) slit(x, 24, 61.5, 4, 56); // (between the columns)
+// The slits' light along the gallery and the hall's south side.
+for (let x = 108; x < 140; x += 8) lamps.push({ x: x + 0.5, y: 62.5, radius: 3, light: 48, glint: false });
+for (let x = 58; x < 104; x += 10) lamps.push({ x: x + 0.5, y: 61.5, radius: 4, light: 40, glint: false });
 // The Imperials' work lamps on stands, along their cable.
 // (Two more along their path from the camp to the shrine, to show the way.)
 const WORK = [[156, 159], [145, 154], [146, 60], [132, 60], [118, 60], [100, 52], [76, 52], [54, 54], [44, 40], [36, 22], [60, 30], [84, 30], [100, 30], [112, 30], [126, 38], [120, 16], [140, 41]];

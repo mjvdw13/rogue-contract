@@ -634,23 +634,6 @@ export default [
     wind: 0.5,
     cap: 80,
   }),
-  // Dust turning slowly in the daylight through the old temple's slits
-  // (Mission 0, an unseen emitter under each): lit by the light where it
-  // hangs, not by itself, so it shows in the beam's pool and fades out of
-  // it; sinking at 0.01 units a second, no wind indoors.
-  defineParticle({
-    id: 'shaft-dust',
-    colors: [{ ramp: 'beige', from: 2, to: 5 }, { ramp: 'beige', from: 5, to: 2 }],
-    life: [5, 8],
-    size: 0.015,
-    maxPx: 1,
-    blend: 'add',
-    fade: true,
-    gravity: 0.008,
-    drag: 0.8,
-    onFloor: 'die',
-    cap: 300,
-  }),
   // Birds bursting out of the jungle at a shot (Mission 0's flocks, a
   // decoration's `startle`): specks flying out under the canopy, climbing
   // slowly, their wings flashing pale and dark as they beat, gone into

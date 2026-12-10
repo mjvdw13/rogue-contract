@@ -238,15 +238,6 @@ export default [
   }),
   defineDecoration({ id: 'amb-frogs', unseen: true, fixed: true, emit: [{ every: [2.5, 7], sound: 'frog-croak' }] }),
   defineDecoration({ id: 'amb-drips', unseen: true, fixed: true, emit: [{ every: [0.9, 3.2], sound: 'cave-drip' }] }),
-  // Daylight into the old temple: a slit high in a wall, and the dust in
-  // its beam (an unseen emitter on the floor under it; the level's light
-  // source is the beam's pool).
-  defineDecoration({ id: 'light-slit', model: 'light-slit', fixed: true }),
-  defineDecoration({ id: 'shaft-dust', unseen: true, fixed: true, emit: [
-    { type: 'shaft-dust', count: 1, every: [0.15, 0.3], at: [0, 0, 0.6], radius: 0.9, speed: [0, 0.05] },
-    { type: 'shaft-dust', count: 1, every: [0.15, 0.3], at: [0, 0, 2.2], radius: 0.9, speed: [0, 0.05] },
-    { type: 'shaft-dust', count: 1, every: [0.2, 0.4], at: [0, 0, 4], radius: 0.8, speed: [0, 0.05] },
-  ] }),
   defineDecoration({ id: 'log', model: 'log', solid: true, height: JUNGLE.log.radius * 1.85, fixed: true }),
   // Mission 0's detail: fallen leaves on the floor, stumps the survey
   // team left clearing their camp, shelf fungus on the big trunks (placed
