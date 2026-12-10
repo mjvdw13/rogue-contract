@@ -4,11 +4,12 @@
  * render/backdrop.js), so the skyline has depth: layer behind layer, fading
  * into the haze. It's scenery only; nothing stands on it or hits it.
  *
- * A level gives `backdrop: { x, y, cell, w, h, heights, tex, bands?, light?,
- * moon?, far? }`: the grid's corner (x, y) in tiles, its size in cells of
- * `cell` tiles, and the heights at its (w + 1) x (h + 1) corners, row by
- * row. Its faces take `tex`, or a band's texture by height (`bands` as for
- * walls). It's lit by `light` (moonlight), shaded by its slope against the
+ * A level gives `backdrop: { x, y, cell, w, h, heights, tex, bands?, areas?,
+ * light?, moon?, far? }`: the grid's corner (x, y) in tiles, its size in
+ * cells of `cell` tiles, and the heights at its (w + 1) x (h + 1) corners,
+ * row by row. Its faces take `tex`, or a band's texture by height (`bands`
+ * as for walls); inside one of its `areas` ({ x, y, w, h } in tiles, the
+ * last listed on top) they take that area's `tex` and `bands` instead. It's lit by `light` (moonlight), shaded by its slope against the
  * `moon` direction, and drawn out to `far` tiles.
  */
 /** The size (in cells) of the blocks whose highest point is kept. */
@@ -28,7 +29,22 @@ export class Backdrop {
     this.heights = Float32Array.from(def.heights);
     this.far = def.far ?? 256;
     this.tex = slot(def.tex);
-    this.bands = (def.bands ?? []).map((b) => ({ from: b.from ?? -Infinity, to: b.to ?? Infinity, tex: slot(b.tex) }));
+    const bands = (list) => (list ?? []).map((b) => ({ from: b.from ?? -Infinity, to: b.to ?? Infinity, tex: slot(b.tex) }));
+    this.bands = bands(def.bands);
+    // Areas with their own texture (a temple standing in the jungle): each
+    // cell keeps the last area over it (1 on), 0 for none.
+    this.areas = (def.areas ?? []).map((a) => ({ tex: slot(a.tex), bands: bands(a.bands) }));
+    this.areaOf = null;
+    if (this.areas.length) {
+      this.areaOf = new Uint8Array(this.w * this.h);
+      (def.areas ?? []).forEach((a, k) => {
+        const i0 = Math.max(0, Math.floor((a.x - this.x0) / this.cell));
+        const j0 = Math.max(0, Math.floor((a.y - this.y0) / this.cell));
+        const i1 = Math.min(this.w, Math.ceil((a.x + a.w - this.x0) / this.cell));
+        const j1 = Math.min(this.h, Math.ceil((a.y + a.h - this.y0) / this.cell));
+        for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) this.areaOf[j * this.w + i] = k + 1;
+      });
+    }
     // The light at each corner: brighter where the slope faces the moon.
     const [mx, my, mz] = def.moon ?? [-0.45, -0.55, 0.7];
     const ml = Math.hypot(mx, my, mz);
@@ -116,10 +132,19 @@ export class Backdrop {
     return this.facesX[(j < 0 ? 0 : j > this.h ? this.h : j) * (this.w + 1) + (i < 0 ? 0 : i > this.w ? this.w : i)] ? y : x;
   }
 
-  /** The texture for faces at height z. */
-  texAt(z) {
-    for (const b of this.bands) if (z >= b.from && z < b.to) return b.tex;
-    return this.tex;
+  /** The area (1 on) whose cell (x, y) is in, or 0 for none. */
+  areaAt(x, y) {
+    if (!this.areaOf) return 0;
+    const i = Math.floor((x - this.x0) / this.cell);
+    const j = Math.floor((y - this.y0) / this.cell);
+    return i < 0 || j < 0 || i >= this.w || j >= this.h ? 0 : this.areaOf[j * this.w + i];
+  }
+
+  /** The texture for faces at height z, in area `area` (areaAt; 0: the backdrop's own). */
+  texAt(z, area = 0) {
+    const a = area ? this.areas[area - 1] : this;
+    for (const b of a.bands) if (z >= b.from && z < b.to) return b.tex;
+    return a.tex;
   }
 }
 
@@ -132,5 +157,14 @@ export function checkBackdrop(def) {
   if (!def.tex) errors.push('backdrop needs a "tex"');
   const n = (def.w + 1) * (def.h + 1);
   if (!def.heights || def.heights.length !== n) errors.push(`backdrop needs ${n} "heights" ((w + 1) x (h + 1) corners), has ${def.heights?.length ?? 0}`);
+  if (def.areas !== undefined) {
+    if (!Array.isArray(def.areas) || def.areas.length > 255) errors.push('backdrop "areas" is a list of at most 255 { x, y, w, h, tex }');
+    else {
+      def.areas.forEach((a, k) => {
+        if (!a || ['x', 'y', 'w', 'h'].some((q) => typeof a[q] !== 'number') || !(a.w > 0 && a.h > 0)) errors.push(`backdrop area ${k}: needs numbers x, y and w, h above 0 (tiles)`);
+        else if (!a.tex) errors.push(`backdrop area ${k}: needs a "tex"`);
+      });
+    }
+  }
   return errors;
 }

@@ -113,3 +113,27 @@ test('seen from a cave, the backdrop over its rock doesn\'t cover the way out', 
   for (let i = 0; i < plain.length; i++) if (plain[i] !== over[i]) changed++;
   assert.equal(changed, 0, `the sky through the mouth is the sky (${changed} pixels covered)`);
 });
+
+test("an area of the backdrop takes its own texture, and its own bands, over the backdrop's", () => {
+  const def = { ...ramp(), bands: [{ from: 5, tex: 'b' }], areas: [{ x: 0, y: -1, w: 1, h: 2, tex: 'c', bands: [{ to: 1, tex: 'd' }] }] };
+  const ids = ['a', 'b', 'c', 'd'];
+  const bd = new Backdrop({ ...def, tex: 'a' }, (id) => ids.indexOf(id));
+  // Outside the area: the backdrop's own texture, and its band higher up.
+  assert.equal(bd.areaAt(-1.5, 0.5), 0);
+  assert.equal(bd.texAt(2, bd.areaAt(-1.5, 0.5)), 0);
+  assert.equal(bd.texAt(6, bd.areaAt(-1.5, 0.5)), 1);
+  // Inside it: its texture, and its own band low down.
+  const a = bd.areaAt(0.5, 0.5);
+  assert.equal(a, 1);
+  assert.equal(bd.texAt(6, a), 2);
+  assert.equal(bd.texAt(0.5, a), 3);
+  // Past its edge (x 1 on) and off the grid, none.
+  assert.equal(bd.areaAt(1.5, 0.5), 0);
+  assert.equal(bd.areaAt(9, 9), 0);
+});
+
+test('a bad backdrop area is a level error', () => {
+  assert.ok(checkBackdrop({ ...ramp(), areas: [{ x: 0, y: 0, w: 0, h: 1, tex: 'a' }] }).some((e) => e.includes('area 0')));
+  assert.ok(checkBackdrop({ ...ramp(), areas: [{ x: 0, y: 0, w: 1, h: 1 }] }).some((e) => e.includes('"tex"')));
+  assert.deepEqual(checkBackdrop({ ...ramp(), areas: [{ x: 0, y: 0, w: 1, h: 1, tex: 'a' }] }), []);
+});

@@ -1995,8 +1995,9 @@ to work out the Yavin kit before mapping the whole flow. The design is
   - [x] Sound bed: insects in the thicket, birds now and then, the river
         and stream, frogs in the swamp, drips in the undercroft, wind on
         the east terrace (`unseen` decorations, only their sounds).
-  - [ ] The Great Temple on the horizon: a far model past the map's
-        edge, seen from the causeway and the terrace.
+  - [x] The Alliance's temple on the horizon: stepped tiers in the
+        backdrop east of the east terrace, grey stone (backdrop `areas`;
+        models aren't drawn past the first wall).
   - [ ] Shafts of daylight inside: a light under each slit, dust drifting
         down in its column.
   - [ ] Birds: flocks in the canopy that burst up and fly off when a shot
@@ -2006,8 +2007,8 @@ to work out the Yavin kit before mapping the whole flow. The design is
       stand-ins; scout troopers or stormtroopers.
 - [ ] Models: speeder bikes at the trail's bend, a walkable fallen
       trunk, prefab shelters (the camp's are blocks), a sensor tripod,
-      the cutting rig, Massassi carvings, rubble, the Great Temple on
-      the horizon. The relay is Mission 3's sensor mast and dish.
+      the cutting rig, Massassi carvings, rubble. The relay is Mission
+      3's sensor mast and dish.
 - [ ] Textures: the temple's inside (darker, carved, from the DF pack),
       the waterfall (scrolling down a wall), the swamp's black water.
 - [ ] Light and air: mist on the river and swamp, shafts of daylight

@@ -1147,6 +1147,15 @@ the north-west, high up), and drawn out to `far` tiles (256). Keep it low
 over the playable area: it's drawn behind the level's walls, so a peak in
 the middle of a canyon would show above the canyon's rims.
 
+`areas` gives parts of it their own texture: each `{ x, y, w, h, tex,
+bands? }` (tiles, the last listed on top) covers the cells inside it, and
+their faces take its `tex` (or its `bands` by height) instead of the
+backdrop's. Mission 0 raises a stepped temple of grey stone in its
+jungle this way, far off over the canopy: its tiers are heights in the
+grid, and an area over them makes them stone. (A model can't stand in
+for something that far off: models are only drawn up to the first wall
+in each column, and the backdrop is behind every wall.)
+
 `canyonBackdrop(p, { rim, tex, light })` (`src/content/levels/lib/backdrop.js`)
 makes one for a painted level: low over its open sky, starting at the
 canyon's rim (`rim(x, y, floor)` gives its height) and climbing away in

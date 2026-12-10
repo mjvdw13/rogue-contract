@@ -74,11 +74,12 @@ export function drawBackdropColumn(view, bd, textures, colormaps, fb, sky, fbW, 
         const lv = fixed >= 0 ? fixed : view.levelF(bd.lightAt(wx, wy), t) - (hazeOn ? t * view.fog : 0);
         const hz = hazeOn && fixed < 0 ? view.hazeF(t) : 0;
         const u = (bd.faceU(wx, wy) * TPU) | 0;
+        const area = bd.areaAt(wx, wy);
         const zStep = t / fy;
         let z = camZ - (top + 0.5 - horizon) * zStep;
         for (let y = top, o = top * fbW + x; y < ybuf; y++, o += fbW, z -= zStep) {
           if (!sky[o]) continue;
-          const tex = textures[bd.texAt(z)];
+          const tex = textures[bd.texAt(z, area)];
           const th = tex.h;
           const tw = tex.w;
           let v = ((-z * TPU) | 0) % th;

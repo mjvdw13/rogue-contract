@@ -956,6 +956,43 @@ const list = [
   ...fights, ...items, ...dress, ...patrol, ...sounds,
 ];
 
+// Past the map, the jungle goes on over hills: the thicket rising from
+// the edge's height (`low`: not over the map, where the trunks would
+// raise hills of it). Far off east, the temple the Alliance has moved
+// into stands over the canopy: four stepped tiers and a crown of grey
+// stone, in a low stretch of jungle cut out of the hills so it shows
+// from the east terrace (they're ten kilometres away; this is 86 tiles,
+// or the haze would hide it). Its tiers are heights in the backdrop, as
+// models aren't drawn past the first wall.
+const backdrop = canyonBackdrop(p, { margin: 64, low: true, rim: () => 8, tex: T.thicket, light: 136 });
+{
+  const GT = { x: 262, y: 24 }; // its centre
+  const FLAT = 13; // the canopy round it
+  const tiers = [[19, 15, 11], [14.5, 11.5, 10], [10.5, 8, 8.5], [6.5, 5.5, 7.5], [3.5, 3.5, 3]]; // half widths east-west, north-south, height
+  const cw = backdrop.w + 1;
+  for (let j = 0; j <= backdrop.h; j++) {
+    for (let i = 0; i <= backdrop.w; i++) {
+      const x = backdrop.x + i * backdrop.cell;
+      const y = backdrop.y + j * backdrop.cell;
+      const k = j * cw + i;
+      // The low stretch: flat canopy within 30 tiles (an oval, longer
+      // west towards the terrace), rising back into the hills over 24.
+      const d = Math.hypot((x - GT.x) / 1.6, y - GT.y);
+      const flat = FLAT + (valueNoise(x, y, 6, 9) - 0.5) * 2;
+      if (d < 30) backdrop.heights[k] = Math.min(backdrop.heights[k], flat);
+      else if (d < 54) backdrop.heights[k] = Math.min(backdrop.heights[k], flat + ((d - 30) / 24) ** 2 * 40);
+      // The tiers, each standing on the last.
+      let z = FLAT;
+      for (const [hx, hy, h] of tiers) {
+        if (Math.abs(x - GT.x) > hx || Math.abs(y - GT.y) > hy) break;
+        z += h;
+      }
+      if (z > FLAT) backdrop.heights[k] = z;
+    }
+  }
+  backdrop.areas = [{ x: GT.x - 20, y: GT.y - 16, w: 40, h: 32, tex: T.blockGrey }];
+}
+
 export default defineLevel({
   id: 'm0',
   mapLabel: 'M0',
@@ -977,10 +1014,7 @@ export default defineLevel({
   ...p.build(),
   lights: lamps,
   hangings,
-  // Past the map, the jungle goes on over hills: the thicket rising from
-  // the edge's height (`low`: not over the map, where the trunks would
-  // raise hills of it).
-  backdrop: canyonBackdrop(p, { margin: 64, low: true, rim: () => 8, tex: T.thicket, light: 136 }),
+  backdrop,
   things: [],
   list: [...list, ...placed],
   triggers: [
