@@ -242,16 +242,9 @@ export default [
     synth: { wave: 'sine', freq: 46, duration: 3.7, attack: 0.3, sustain: 1, release: 0.3, volume: 0.3, vibrato: { rate: 0.8, depth: 0.2 }, layers: [{ wave: 'saw', freq: 92, duration: 3.7, attack: 0.3, release: 0.3, lowpass: 250, volume: 0.1 }] },
   }),
   // Yavin 4's jungle (Mission 0), each played by an unseen source in the
-  // level (decor.js, `amb-*`). The steady ones run on: insects chirring in
-  // the thicket (a high whine over hiss, 4 s with a slow swell in and out,
-  // the next starting 0.4 s before one ends), the river (3.34 s, DF's
-  // WATER1 on the site) and the wind on the temple's terrace (4.86 s,
+  // level (decor.js, `amb-*`). The steady ones run on: the river
+  // (3.34 s, DF's WATER1 on the site) and the wind on the temple's terrace (4.86 s,
   // either half of DF's WIND1), each repeated as it ends.
-  defineSound({
-    id: 'jungle-insects',
-    synth: { wave: 'square', freq: 4300, duration: 4, attack: 0.5, sustain: 1, release: 0.5, lowpass: 6000, volume: 0.045, duty: 0.3, vibrato: { rate: 34, depth: 0.04 }, layers: [{ wave: 'noise', duration: 4, attack: 0.5, release: 0.5, highpass: 5200, volume: 0.05, noiseHold: 1 }, { wave: 'sine', freq: 3100, duration: 4, attack: 0.9, release: 0.9, volume: 0.025, vibrato: { rate: 23, depth: 0.08 } }] },
-    pitchVariance: 0.06,
-  }),
   defineSound({
     id: 'river-flow',
     synth: { wave: 'noise', duration: 3.34, attack: 0.06, sustain: 1, release: 0.06, lowpass: 1100, highpass: 180, volume: 0.2, noiseHold: 2, layers: [{ wave: 'noise', duration: 3.34, attack: 0.06, release: 0.06, highpass: 2600, lowpass: 4500, volume: 0.04 }] },

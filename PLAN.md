@@ -59,9 +59,9 @@ These need Mark to try something, or to decide. Don't start them without him.
   them in the undergrowth, how near before they run, how many and where.
 
 - **Yavin 4's sound, horizon and birds** (`?map=m0`, 2026-12-09).
-  A sound bed from unseen sources: insects all over the jungle, bird
-  calls, the river and the ravine's stream (DF's WATER1 on the site),
-  frogs in the swamp, drips in the undercroft, wind on the east terrace
+  A sound bed from unseen sources (the insects' whine was taken out on
+  Mark's note): bird calls, the river and the ravine's stream (DF's
+  WATER1 on the site), frogs in the swamp, drips in the undercroft, wind on the east terrace
   (half of DF's WIND1). From the east terrace, the Alliance's temple
   stands over the canopy to the east: grey stepped tiers in the
   backdrop, 86 tiles off in the haze. Eleven flocks over the fights:

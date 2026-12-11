@@ -219,7 +219,6 @@ export default [
   // The jungle's sounds, from unseen sources placed over Mission 0: the
   // steady ones repeated without a gap (sounds.js), birds, frogs and drips
   // now and then.
-  defineDecoration({ id: 'amb-insects', unseen: true, fixed: true, emit: [{ every: 3.6, sound: 'jungle-insects' }] }),
   defineDecoration({ id: 'amb-river', unseen: true, fixed: true, emit: [{ every: 3.34, sound: 'river-flow' }] }),
   defineDecoration({ id: 'amb-wind', unseen: true, fixed: true, emit: [{ every: 4.86, sound: 'terrace-wind' }] }),
   // A flock in the canopy: calling now and then, and bursting out of the

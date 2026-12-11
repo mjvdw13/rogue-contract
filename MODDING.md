@@ -690,7 +690,7 @@ A sound with nothing to see (a river's gurgle, birds in the canopy,
 drips in a cellar) comes from an **unseen** decoration: `unseen: true`,
 no `sheet` or `model`, and an `emit` of sound-only bursts. Nothing is
 drawn, and it can't be solid or shot. Mission 0's jungle is full of them
-(`amb-insects`, `amb-birds` ... in `decor.js`):
+(`amb-birds`, `amb-river` ... in `decor.js`):
 
 ```js
 defineDecoration({ id: 'amb-birds', unseen: true, fixed: true, emit: [{ every: [7, 19], sound: 'bird-whistle' }, { every: [16, 38], sound: 'bird-hoot' }] }),

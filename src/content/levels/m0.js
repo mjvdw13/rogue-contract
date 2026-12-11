@@ -932,26 +932,20 @@ const patrol = [
   at('rebel-trooper', 86.5, 131.5, { talk: ["Took one in the leg. I'll live."] }),
   at('rebel-trooper', 94.5, 133.5, { talk: ['There are more of them than the commander thinks.'] }),
 ];
-// The jungle's sounds (unseen sources, decor.js `amb-*`): insects all
-// over the jungle, 40 tiles apart (two to four in earshot at once, so
-// they don't fill the 18 voices); flocks of birds in the canopy over
-// each fight and east of the terrace, calling, and bursting out of the
-// trees at the first shots; the river at the start and the ravine's stream;
+// The jungle's sounds (unseen sources, decor.js `amb-*`): flocks of
+// birds in the canopy over each fight and east of the terrace, calling,
+// and bursting out of the trees at the first shots; the river at the start and the ravine's stream;
 // frogs in the swamp; drips in the undercroft; wind on the east terrace.
 // None of the outside ones within 34 tiles of the temple's rooms: sound
 // carries through stone here, so they'd be heard indoors.
-const sounds = [];
-for (let y = 110; y <= 270; y += 40) {
-  for (let x = 60 + ((y / 40) % 2) * 20; x <= 220; x += 40) sounds.push(at('amb-insects', x, y));
-}
-sounds.push(
+const sounds = [
   ...[[176, 238], [172, 214], [130, 214], [196, 194], [178, 168], [150, 150], [100, 152], [62, 150], [118, 104], [200, 120], [196, 20]].map(([x, y]) => at('amb-birds', x, y)),
   ...[[150, 268], [178, 266], [202, 266]].map(([x, y]) => at('amb-river', x, y)),
   ...[[120, 199], [170, 199], [212, 199]].map(([x, y]) => at('amb-river', x, y)),
   ...[[82, 100], [104, 98]].map(([x, y]) => at('amb-frogs', x, y)),
   ...[[34, 22], [46, 40], [32, 54], [76, 30]].map(([x, y]) => at('amb-drips', x, y)),
   at('amb-wind', 168, 30),
-);
+];
 // Wildlife that darts off as you come near (npcs/wildlife.js): scurriers
 // where there's water or food, lizards basking on the temple's warm stone.
 const wildlife = [
