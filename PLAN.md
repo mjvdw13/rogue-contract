@@ -35,6 +35,9 @@ These need Mark to try something, or to decide. Don't start them without him.
   step matches the ground they cover. To judge: the arm swing, the pace,
   the breathing (one pixel, every 0.9 to 1.6 s), and the drifter's and
   hermit's boot wraps, which are bolder walking than standing.
+  They're also finished alike now, to figures measured on Dark Forces' own
+  enemies: no outlines, rounder shading, darker, equally crisp. To judge:
+  whether they're too dark or too alike beside the troopers.
 
 - **Wading** (`?map=m0`, the river at the start; 2026-12-06). Water is
   a floor texture's `wade` now (MODDING.md, *Water to wade in*): you,

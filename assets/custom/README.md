@@ -245,11 +245,15 @@ and are used as they are. The outlines of the arms are measured by hand
 (`VILLAGERS` in `cut.py`, in units where a stand is 200 tall). All six walk
 frames keep one timing in every view, so turning doesn't change step.
 
-They are restyled toward the Dark Forces
-officer and Bossk (the realistic sprites, not the stormtrooper's hard
-armour): soft contrast, gentle side light, and the source's dark line work
-eased into shading, so nothing reads as a black outline (`STYLE` in
-`cut.py`):
+All five get one finish (`LOOK` and `finish()` in `cut.py`), brought to
+figures measured on the living Dark Forces enemies (the officer, the Gran,
+the Trandoshan, the Gamorrean, the commando), because some sheets were drawn
+with black outlines and others were soft. The drawn contour is painted over
+from inside: an edge pixel is now 0.8 to 1 times as bright as the one two in
+from it (theirs 0.82 to 1; the hermit's was 0.6). Then the forms are shaded
+round, and the sharpness (fine detail 0.31 of the whole spread; theirs 0.30
+to 0.37), the brightness (mean 70 of 255; theirs 37 to 70) and the colour
+are set the same for every sheet:
 
 ```
 python assets/custom/villagers/cut.py --preview preview.png

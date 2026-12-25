@@ -37,14 +37,14 @@ export function prisoner({ id, name, glyph, sheet, frameWidth, frameHeight, line
 }
 
 export default [
-  prisoner({ id: 'rusk', name: 'RUSK', glyph: 'Ʀ', sheet: 'villager-man', frameWidth: 62, frameHeight: 69, lines: ['Go. The waste hatch.'] }),
+  prisoner({ id: 'rusk', name: 'RUSK', glyph: 'Ʀ', sheet: 'villager-man', frameWidth: 60, frameHeight: 68, lines: ['Go. The waste hatch.'] }),
   prisoner({
     id: 'prisoner',
     name: 'PRISONER',
     glyph: 'Ƥ',
     sheet: 'villager-wanderer',
-    frameWidth: 62,
-    frameHeight: 69,
+    frameWidth: 60,
+    frameHeight: 68,
     lines: ['I was never on Tatooine. Tell them.', "They don't ask twice. Then the droid comes.", "You're not one of them. Get out while the door's open."],
   }),
 ];
