@@ -1183,42 +1183,15 @@ These need Mark to try something, or to decide. Don't start them without him.
   every 4 s), and where it stands: it's only placed once so far, and the stable
   and the patrol want more. Place one with `at('dewback', x, y, { angle })`.
 
-- **The dewback in 3D** (`?map=sandbox`, in the canyon at (8.5, 24.5);
-  2026-12-09): a try at the dewback as a model (`models/dewback.js`, the
-  `dewback-model` decoration), shaped after Mark's sheet (the body's
-  outline read off the side view, its widths off the front) and wearing it:
-  `assets/custom/dewback/skins.py` cuts the side, front and back views into
-  skins, and each face takes the one it looks most toward, projected straight
-  on. 2.1 tall to the horn and 4.5 long like the sprite, 372 faces (the
-  budget is 400). It collides as its outline. It idles (models' new
-  `idle`, MODDING.md): it breathes (the body swells 2.5% every 3.6 s,
-  the saddle riding on it), the head looks about 7 degrees either way
-  over 9 s and nods 3 degrees out of step, and the tail swishes 8 degrees
-  over 6.5 s, bending; the snout moves at most 4 texels, the tail's tip
-  7, the feet stay planted. To see: whether it reads as the sheet's
-  dewback from all round, how the top of the back looks (the side view's
-  top edge drawn across it), and whether the idle is too much or too
-  little. It has a shadow like the landspeeder's (2026-12-09), and it
-  replaces the sprite in m1: the stable's two nose to nose at the feed
-  trough (turned 14 and 11 degrees in toward it), the main street's by the
-  north wall at (44.6, 64.8) with its head turned 16 degrees out into the
-  street, and the cantina nook's at the trough, 13 degrees in toward it.
-  To judge: the angles and spots, the shadow's size and darkness.
-
-- **The dewback in 3D, sculpted** (`?map=sandbox`, at (8.5, 28.5), beside
-  the first one at (8.5, 24.5); 2026-12-24): a second model
-  (`models/dewback-sculpted.js`), shaped from your sheet's side, front and
-  back views: a proper head (brow, eye hollows, cheeks, blunt muzzle),
-  shoulders and haunches, toed feet in mid-stride, a dished saddle, slung
-  pouches and a two-lobed horn. Its one skin is painted from all three
-  views by `assets/custom/dewback/bake.py`, at about 40 texels a tile (48
-  on the head), near the sprites' 38: at twice that it looked too detailed
-  for the game. Its rounded parts are shaded smoothly (models' new
-  `smooth`), and it idles as the first does. 853 faces (models' new
-  `budget`): about 1 ms a frame more than the first when it fills the view
-  at 640x400, on one thread. m1 still has the first one. To decide:
-  whether it takes over in m1 (then the first model and its skins go).
-  The palette still has no hide green, so it's greyer than the sheet.
+- **The dewback in 3D** (`?map=m1`, and `?map=sandbox` at (8.5, 24.5);
+  2026-12-24): the sculpted model, chosen over the first one, is all of
+  m1's now: the stable's two nose to nose at the feed trough (turned 14
+  and 11 degrees in toward it), the main street's by the north wall at
+  (44.6, 64.8) with its head turned 16 degrees out into the street, and
+  the cantina nook's at the trough, 13 degrees in toward it. Its colour is
+  settled. To judge: the angles and spots, its shadow's size and darkness,
+  and whether the idle (it breathes, looks about, swishes its tail) is too
+  much or too little.
 
 ## Next up
 

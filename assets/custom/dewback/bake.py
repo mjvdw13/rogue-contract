@@ -1,10 +1,10 @@
-"""Paints the sculpted dewback's skin (src/content/models/dewback-sculpted.js)
+"""Paints the 3D dewback's skin (src/content/models/dewback.js)
 from Mark's sheet.
 
     python assets/custom/dewback/bake.py
 
 Needs Python 3 with Pillow and numpy, and Node (to read the model's shape and
-the game's palette). Writes skin-sculpted.png next to
+the game's palette). Writes skin.png next to
 this file.
 
 The model's surface comes as patches: grids of points, each with a rectangle
@@ -80,7 +80,7 @@ def key(rgb, outline=OUTLINE):
 
 def shape():
     """The model's patches, pieces and skin size, from its own module."""
-    url = (ROOT / 'src/content/models/dewback-sculpted.js').as_uri()
+    url = (ROOT / 'src/content/models/dewback.js').as_uri()
     js = f"import {{ PATCHES, PIECES, SKIN }} from '{url}'; console.log(JSON.stringify({{ PATCHES, PIECES, SKIN }}))"
     return json.loads(subprocess.run(['node', '--input-type=module', '-e', js], capture_output=True, text=True, check=True).stdout)
 
@@ -287,7 +287,7 @@ def main():
     lit = np.array([c for c in lit if suits(c)])
     grey = (out @ [0.3, 0.59, 0.11])[..., None]
     out = np.clip((grey + (out - grey) * SATURATION) * GAIN, 0, 255)
-    path = HERE / 'skin-sculpted.png'
+    path = HERE / 'skin.png'
     Image.fromarray(dither(out, lit).astype(np.uint8)).save(path)
     print(f'Wrote {path.relative_to(ROOT)}')
 

@@ -1,255 +1,344 @@
 import { ModelBuilder } from './lib/build.js';
 
-// The dewback in 3D, shaped after Mark's sheet (assets/custom/dewback/
-// sheet.jpg) and wearing it: assets/custom/dewback/skins.py cuts the side,
-// front and back views into skins, and each face here takes the one that
-// looks most its way, projected straight on (the side view along y, the
-// front and back along x). So the hide, the fur along its back, the
-// harness and the saddle's pouches are the sheet's own painting.
+// The dewback in 3D, measured off Mark's sheet (assets/custom/dewback/sheet.jpg): the
+// outline and the legs off its side view, the widths off its front and
+// back. It wears one skin, assets/custom/dewback/skin.png, which
+// assets/custom/dewback/bake.py paints from the sheet: each patch of the
+// surface below has its own rectangle of the skin, and every texel takes
+// the view that sees it best (the face from the front view, the top of the
+// tail from the back view, the flanks from the side), so nothing is
+// stretched over the parts that one view sees edge on.
 //
-// It stands 2.1 to the top of the saddle's horn and 4.5 long, as the
-// sprite does: a heavy body slung low between four splayed legs, a broad
-// flat head, a long tapering tail; on its back the saddle with its horn,
-// a pouch hanging each side ahead of and behind the girth, and a bedroll
-// across behind. The head points +x, the origin on the ground under its
-// middle.
-const m = new ModelBuilder('dewback');
-
-// The sheet's pixels per unit (the side view's 242 px to the horn is 2.1).
-const PX = 115.2;
+// 2.1 to the top of the saddle's horn and 4.5 long, the head toward +x, the
+// origin on the ground under its middle. y is worked out for one side
+// (y > 0) and mirrored.
 
 /**
- * Each skin: its box on the sheet (as skins.py cuts it) and where a point
- * of the model lands on the sheet. The side view faces -x on the sheet
- * (its head on the left), its middle at x 313.5, its feet on row 826.
+ * The skin's size in texels; the rectangles below are in them. About 40 to a
+ * unit, 48 on the head: a little finer than the sprites beside it (38) and the
+ * walls (32). At twice that it looked too detailed for the game.
  */
-const VIEWS = {
-  side: { tex: 'dewback-side', box: [41, 568, 585, 840], at: ([x, , z]) => [313.5 - PX * x, 826 - PX * z] },
-  front: { tex: 'dewback-front', box: [22, 8, 278, 264], at: ([, y, z]) => [150 - PX * y, 260 - PX * z] },
-  back: { tex: 'dewback-back', box: [23, 294, 279, 550], at: ([, y, z]) => [151 + PX * y, 546 - PX * z] },
-};
-
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const mean = (pts) => pts.reduce((s, p) => [s[0] + p[0] / pts.length, s[1] + p[1] / pts.length, s[2] + p[2] / pts.length], [0, 0, 0]);
-
-/**
- * A face wound away from `inside`, skinned with the view it looks most
- * toward: the front or back if it faces mostly along x, else the side
- * (the top of the back takes the side view's top edge: the fur, the
- * saddle's leather). `sideOnly` gives it the side view whichever way it
- * faces: the legs, which are thin, so their front and back are drawn in
- * the painted leg's own colours (the front and back views have only a
- * sliver of leg where they'd land).
- */
-function skin(pts, inside, sideOnly = false) {
-  let n = cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]));
-  const c = sub(mean(pts), inside);
-  if (n[0] * c[0] + n[1] * c[1] + n[2] * c[2] < 0) n = n.map((k) => -k);
-  const along = Math.abs(n[0]) > 1.5 * Math.max(Math.abs(n[1]), Math.abs(n[2]));
-  const view = along && !sideOnly ? (n[0] > 0 ? VIEWS.front : VIEWS.back) : VIEWS.side;
-  const [x0, y0, x1, y1] = view.box;
-  const uv = pts.map((p) => {
-    const [px, py] = view.at(p);
-    return [(px - x0) / (x1 - x0), (py - y0) / (y1 - y0)];
-  });
-  m.face(pts, { tex: view.tex, uv }, inside);
-}
-
-/**
- * Skins the sides between rings of points (each the same number round),
- * as triangles, since neighbouring rings differ in shape. `axis(i)` is a
- * point inside the solid between ring i and i + 1. `caps` closes the
- * first and last rings.
- */
-function rings(list, axis, caps = true, sideOnly = false) {
-  for (let i = 0; i + 1 < list.length; i++) {
-    const [a, b] = [list[i], list[i + 1]];
-    const inside = axis(i);
-    for (let k = 0; k < a.length; k++) {
-      const j = (k + 1) % a.length;
-      skin([a[k], a[j], b[j]], inside, sideOnly);
-      skin([a[k], b[j], b[k]], inside, sideOnly);
-    }
-  }
-  if (caps) {
-    skin(list[0], axis(0), sideOnly);
-    skin(list[list.length - 1], axis(list.length - 2), sideOnly);
-  }
-}
+export const SKIN = [256, 128];
+const TEX = 'dewback-skin';
 
 // ---------------------------------------------------------------- the body
-// From the snout to the tail's tip, read off the side view: [x, the top,
-// the bottom, the half-width]. The widths are from the front view.
-const BODY = [
-  [2.24, 0.82, 0.42, 0.2],
-  [2.05, 1.0, 0.36, 0.33],
-  [1.8, 1.15, 0.35, 0.4],
-  [1.48, 1.33, 0.42, 0.44],
-  [1.04, 1.6, 0.36, 0.56],
-  [0.61, 1.7, 0.3, 0.63],
-  [0.17, 1.66, 0.36, 0.65],
-  [-0.26, 1.57, 0.42, 0.62],
-  [-0.7, 1.39, 0.48, 0.54],
-  [-1.13, 1.1, 0.56, 0.36],
-  [-1.57, 0.88, 0.53, 0.24],
-  [-2.0, 0.66, 0.5, 0.13],
-  [-2.27, 0.54, 0.5, 0.03],
+// Half cross-sections from the spine (y 0, on top) round to the belly (y
+// 0), nine points each. The head's are drawn by hand: along it, point 2 is
+// the brow ridge, 3 the eye's hollow, 5 the cheek over the lips, 6 and 7
+// the jaw.
+const HEAD = [
+  [2.232, [[0, 0.88], [0.06, 0.87], [0.088, 0.8], [0.108, 0.71], [0.122, 0.62], [0.126, 0.54], [0.11, 0.47], [0.07, 0.43], [0, 0.42]]],
+  [2.185, [[0, 1.0], [0.085, 0.98], [0.13, 0.88], [0.162, 0.76], [0.19, 0.64], [0.205, 0.54], [0.182, 0.45], [0.112, 0.39], [0, 0.375]]],
+  [2.09, [[0, 1.1], [0.1, 1.08], [0.145, 0.935], [0.172, 0.79], [0.245, 0.66], [0.265, 0.56], [0.235, 0.445], [0.14, 0.37], [0, 0.357]]],
+  [1.97, [[0, 1.215], [0.115, 1.185], [0.175, 0.985], [0.185, 0.84], [0.295, 0.71], [0.315, 0.6], [0.28, 0.475], [0.165, 0.39], [0, 0.378]]],
+  [1.84, [[0, 1.325], [0.135, 1.29], [0.235, 1.085], [0.212, 0.935], [0.335, 0.79], [0.35, 0.67], [0.31, 0.52], [0.185, 0.425], [0, 0.412]]],
+  [1.69, [[0, 1.45], [0.155, 1.41], [0.318, 1.17], [0.285, 1.01], [0.36, 0.86], [0.375, 0.73], [0.335, 0.57], [0.205, 0.47], [0, 0.455]]],
+  [1.52, [[0, 1.585], [0.18, 1.545], [0.325, 1.31], [0.345, 1.1], [0.392, 0.93], [0.4, 0.78], [0.36, 0.6], [0.225, 0.5], [0, 0.482]]],
+  [1.36, [[0, 1.62], [0.2, 1.575], [0.345, 1.37], [0.4, 1.15], [0.425, 0.95], [0.425, 0.78], [0.375, 0.61], [0.235, 0.51], [0, 0.488]]],
 ];
+// The rest are rounded: [x, top, bottom, half-width]. The first is the
+// fur's edge, standing proud of the head.
+const TRUNK = [
+  [1.25, 1.7, 0.49, 0.475],
+  [1.04, 1.745, 0.485, 0.51],
+  [0.82, 1.765, 0.45, 0.545],
+  [0.55, 1.735, 0.408, 0.59],
+  [0.25, 1.7, 0.39, 0.62],
+  [-0.05, 1.69, 0.41, 0.625],
+  [-0.35, 1.655, 0.49, 0.6],
+  [-0.62, 1.59, 0.565, 0.54],
+  [-0.86, 1.48, 0.615, 0.465],
+  [-1.1, 1.335, 0.605, 0.385],
+  [-1.35, 1.17, 0.565, 0.315],
+  [-1.62, 0.965, 0.49, 0.25],
+  [-1.88, 0.745, 0.41, 0.18],
+  [-2.1, 0.595, 0.372, 0.105],
+  [-2.235, 0.52, 0.42, 0.045],
+];
+const ROUND = 2.25; // the rounding's power (2: an ellipse; more: squarer)
 
-/** A cross-section: a rounded octagon, widest half-way up, flatter on top. */
-function section([x, top, bot, w]) {
-  const h = top - bot;
-  const half = [[0, top], [0.72 * w, top - 0.14 * h], [w, bot + 0.5 * h], [0.68 * w, bot + 0.06 * h], [0, bot]];
-  const round = [...half, ...half.slice(1, -1).reverse().map(([y, z]) => [-y, z])];
-  return round.map(([y, z]) => [x, y, z]);
+/** A rounded half-section at x, nine points from the spine to the belly, `out` proud of the body. */
+function round([x, top, bot, w], out = 0) {
+  const mid = bot + 0.43 * (top - bot);
+  return Array.from({ length: 9 }, (_, j) => {
+    const a = (j / 8) * Math.PI;
+    const s = Math.sin(a) ** (2 / ROUND);
+    const c = Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** (2 / ROUND);
+    return [x, j % 8 ? (w + out) * s : 0, mid + (c > 0 ? top + out - mid : mid + out - bot) * c];
+  });
 }
 
-rings(BODY.map(section), (i) => [(BODY[i][0] + BODY[i + 1][0]) / 2, 0, (BODY[i][1] + BODY[i][2] + BODY[i + 1][1] + BODY[i + 1][2]) / 4]);
+/** The trunk's row at any x, between the ones above. */
+function trunkAt(x) {
+  const k = Math.max(0, Math.min(TRUNK.length - 2, TRUNK.findIndex((r, i) => i + 1 < TRUNK.length && x <= r[0] && x >= TRUNK[i + 1][0])));
+  const [a, b] = [TRUNK[k], TRUNK[k + 1]];
+  const f = (x - a[0]) / (b[0] - a[0]);
+  return a.map((v, i) => v + (b[i] - v) * f);
+}
+
+const body = [...HEAD.map(([x, pts]) => pts.map(([y, z]) => [x, y, z])), ...TRUNK.map((r) => round(r))];
 
 // ---------------------------------------------------------------- the legs
-/**
- * A ring of `sides` points of radius `r` round `p`, square to `dir`. Its
- * first point is always toward +x (as near as square to `dir` allows), so
- * the rings along a limb line up and its sides don't twist.
- */
-function ring(p, dir, r, sides) {
-  const len = Math.hypot(...dir);
-  const d = dir.map((k) => k / len);
-  let u = [1 - d[0] * d[0], -d[0] * d[1], -d[0] * d[2]];
-  const ul = Math.hypot(...u);
-  u = u.map((k) => k / ul);
-  const v = cross(d, u);
-  return Array.from({ length: sides }, (_, i) => {
-    const a = (i / sides) * Math.PI * 2;
-    return [0, 1, 2].map((k) => p[k] + r * (Math.cos(a) * u[k] + Math.sin(a) * v[k]));
+// Rings down each leg: [z, the middle's x and y, the half-widths along x
+// and y]. The top ones are the shoulder and the haunch, bulging out of the
+// flank; the last is the sole.
+const FRONT = [
+  [1.42, 0.7, 0.36, 0.06, 0.05],
+  [1.27, 0.72, 0.4, 0.17, 0.15],
+  [1.06, 0.735, 0.43, 0.215, 0.195],
+  [0.8, 0.765, 0.45, 0.225, 0.2],
+  [0.56, 0.79, 0.465, 0.205, 0.175],
+  [0.35, 0.85, 0.475, 0.172, 0.135],
+  [0.19, 0.93, 0.48, 0.145, 0.122],
+  [0.09, 0.965, 0.48, 0.19, 0.155],
+  [0, 0.965, 0.48, 0.205, 0.17],
+];
+const HIND = [
+  [1.5, -0.44, 0.34, 0.1, 0.05],
+  [1.34, -0.43, 0.38, 0.25, 0.16],
+  [1.08, -0.43, 0.42, 0.335, 0.215],
+  [0.8, -0.45, 0.435, 0.305, 0.21],
+  [0.61, -0.515, 0.44, 0.22, 0.175],
+  [0.46, -0.585, 0.445, 0.152, 0.142],
+  [0.22, -0.6, 0.45, 0.122, 0.122],
+  [0.09, -0.565, 0.455, 0.175, 0.15],
+  [0, -0.565, 0.455, 0.19, 0.165],
+];
+const SIDES = 8;
+
+/** A leg's rings as points, round from the inside (where the skin's seam is hidden) by the front. */
+const leg = (rings) =>
+  rings.map(([z, x, y, rx, ry]) =>
+    Array.from({ length: SIDES + 1 }, (_, i) => {
+      const a = ((i % SIDES) / SIDES) * Math.PI * 2;
+      return [x + rx * Math.sin(a), y - ry * Math.cos(a), z];
+    }),
+  );
+
+// ---------------------------------------------------------------- the saddle
+// A leather over the back: at each x, how far down the flank it hangs and
+// how high its top stands over the back (a dished seat between the horn
+// and the cantle).
+const SEAT = [
+  [0.8, 1.5, 0.045],
+  [0.58, 1.38, 0.075],
+  [0.34, 1.335, 0.055],
+  [0.06, 1.335, 0.05],
+  [-0.16, 1.38, 0.07],
+  [-0.34, 1.5, 0.05],
+];
+const seat = SEAT.map(([x, low, rise]) => {
+  const row = trunkAt(x);
+  const fine = round(row, 0.04);
+  // Five points from the spine down to where it ends.
+  return Array.from({ length: 5 }, (_, i) => {
+    const z = row[1] + 0.04 - (i / 4) ** 1.7 * (row[1] + 0.04 - low);
+    let k = 0;
+    while (k < 3 && fine[k + 1][2] > z) k++;
+    const f = (fine[k][2] - z) / (fine[k][2] - fine[k + 1][2]);
+    const y = fine[k][1] + (fine[k + 1][1] - fine[k][1]) * f;
+    return [x, i ? y + 0.012 : 0, z + (rise - 0.04) * Math.max(0, 1 - i / 2)];
   });
-}
+});
 
-/** A tapered limb through `joints` ([point, radius] each), open at both ends (its foot's pad hides the lower). */
-function limb(joints, sides = 6) {
-  const list = joints.map(([p], i) => {
-    const next = joints[Math.min(i + 1, joints.length - 1)][0];
-    const prev = joints[Math.max(i - 1, 0)][0];
-    return ring(p, sub(next, prev), joints[i][1], sides);
-  });
-  rings(list, (i) => mean([joints[i][0], joints[i + 1][0]]), false, true);
+// ---------------------------------------------------------------- the skin
+/**
+ * The baked patches, each a grid of points and its rectangle of the skin
+ * [x, y, w, h]: rows across it (u), points down it (v), spread by how far
+ * apart they are, so its texels are near enough square. bake.py reads
+ * these.
+ */
+function patch(rect, grid, wide = () => 1) {
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const spread = (n, step) => {
+    const at = [0];
+    for (let i = 1; i < n; i++) at.push(at[i - 1] + step(i));
+    return at.map((v) => v / at[n - 1]);
+  };
+  const u = spread(grid.length, (i) => Math.max(...grid[i].map((p, j) => dist(p, grid[i - 1][j]))) * wide(grid[i][0][0]));
+  const v = spread(grid[0].length, (j) => grid.reduce((s, row) => s + dist(row[j], row[j - 1]), 0));
+  return { rect, grid, u, v };
 }
+export const PATCHES = {
+  // (The head gets a fifth as many texels again: it's what you look at.)
+  body: patch([0, 0, 208, 64], body, (x) => (x > 1.3 ? 1.2 : 1)),
+  front: patch([0, 64, 64, 52], leg(FRONT)),
+  hind: patch([64, 64, 72, 64], leg(HIND)),
+  seat: patch([136, 64, 52, 36], seat),
+};
+/** The other parts' rectangles: pieces of the sheet as they are (bake.py says which). */
+export const PIECES = {
+  pouch: [188, 64, 20, 20],
+  strap: [188, 84, 20, 8],
+  rollEnd: [208, 64, 16, 16],
+  roll: [208, 80, 40, 16],
+  horn: [136, 100, 20, 20],
+  hornSide: [156, 100, 12, 20],
+  leather: [168, 100, 20, 20],
+  toe: [188, 100, 16, 10],
+  claw: [204, 100, 8, 8],
+  muzzle: [216, 100, 8, 22],
+};
 
-/** A six-faced block from its four bottom and four top corners, in order round. */
-function block(lo, hi, sideOnly = false) {
-  const inside = mean([...lo, ...hi]);
-  skin(hi, inside, sideOnly);
-  skin(lo, inside, sideOnly);
-  for (let i = 0; i < 4; i++) {
-    const j = (i + 1) % 4;
-    skin([lo[i], lo[j], hi[j], hi[i]], inside, sideOnly);
+const m = new ModelBuilder('dewback', { budget: 900 });
+const mid = (pts) => [0, 1, 2].map((k) => pts.reduce((s, p) => s + p[k], 0) / pts.length);
+
+/** The point (u, v) of a rectangle, 0 to 1 each way, half a texel in from its edges. */
+const at = ([x, y, w, h], u, v) => [(x + 0.5 + u * (w - 1)) / SKIN[0], (y + 0.5 + v * (h - 1)) / SKIN[1]];
+
+/** Faces a patch's grid, on both sides of the body, turned away from `inside(row)`. `move` poses it. */
+function wrap({ rect, grid, u, v }, inside, move = (p) => p) {
+  for (const s of [1, -1]) {
+    const to = ([x, y, z]) => move([x, s * y, z], s);
+    for (let i = 0; i + 1 < grid.length; i++) {
+      for (let j = 0; j + 1 < grid[i].length; j++) {
+        const pts = [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]].map(to);
+        const uv = [at(rect, u[i], v[j]), at(rect, u[i + 1], v[j]), at(rect, u[i + 1], v[j + 1]), at(rect, u[i], v[j + 1])];
+        m.face(pts, { tex: TEX, uv, smooth: true }, to(inside(i)));
+      }
+    }
   }
 }
+
+// The body, its muzzle and its tail's tip closed.
+const core = (i) => {
+  const all = [...body[i], ...body[i + 1]];
+  return [mid(all)[0], 0, (Math.max(...all.map((p) => p[2])) + Math.min(...all.map((p) => p[2]))) / 2];
+};
+wrap(PATCHES.body, core);
+for (const s of [1, -1]) {
+  const { rect, v } = PATCHES.body;
+  const end = (i, uv, inside) => m.face(body[i].map(([x, y, z]) => [x, s * y, z]), { tex: TEX, uv, smooth: true }, core(inside));
+  // (The muzzle's flat front has its own piece, straight off the front view.)
+  end(0, body[0].map(([, y, z]) => at(PIECES.muzzle, 1 - y / 0.126, (0.88 - z) / 0.46)), 0);
+  end(body.length - 1, v.map((k) => at(rect, 1, k)), body.length - 2);
+}
+
+// ---------------------------------------------------------------- legs, feet
+// It stands in mid-stride, as painted: on its left (y < 0) the forefoot
+// forward and the hind one back, on its right the other way about. The leg
+// leans from the shoulder down, the foot whole.
+const lean = (dx) => ([x, y, z]) => [x + dx * Math.min(1, Math.max(0, (1.05 - z) / 0.9)), y, z];
+const STRIDE = { front: (s) => (s > 0 ? -0.24 : 0.04), hind: (s) => (s > 0 ? 0.24 : -0.04) };
 
 /**
- * A foot under the ankle at (x, y): a low six-sided pad and three slim
- * toes splaying forward from it, `reach` long (the middle one; the
- * outer two 0.8 of it, 30 degrees out), each a ridge sloping down to a
- * claw on the ground. The pad's top wears the painted toes laid flat (the
- * side view's rows under the ankle, read across the foot as well as along
- * it), so it isn't one colour stretched across; the toes, too slim to show
- * it, wear the side view.
+ * A toe from the pad at (x, y), pointing `turn` radians outward, `len` long:
+ * a rounded ridge over a knuckle, then a claw curving to the ground.
  */
-function foot(x, y, reach) {
-  const c = [x + 0.06, y, 0];
-  const lo = ring(c, [0, 0, 1], 0.13, 6);
-  const hi = ring([c[0], y, 0.12], [0, 0, 1], 0.08, 6);
-  const inside = [c[0], y, 0.05];
-  for (let k = 0; k < 6; k++) {
-    const j = (k + 1) % 6;
-    skin([lo[k], lo[j], hi[j], hi[k]], inside, true);
+function toe([x, y], turn, len, s, move) {
+  const d = [Math.cos(turn), Math.sin(turn)];
+  const p = (along, side, z) => move([x + d[0] * along - d[1] * side, s * (y + d[1] * along + d[0] * side), z], s);
+  // [along, half-width, height]: the root, the knuckle, the claw's root.
+  const rows = [[0, 0.062, 0.125], [len * 0.55, 0.058, 0.1], [len, 0.036, 0.058]].map(([a, w, h]) => [p(a, -w, 0), p(a, -w * 0.62, h), p(a, w * 0.62, h), p(a, w, 0)]);
+  const inside = p(len * 0.4, 0, 0.01);
+  for (let i = 0; i < 2; i++) {
+    for (let j = 0; j < 3; j++) {
+      const uv = [at(PIECES.toe, i / 2, j / 3), at(PIECES.toe, (i + 1) / 2, j / 3), at(PIECES.toe, (i + 1) / 2, (j + 1) / 3), at(PIECES.toe, i / 2, (j + 1) / 3)];
+      m.face([rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j + 1]], { tex: TEX, uv, smooth: true }, inside);
+    }
   }
-  // The top: the side view's foot (rows 800 to 826), its middle under the
-  // pad's middle, across y as along x.
-  const [x0, y0, x1, y1] = VIEWS.side.box;
-  const uv = hi.map(([px, py]) => [(313.5 - PX * px - x0) / (x1 - x0), (814 + PX * (py - y) - y0) / (y1 - y0)]);
-  m.face(hi, { tex: VIEWS.side.tex, uv }, inside);
-  for (const [turn, len] of [[-0.52, 0.8], [0, 1], [0.52, 0.8]]) {
-    const d = [Math.cos(turn), Math.sin(turn)];
-    const at = (along, side, z) => [c[0] + d[0] * along - d[1] * side, y + d[1] * along + d[0] * side, z];
-    const root = 0.04;
-    const tip = at(root + reach * len, 0, 0.015);
-    const ridge = at(root, 0, 0.1);
-    const under = at(root + reach * len * 0.3, 0, 0.005);
-    skin([at(root, -0.055, 0), ridge, tip], under, true);
-    skin([ridge, at(root, 0.055, 0), tip], under, true);
-  }
+  const tip = p(len + 0.085, 0, 0.004);
+  const claw = p(len + 0.02, 0, 0.01);
+  for (let j = 0; j < 3; j++) m.face([rows[2][j], rows[2][j + 1], tip], { tex: TEX, uv: [at(PIECES.claw, 0, j / 3), at(PIECES.claw, 0, (j + 1) / 3), at(PIECES.claw, 1, 0.5)] }, claw);
 }
 
-// The legs sprawl, elbows and knees out, as a lizard's, but stand upright
-// seen from the side, each over its painted leg on the side view (so it
-// wears it): the front pair at x 0.8 (the sheet's x 222), the hind pair at
-// -0.58 (x 380), their feet's toes forward to the painted toes.
-for (const s of [-1, 1]) {
-  limb([[[0.8, s * 0.34, 0.95], 0.22], [[0.8, s * 0.62, 0.52], 0.17], [[0.8, s * 0.62, 0.1], 0.14]]);
-  foot(0.8, s * 0.62, 0.44);
-  limb([[[-0.56, s * 0.34, 0.95], 0.3], [[-0.56, s * 0.66, 0.5], 0.2], [[-0.58, s * 0.64, 0.1], 0.13]]);
-  foot(-0.58, s * 0.64, 0.3);
+for (const [name, rings, toes] of [
+  ['front', FRONT, [[0.06, -0.1, -0.5, 0.13], [0.12, -0.035, -0.14, 0.2], [0.12, 0.045, 0.2, 0.2], [0.05, 0.11, 0.62, 0.14]]],
+  ['hind', HIND, [[0.08, -0.08, -0.34, 0.14], [0.1, 0.01, 0.04, 0.19], [0.06, 0.09, 0.46, 0.15]]],
+]) {
+  const move = (p, s) => lean(STRIDE[name](s))(p);
+  wrap(PATCHES[name], (i) => [(rings[i][1] + rings[i + 1][1]) / 2, (rings[i][2] + rings[i + 1][2]) / 2, (rings[i][0] + rings[i + 1][0]) / 2], move);
+  const [, x, y] = rings[rings.length - 1];
+  for (const s of [1, -1]) for (const [dx, dy, turn, len] of toes) toe([x + dx, y + dy], turn, len, s, move);
 }
 
 // ---------------------------------------------------------------- the saddle
-// The seat over the shoulders and back, its top at 1.8, sunk into the hide.
-block(
-  [[-0.22, -0.46, 1.5], [0.64, -0.46, 1.56], [0.64, 0.46, 1.56], [-0.22, 0.46, 1.5]],
-  [[-0.22, -0.4, 1.78], [0.64, -0.4, 1.8], [0.64, 0.4, 1.8], [-0.22, 0.4, 1.78]],
-);
-// Its horn at the front, up to 2.1.
-block(
-  [[0.58, -0.08, 1.75], [0.78, -0.08, 1.75], [0.78, 0.08, 1.75], [0.58, 0.08, 1.75]],
-  [[0.6, -0.06, 2.08], [0.72, -0.06, 2.08], [0.72, 0.06, 2.08], [0.6, 0.06, 2.08]],
-);
-// A pouch each side ahead of the girth and one behind it, on the saddle's flaps.
-for (const s of [-1, 1]) {
-  for (const [xa, xb] of [[0.4, 0.78], [-0.34, 0.02]]) {
-    const yi = s * 0.56;
-    const yo = s * 0.74;
-    block(
-      [[xa, yi, 1.24], [xb, yi, 1.24], [xb, yo, 1.24], [xa, yo, 1.24]],
-      [[xa, yi, 1.64], [xb, yi, 1.64], [xb, yo, 1.62], [xa, yo, 1.62]],
-    );
+wrap(PATCHES.seat, (i) => [seat[i][0][0], 0, 1.2]);
+/** A quad wearing a whole piece of the skin: its corners in order from the piece's top left, round clockwise. */
+const piece = (pts, rect, inside, opts = {}) => m.face(pts, { tex: TEX, uv: [at(rect, 0, 0), at(rect, 1, 0), at(rect, 1, 1), at(rect, 0, 1)], ...opts }, inside);
+
+for (const s of [1, -1]) {
+  // Its edge, turned in to the hide.
+  const hem = (a, b) => {
+    const inner = ([x, y, z]) => [x, s * Math.max(0, y - 0.05), z - 0.02];
+    const outer = ([x, y, z]) => [x, s * y, z];
+    m.face([outer(a), outer(b), inner(b), inner(a)], { tex: TEX, uv: [at(PIECES.leather, 0, 0), at(PIECES.leather, 1, 0), at(PIECES.leather, 1, 0.1), at(PIECES.leather, 0, 0.1)], twoSided: true });
+  };
+  for (let i = 0; i + 1 < seat.length; i++) hem(seat[i][4], seat[i + 1][4]);
+
+  // A pouch each side of the girth, leaning on the flank: a bevelled box, its
+  // flap the sheet's.
+  for (const [x1, x0] of [[0.77, 0.4], [0.02, -0.35]]) {
+    // The box's back, down the flank from its top edge, and its thickness out from it.
+    const top = [0.385, 1.625];
+    const down = [0.185, -0.335];
+    const out = [0.115, 0.064];
+    const q = (x, d, o) => [x, s * (top[0] + down[0] * d + out[0] * o), top[1] + down[1] * d + out[1] * o];
+    const back = [q(x1, 0, -0.3), q(x0, 0, -0.3), q(x0, 1, -0.3), q(x1, 1, -0.3)];
+    const rim = [q(x1, -0.02, 0.62), q(x0, -0.02, 0.62), q(x0, 1, 0.7), q(x1, 1, 0.7)];
+    const face = [q(x1 - 0.035, 0.08, 1), q(x0 + 0.035, 0.08, 1), q(x0 + 0.035, 0.92, 1.12), q(x1 - 0.035, 0.92, 1.12)];
+    const inside = q((x0 + x1) / 2, 0.5, 0.2);
+    const e = 0.09;
+    const UV = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    const IN = [[e, e], [1 - e, e], [1 - e, 1 - e], [e, 1 - e]];
+    m.face(face, { tex: TEX, uv: IN.map((c) => at(PIECES.pouch, ...c)) }, inside);
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      m.face([rim[i], rim[j], face[j], face[i]], { tex: TEX, uv: [UV[i], UV[j], IN[j], IN[i]].map((c) => at(PIECES.pouch, ...c)) }, inside);
+      piece([rim[i], rim[j], back[j], back[i]], PIECES.strap, inside);
+    }
+  }
+
+  // The horn's two furry lobes.
+  const lobe = [[0.004, 1.7], [0.205, 1.68], [0.21, 1.9], [0.19, 2.03], [0.14, 2.095], [0.085, 2.09], [0.035, 2.02], [0.004, 1.94]];
+  const inside = [0.69, s * 0.1, 1.85];
+  const near = lobe.map(([y, z]) => [0.77 - (z - 1.7) * 0.06, s * y, z]);
+  const far = lobe.map(([y, z]) => [0.6 + (z - 1.7) * 0.06, s * y, z]);
+  const hornUV = lobe.map(([y, z]) => at(PIECES.horn, 0.5 + y / 0.43, (2.1 - z) / 0.42));
+  m.face(near, { tex: TEX, uv: hornUV }, inside);
+  m.face(far, { tex: TEX, uv: hornUV }, inside);
+  for (let i = 1; i < lobe.length; i++) {
+    const j = (i + 1) % lobe.length;
+    if (i === lobe.length - 1) continue;
+    const v = (z) => (2.1 - z) / 0.42;
+    m.face([near[i], far[i], far[j], near[j]], { tex: TEX, uv: [at(PIECES.hornSide, 0, v(lobe[i][1])), at(PIECES.hornSide, 1, v(lobe[i][1])), at(PIECES.hornSide, 1, v(lobe[j][1])), at(PIECES.hornSide, 0, v(lobe[j][1]))], smooth: true }, inside);
   }
 }
-// The bedroll across behind the seat, its ends out over the flanks.
+
+// The bedroll across behind the seat.
 {
-  const r = 0.14;
-  const c = [-0.4, 0, 1.74];
-  const end = (y) => ring([c[0], y, c[2]], [0, 1, 0], r, 8);
-  rings([end(-0.44), end(0.44)], () => c);
+  const [cx, cz, r, half, n] = [-0.4, 1.765, 0.128, 0.365, 10];
+  const ring = (y) => Array.from({ length: n }, (_, i) => [cx + r * Math.sin((i / n) * Math.PI * 2), y, cz + r * Math.cos((i / n) * Math.PI * 2)]);
+  const [a, b] = [ring(-half), ring(half)];
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    // (The sheet shows half of it: that, there and back.)
+    const v = (k) => Math.abs(((k / n) * 2) % 2 - 1);
+    m.face([a[i], b[i], b[j], a[j]], { tex: TEX, uv: [at(PIECES.roll, 0, v(i)), at(PIECES.roll, 1, v(i)), at(PIECES.roll, 1, v(i + 1)), at(PIECES.roll, 0, v(i + 1))], smooth: true }, [cx, 0, cz]);
+  }
+  for (const e of [a, b]) m.face(e, { tex: TEX, uv: e.map((_, i) => at(PIECES.rollEnd, 0.5 + 0.46 * Math.sin((i / n) * Math.PI * 2), 0.5 - 0.46 * Math.cos((i / n) * Math.PI * 2))) }, [cx, 0, cz]);
 }
 
-// ---------------------------------------------------------------- the shadow
-// A soft shadow on the ground under it, like the landspeeder's: the
-// speeder-shadow oval, a grime face just above the ground, from the haunch
-// to the jaw and out past the feet.
+// A soft shadow on the ground under it, like the landspeeder's.
 m.face([[2.0, -1.0, 0.01], [2.0, 1.0, 0.01], [-1.9, 1.0, 0.01], [-1.9, -1.0, 0.01]], { tex: 'speeder-shadow', uv: [[0, 0], [1, 0], [1, 1], [0, 1]] }, [0, 0, -1]);
 
 // ---------------------------------------------------------------- the idle
-// A little life, drawn only. The slower the bigger the motion, and no two
-// periods in step, so it never quite repeats.
+// A little life, drawn only. No two periods are in step, so it never quite repeats.
 /** 0 below a, 1 above b, smooth between. */
 const ramp = (v, a, b) => {
   const k = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return k * k * (3 - 2 * k);
 };
-// It breathes: the body (not its legs) swells 2.5% across and 2% up from
-// its middle every 3.6 s, the saddle riding up and down on it, less toward
-// the head and the tail.
+// It breathes: the body swells 2.5% across and 2% up every 3.6 s, the saddle
+// riding on it, less toward the head and the tail, the legs' feet still.
 m.idle({ pivot: [0.2, 0, 0.9], swell: [0, 0.025, 0.02], period: 3.6 }, ([x, , z]) => ramp(z, 0.6, 0.9) * ramp(x, -1.5, -0.8) * (1 - ramp(x, 1.2, 1.7)));
-// The head looks about, 7 degrees either way over 9 s, and nods 3 degrees
-// out of step with it, from the neck (the head's weight ramps in from the
-// shoulders, x 1.0, to 1.6, so the neck bends; not the front feet's toes,
-// which reach that far forward on the ground).
-m.idle({ pivot: [1.2, 0, 1.0], degrees: 7, period: 9 }, ([x, , z]) => ramp(x, 1.0, 1.6) * ramp(z, 0.2, 0.35));
-m.idle({ pivot: [1.2, 0, 1.0], axis: [0, 1, 0], degrees: 3, period: 5.3, phase: 0.3 }, ([x, , z]) => ramp(x, 1.0, 1.6) * ramp(z, 0.2, 0.35));
-// The tail swishes 8 degrees either way over 6.5 s, bending: its weight
-// grows from the haunches (x -0.8) to the tip (not the shadow's).
-m.idle({ pivot: [-0.8, 0, 0.8], degrees: 8, period: 6.5, phase: 0.6 }, ([x, , z]) => (x < -0.8 ? ((-0.8 - x) / 1.47) ** 1.3 * ramp(z, 0.1, 0.3) : 0));
+// The head looks about, 7 degrees either way over 9 s, and nods 3 out of step
+// with it, the neck bending from the shoulders (not the toes, under it).
+const neck = ([x, , z]) => ramp(x, 1.06, 1.6) * ramp(z, 0.2, 0.36);
+m.idle({ pivot: [1.2, 0, 1.0], degrees: 7, period: 9 }, neck);
+m.idle({ pivot: [1.2, 0, 1.0], axis: [0, 1, 0], degrees: 3, period: 5.3, phase: 0.3 }, neck);
+// The tail swishes 8 degrees either way over 6.5 s, bending more to the tip.
+m.idle({ pivot: [-0.8, 0, 0.8], degrees: 8, period: 6.5, phase: 0.6 }, ([x, , z]) => (x < -0.8 ? Math.min(1, (-0.8 - x) / 1.44) ** 1.3 * ramp(z, 0.1, 0.3) : 0));
 
 // It collides as its outline, nose to tail along x.
 m.outlineLines([[2.24, 0], [1.4, -0.5], [0.9, -0.82], [-0.85, -0.82], [-1.5, -0.3], [-2.27, 0], [-1.5, 0.3], [-0.85, 0.82], [0.9, 0.82], [1.4, 0.5]]);

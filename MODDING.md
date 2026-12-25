@@ -545,7 +545,7 @@ defineDecoration({ id: 'reactor-ring', model: 'reactor-ring', spin: 0.5 }) // ra
   included. Other faces take one light for the whole model.
   `smooth` faces are shaded by the way the surface faces at each corner (the
   mean of the smooth faces that share it), blended across, so a rounded
-  body's edges don't show (the `dewback-sculpted`); not with `flat`, `glow`
+  body's edges don't show (the `dewback`); not with `flat`, `glow`
   or `mirror`.
   A `mirror` face is a puddle: it must lie level, facing up, and its
   `tex` is only its shape. Where the texture has a texel the face shows
