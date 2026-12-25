@@ -227,14 +227,25 @@ python assets/custom/jawa/cut.py --preview preview.png
 `villagers/` holds five AI-generated villager sheets (a boy, a woman in a
 head scarf, a spacer in a vest, a drifter and a bearded hermit), four on
 blue and one on magenta. They share one layout of 48 poses, so `cut.py`
-finds the poses itself (splitting the few that touch) and cuts 14 frames
-of each into `assets/sprites/npcs/`: the front walk, a stand, a flinch, a
-hunch and a fall-back death, then the walk and the stand from the four
-other views (42 frames). The sheets mix up some front and back walk poses,
-so each villager lists its own. The drifter and the hermit drew too few
-back poses for six, so their back walks end with the first half of the
-stride mirrored (the other leg forward), mirrored before the restyle so
-the light still falls from the same side. They are restyled toward the Dark Forces
+finds the poses itself (splitting the few that touch) and makes 51 frames
+of each in `assets/sprites/npcs/`: the front walk, a stand, a flinch, a
+hunch and a fall-back death, then the walk, the stand and the hunch from
+the four other views, and the stand breathing out from all five.
+
+The sheets drew many poses wrong: the drifter and the hermit slide along on
+one frozen stride, the boy walks holding a rifle that isn't there, and
+fronts and backs are mixed up. So most frames are built from parts: one
+body per view (heads and hems don't flicker), its arms swung from the
+shoulder, over the legs of a walk pose. The drifter and the hermit walk on
+the boy's legs, recoloured to their own trousers: he wears the same wraps.
+The boy's arms in the three-quarter and side views are the hanging ones off
+his front and back views, with the cloth his raised ones hid painted in.
+The woman's and the spacer's three-quarter and side walks were drawn well
+and are used as they are. The outlines of the arms are measured by hand
+(`VILLAGERS` in `cut.py`, in units where a stand is 200 tall). All six walk
+frames keep one timing in every view, so turning doesn't change step.
+
+They are restyled toward the Dark Forces
 officer and Bossk (the realistic sprites, not the stormtrooper's hard
 armour): soft contrast, gentle side light, and the source's dark line work
 eased into shading, so nothing reads as a black outline (`STYLE` in
@@ -242,6 +253,7 @@ eased into shading, so nothing reads as a black outline (`STYLE` in
 
 ```
 python assets/custom/villagers/cut.py --preview preview.png
+python assets/custom/villagers/cut.py --only villager-boy
 ```
 
 The cutters share their steps (keying, scaling, the palette) through
