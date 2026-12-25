@@ -8,7 +8,6 @@ and jawa/cut.py; needs Pillow and numpy, and Node (for the game's palette).
     sheet = assemble([...poses], SCALE)
     save(sheet, OUT)
 """
-import collections
 import json
 import subprocess
 import sys
@@ -57,27 +56,43 @@ def key(rgb, backdrop):
 
 
 def components(mask):
-    """4-connected components of a boolean mask: a label array and each label's bbox and size."""
+    """4-connected components of a boolean mask: a label array and each
+    label's bbox and size. Joins each row's runs to those they touch in the
+    row above, then numbers the shapes in reading order."""
     h, w = mask.shape
+    edges = np.diff(np.pad(mask, ((0, 0), (1, 1))).astype(np.int8), axis=1)
+    rows, starts = np.nonzero(edges == 1)
+    ends = np.nonzero(edges == -1)[1]  # exclusive; in the same order
+    first = np.searchsorted(rows, np.arange(h + 1)).tolist()
+    rows, starts, ends = rows.tolist(), starts.tolist(), ends.tolist()
+    parent = list(range(len(rows)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for y in range(1, h):
+        i, j = first[y - 1], first[y]
+        while i < first[y] and j < first[y + 1]:
+            if starts[i] < ends[j] and starts[j] < ends[i]:
+                a, b = root(i), root(j)
+                parent[max(a, b)] = min(a, b)
+            if ends[i] < ends[j]:
+                i += 1
+            else:
+                j += 1
     lab = np.zeros((h, w), int)
-    info = {}
-    for y0, x0 in zip(*np.nonzero(mask)):
-        if lab[y0, x0]:
-            continue
-        n = len(info) + 1
-        lab[y0, x0] = n
-        q = collections.deque([(y0, x0)])
-        xs, ys = [x0, x0], [y0, y0]
-        size = 0
-        while q:
-            y, x = q.popleft()
-            size += 1
-            xs[0], xs[1], ys[0], ys[1] = min(xs[0], x), max(xs[1], x), min(ys[0], y), max(ys[1], y)
-            for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
-                if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not lab[ny, nx]:
-                    lab[ny, nx] = n
-                    q.append((ny, nx))
-        info[n] = dict(x0=xs[0], x1=xs[1], y0=ys[0], y1=ys[1], size=size)
+    info, number = {}, {}
+    for k, (y, x0, x1) in enumerate(zip(rows, starts, ends)):
+        n = number.setdefault(root(k), len(number) + 1)
+        lab[y, x0:x1] = n
+        c = info.get(n)
+        if c is None:
+            info[n] = dict(x0=x0, x1=x1 - 1, y0=y, y1=y, size=x1 - x0)
+        else:
+            c.update(x0=min(c['x0'], x0), x1=max(c['x1'], x1 - 1), y1=y, size=c['size'] + x1 - x0)
     return lab, info
 
 
@@ -242,10 +257,12 @@ def find_poses(mask, rows=LAYOUT):
             raise SystemExit(f'expected {rows} poses per row, found {len(poses)} in the row at {top}-{bottom}')
         for n, c in info.items():
             if n not in big:
-                speck = lab == n
+                # (Only the pixels round the speck: grow() is slow on a whole sheet.)
+                near = np.s_[max(0, c['y0'] - 4):c['y1'] + 5, max(0, c['x0'] - 4):c['x1'] + 5]
+                speck = lab[near] == n
                 for p in poses:
-                    if (grow(p, 3) & speck).any():
-                        p |= speck
+                    if (grow(np.pad(p[near], 4), 3)[4:-4, 4:-4] & speck).any():
+                        p[near] |= speck
                         break
         poses.sort(key=lambda p: np.nonzero(p.any(0))[0].min())
         found.append(poses)

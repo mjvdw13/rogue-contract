@@ -19,10 +19,15 @@ export function prisoner({ id, name, glyph, sheet, frameWidth, frameHeight, line
     speed: 2,
     idleTime: [2, 6],
     anims: {
-      idle: { frames: [6], fps: 1, loop: true, views: { frontSide: [38], side: [39], backSide: [40], back: [41] } },
+      idle: {
+        frames: [6, 46],
+        durations: [1.6, 1.2],
+        loop: true,
+        views: { frontSide: [38, 47], side: [39, 48], backSide: [40, 49], back: [41, 50] },
+      },
       walk: {
         frames: range(0, 6),
-        fps: 7,
+        fps: 6,
         views: { frontSide: range(14, 6), side: range(20, 6), backSide: range(26, 6), back: range(32, 6) },
       },
       react: { frames: [7, 8, 6], durations: [0.3, 0.7, 0.8] },
@@ -32,13 +37,13 @@ export function prisoner({ id, name, glyph, sheet, frameWidth, frameHeight, line
 }
 
 export default [
-  prisoner({ id: 'rusk', name: 'RUSK', glyph: 'Ʀ', sheet: 'villager-man', frameWidth: 58, frameHeight: 69, lines: ['Go. The waste hatch.'] }),
+  prisoner({ id: 'rusk', name: 'RUSK', glyph: 'Ʀ', sheet: 'villager-man', frameWidth: 62, frameHeight: 69, lines: ['Go. The waste hatch.'] }),
   prisoner({
     id: 'prisoner',
     name: 'PRISONER',
     glyph: 'Ƥ',
     sheet: 'villager-wanderer',
-    frameWidth: 56,
+    frameWidth: 62,
     frameHeight: 69,
     lines: ['I was never on Tatooine. Tell them.', "They don't ask twice. Then the droid comes.", "You're not one of them. Get out while the door's open."],
   }),

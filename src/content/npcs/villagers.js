@@ -7,7 +7,8 @@ import { defineNpc } from '../../engine/defs.js';
 // (hence the scale), in one frame order: 0-5 walk, 6 stand, 7-8 flinch, 9
 // hunch (pain) and 10-13 a fall-back death; then the walk from the other
 // views (14-19 front three-quarter, 20-25 side, 26-31 back three-quarter,
-// 32-37 back) and the stand from them (38-41).
+// 32-37 back), the stand from them (38-41), the hunch from them (42-45), and
+// the stand breathing out from all five (46-50).
 const range = (a, n) => Array.from({ length: n }, (_, i) => a + i);
 
 // Mos Eisley's story, a step at a time (the flags its conversations and
@@ -34,14 +35,20 @@ function villager({ id, sheet = id, name, glyph, frameWidth, frameHeight, height
     fleeSpeed: 6,
     fleeDistance: 20,
     anims: {
-      idle: { frames: [6], fps: 1, loop: true, views: { frontSide: [38], side: [39], backSide: [40], back: [41] } },
+      // Breathing, the small ones quicker.
+      idle: {
+        frames: [6, 46],
+        durations: [height * 0.9, height * 0.7],
+        loop: true,
+        views: { frontSide: [38, 47], side: [39, 48], backSide: [40, 49], back: [41, 50] },
+      },
       walk: {
         frames: range(0, 6),
-        fps: 7,
+        fps: Math.round(10 / height), // a stride covers about 1.2 times their height, so the feet don't slide
         views: { frontSide: range(14, 6), side: range(20, 6), backSide: range(26, 6), back: range(32, 6) },
       },
       react: { frames: [7, 8, 6], durations: [0.3, 0.7, 0.8] },
-      pain: { frames: [9], durations: [0.4] },
+      pain: { frames: [9], durations: [0.4], views: { frontSide: [42], side: [43], backSide: [44], back: [45] } },
       // The walk, quicker.
       flee: {
         frames: range(0, 6),
@@ -60,7 +67,7 @@ export default [
     id: 'villager-boy',
     name: 'FARM BOY',
     glyph: 'u',
-    frameWidth: 48,
+    frameWidth: 54,
     frameHeight: 49,
     height: 1.25,
     lines: [
@@ -77,8 +84,8 @@ export default [
     id: 'villager-woman',
     name: 'TOWNSWOMAN',
     glyph: 'w',
-    frameWidth: 52,
-    frameHeight: 64,
+    frameWidth: 54,
+    frameHeight: 63,
     height: 1.64,
     lines: [
       'Watch where you walk, hunter.',
@@ -94,7 +101,7 @@ export default [
     id: 'villager-man',
     name: 'SPACER',
     glyph: 'm',
-    frameWidth: 58,
+    frameWidth: 62,
     frameHeight: 69,
     height: 1.76,
     lines: [
@@ -111,7 +118,7 @@ export default [
     id: 'villager-adventurer',
     name: 'DRIFTER',
     glyph: 'e',
-    frameWidth: 56,
+    frameWidth: 64,
     frameHeight: 65,
     height: 1.68,
     lines: [
@@ -126,7 +133,7 @@ export default [
     id: 'villager-wanderer',
     name: 'HERMIT',
     glyph: 'n',
-    frameWidth: 56,
+    frameWidth: 62,
     frameHeight: 69,
     height: 1.78,
     lines: [
@@ -144,8 +151,8 @@ export default [
     sheet: 'villager-woman',
     name: 'RESIDENT',
     glyph: 'ƈ',
-    frameWidth: 52,
-    frameHeight: 64,
+    frameWidth: 54,
+    frameHeight: 63,
     height: 1.64,
     lines: [
       'They cut ships here. Lately they cut them for the Empire.',
@@ -158,7 +165,7 @@ export default [
     sheet: 'villager-boy',
     name: 'BOY',
     glyph: 'ƀ',
-    frameWidth: 48,
+    frameWidth: 54,
     frameHeight: 49,
     height: 1.25,
     lines: [
@@ -172,7 +179,7 @@ export default [
     sheet: 'villager-man',
     name: 'MENDER',
     glyph: 'ɱ',
-    frameWidth: 58,
+    frameWidth: 62,
     frameHeight: 69,
     height: 1.76,
     lines: [
@@ -186,7 +193,7 @@ export default [
     sheet: 'villager-adventurer',
     name: 'BREAKER',
     glyph: 'ƃ',
-    frameWidth: 56,
+    frameWidth: 64,
     frameHeight: 65,
     height: 1.68,
     lines: [
@@ -201,7 +208,7 @@ export default [
     sheet: 'villager-man',
     name: 'YARD HAND',
     glyph: 'ɗ',
-    frameWidth: 58,
+    frameWidth: 62,
     frameHeight: 69,
     height: 1.76,
     lines: [
@@ -216,7 +223,7 @@ export default [
     sheet: 'villager-adventurer',
     name: 'CUTTER',
     glyph: 'ƙ',
-    frameWidth: 56,
+    frameWidth: 64,
     frameHeight: 65,
     height: 1.68,
     lines: [
