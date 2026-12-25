@@ -19,6 +19,7 @@ import pipes from './pipes.js';
 import clutter from './clutter.js';
 import landspeeder from './speeder.js';
 import dewback from './dewback.js';
+import dewbackSculpted from './dewback-sculpted.js';
 import bay from './bay.js';
 import moldyCrow from './crow.js';
 import market from './market.js';
@@ -53,4 +54,4 @@ import yard5 from './yard5.js';
 import breakers from './breakers.js';
 import jungle from './jungle.js';
 
-export default [terminal, reactorRing, coolantTank, shuttle, ...barricades, boulderLarge, boulderSmall, mossyRock, mossyRockSmall, ...floodlightTowers, sensorMast, sensorDish, ...canyon, ...domes, doorJamb, ...doorLips, ...arches, ...buttresses, ...awnings, ...tin, ...pipes, ...clutter, landspeeder, dewback, ...bay, moldyCrow, ...market, ...cantina, ...hitching, ...pod, ...stains, ...sandcrawler, ...junkPiles, ...furnace, ...skiff, ...droids, ...racks, ...freighter, ...scaffolds, ...balcony, ...hold, ...garage, ...hostel, ...quarter, ...stable, ...vaporators, ...farm, ...garden, ...reservoir, ...workshop, ...yard, ...station, ...stationCrew, ...crane, ...yard5, ...breakers, ...jungle];
+export default [terminal, reactorRing, coolantTank, shuttle, ...barricades, boulderLarge, boulderSmall, mossyRock, mossyRockSmall, ...floodlightTowers, sensorMast, sensorDish, ...canyon, ...domes, doorJamb, ...doorLips, ...arches, ...buttresses, ...awnings, ...tin, ...pipes, ...clutter, landspeeder, dewback, dewbackSculpted, ...bay, moldyCrow, ...market, ...cantina, ...hitching, ...pod, ...stains, ...sandcrawler, ...junkPiles, ...furnace, ...skiff, ...droids, ...racks, ...freighter, ...scaffolds, ...balcony, ...hold, ...garage, ...hostel, ...quarter, ...stable, ...vaporators, ...farm, ...garden, ...reservoir, ...workshop, ...yard, ...station, ...stationCrew, ...crane, ...yard5, ...breakers, ...jungle];

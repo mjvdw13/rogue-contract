@@ -85,6 +85,8 @@ export default [
   // dewbacks. It idles (breathes, looks about, swishes its tail), and
   // collides as its outline.
   defineDecoration({ id: 'dewback-model', glyph: 'ɖ', model: 'dewback', solid: true, radius: 1, height: 1.9 }),
+  // The second one, sculpted (models/dewback-sculpted.js), to compare with it.
+  defineDecoration({ id: 'dewback-sculpted', glyph: 'ʠ', model: 'dewback-sculpted', solid: true, radius: 1, height: 1.9 }),
   defineDecoration({ id: 'terminal', model: 'terminal', solid: true, radius: 0.55, height: 1.1 }),
   defineDecoration({ id: 'reactor-ring', model: 'reactor-ring', spin: 0.5 }),
   defineDecoration({ id: 'coolant-tank', model: 'coolant-tank', solid: true, radius: 1, height: 3.6 }),

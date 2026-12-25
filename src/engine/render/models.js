@@ -42,7 +42,7 @@ const inX = new Float64Array(MAX_POLY);
 const inZ = new Float64Array(MAX_POLY);
 const inU = new Float64Array(MAX_POLY);
 const inV = new Float64Array(MAX_POLY);
-// A flat face's light at each corner (faceL), carried through clipping (inL)
+// A flat face's light, or a smooth one's shade, at each corner (faceL), carried through clipping (inL)
 // and projected as light / depth (slz), like u and v.
 const faceL = new Float64Array(MAX_POLY);
 const inL = new Float64Array(MAX_POLY);
@@ -324,6 +324,20 @@ export function drawModels(view, things, map, textures, fb, fbW, colormaps, skip
         flatOut = ft >= 0 && (map.flags[ft] & F_SKY) !== 0 && view.hazeOn;
       }
 
+      // A smooth face is shaded by the way the surface faces at each of its
+      // corners, blended across it (carried as a flat face's light is), so
+      // the edges between smooth faces don't show.
+      const sm = flatLit || !f.smooth ? null : f.smooth;
+      const blended = flatLit || sm !== null;
+      if (sm !== null) {
+        const side = facing <= 0 ? -1 : 1;
+        for (let i = 0; i < m; i++) {
+          const ax = sm[i * 3];
+          const ay = sm[i * 3 + 1];
+          faceL[i] = SHADE * (0.5 - (side * ((ax * c - ay * sn) * LIGHT[0] + (ax * sn + ay * c) * LIGHT[1] + sm[i * 3 + 2] * LIGHT[2])) / 2);
+        }
+      }
+
       // Clip at the near plane (Sutherland-Hodgman), in camera space.
       const dz = f.grime ? -bob : 0;
       let k = 0;
@@ -341,7 +355,7 @@ export function drawModels(view, things, map, textures, fb, fbW, colormaps, skip
             inU[k] = uv[i * 2];
             inV[k] = uv[i * 2 + 1];
           }
-          if (flatLit) inL[k] = faceL[i];
+          if (blended) inL[k] = faceL[i];
           k++;
         }
         if (da >= NEAR !== db >= NEAR) {
@@ -354,7 +368,7 @@ export function drawModels(view, things, map, textures, fb, fbW, colormaps, skip
             inU[k] = uv[i * 2] + (uv[j * 2] - uv[i * 2]) * q;
             inV[k] = uv[i * 2 + 1] + (uv[j * 2 + 1] - uv[i * 2 + 1]) * q;
           }
-          if (flatLit) inL[k] = faceL[i] + (faceL[(i + 1) % m] - faceL[i]) * q;
+          if (blended) inL[k] = faceL[i] + (faceL[(i + 1) % m] - faceL[i]) * q;
           k++;
         }
       }
@@ -372,7 +386,7 @@ export function drawModels(view, things, map, textures, fb, fbW, colormaps, skip
           suz[i] = inU[i] * iz;
           svz[i] = inV[i] * iz;
         }
-        if (flatLit) slz[i] = inL[i] * iz;
+        if (blended) slz[i] = inL[i] * iz;
         if (sx[i] < minX) minX = sx[i];
         if (sx[i] > maxX) maxX = sx[i];
       }
@@ -439,7 +453,7 @@ export function drawModels(view, things, map, textures, fb, fbW, colormaps, skip
           const iz = siz[i] + (siz[j] - siz[i]) * q;
           const u = uv ? suz[i] + (suz[j] - suz[i]) * q : 0;
           const v = uv ? svz[i] + (svz[j] - svz[i]) * q : 0;
-          const l = flatLit ? slz[i] + (slz[j] - slz[i]) * q : 0;
+          const l = blended ? slz[i] + (slz[j] - slz[i]) * q : 0;
           if (n === 0) {
             yA = y;
             izA = iz;
@@ -561,10 +575,9 @@ export function drawModels(view, things, map, textures, fb, fbW, colormaps, skip
               const h = (view.hazeF(run) + d + 0.5) | 0;
               if (h) lv += HAZE_ROW + (h - 1) * LIGHT_LEVELS;
             }
-          } else if (skyShare > 0) {
-            lv = view.rowIn(light, depth, depth * skyShare, shade);
           } else {
-            lv = view.row(light, depth, outdoor, shade);
+            const sh = sm !== null ? ((lA + dL * along) * depth + DITHER[(x & 3) + (y & 3) * 4] + 0.5) | 0 : shade;
+            lv = skyShare > 0 ? view.rowIn(light, depth, depth * skyShare, sh) : view.row(light, depth, outdoor, sh);
           }
           mdepth[o] = depth;
           fb[o] = colormaps[lv * 256 + ci];

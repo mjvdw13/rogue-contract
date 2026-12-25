@@ -12,7 +12,7 @@
 // [r, g, b]) or `{ tex }` (a texture, projected onto the face at the walls'
 // scale and kept upright; `texScale` enlarges it, `texOffset: [u, v]` shifts
 // it, in world units; or `uv`, one [u, v] per point of a face(), in repeats
-// of the texture), plus `glow`, `flat`, `twoSided` and `mirror`. `false` leaves the face out.
+// of the texture), plus `glow`, `flat`, `smooth`, `twoSided` and `mirror`. `false` leaves the face out.
 import { defineModel } from '../../../engine/defs.js';
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -21,8 +21,10 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const centre = (pts) => pts.reduce((s, p) => [s[0] + p[0] / pts.length, s[1] + p[1] / pts.length, s[2] + p[2] / pts.length], [0, 0, 0]);
 
 export class ModelBuilder {
-  constructor(id) {
+  /** `budget`: the faces it may have (defs.js defineModel), if more than most. */
+  constructor(id, { budget } = {}) {
     this.id = id;
+    this.budget = budget;
     this.vertices = [];
     this.faces = [];
     this.lines = [];
@@ -64,6 +66,7 @@ export class ModelBuilder {
     if (style.twoSided) f.twoSided = true;
     if (style.flat) f.flat = true;
     if (style.mirror) f.mirror = true;
+    if (style.smooth) f.smooth = true;
     this.faces.push(f);
     return this;
   }
@@ -161,6 +164,7 @@ export class ModelBuilder {
 
   build() {
     const def = { id: this.id, vertices: this.vertices, faces: this.faces, lines: this.lines };
+    if (this.budget) def.budget = this.budget;
     if (this._idle) {
       def.idle = this._idle.map(({ motion, weight }) => ({
         ...motion,

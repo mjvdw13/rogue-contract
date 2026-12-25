@@ -543,6 +543,10 @@ defineDecoration({ id: 'reactor-ring', model: 'reactor-ring', spin: 0.5 }) // ra
   contrast by the way it faces, their dithering and their haze. So a flat
   face meets the wall beside it at the same light, sun, shadow and lamps
   included. Other faces take one light for the whole model.
+  `smooth` faces are shaded by the way the surface faces at each corner (the
+  mean of the smooth faces that share it), blended across, so a rounded
+  body's edges don't show (the `dewback-sculpted`); not with `flat`, `glow`
+  or `mirror`.
   A `mirror` face is a puddle: it must lie level, facing up, and its
   `tex` is only its shape. Where the texture has a texel the face shows
   what's drawn over it upside down (the sky, the skyline, the wall behind
@@ -573,7 +577,8 @@ defineDecoration({ id: 'reactor-ring', model: 'reactor-ring', spin: 0.5 }) // ra
   `node tools/import-model.mjs ship.obj --glow Lights`. A material whose
   texture file is named after a game texture uses it; others use their
   colour. Keep models to a few hundred triangles (the validator warns over
-  400).
+  400, or over the model's own `budget`, 1000 at most: for one seen up
+  close, a few to a level).
 - **Collision:** a solid model collides as its cylinder (`radius`,
   `height`), or as its `lines` (wall segments in model space) when it has
   them, for long shapes like a ship. A solid thing whose cylinder starts

@@ -546,3 +546,50 @@ test('the validator checks a model\'s idle', () => {
   const { errors } = validateContent(new Registry({ ...content, models: [...content.models, bad] }));
   assert.deepEqual(errors.filter((e) => e.includes('bad-idle')), ['model "bad-idle": idle motion 0 needs "weights", one 0 to 1 per vertex (3)']);
 });
+
+/** Two squares side by side, folded back 45 degrees each way from the edge they share. */
+const fold = (smooth) =>
+  new Model(
+    defineModel({
+      id: 'fold',
+      vertices: [[0.5, -0.7, 0], [0, 0, 0], [0.5, 0.7, 0], [0.5, -0.7, 1.5], [0, 0, 1.5], [0.5, 0.7, 1.5]],
+      faces: [{ v: [1, 0, 3, 4], color: ['steel', 0.8], smooth }, { v: [2, 1, 4, 5], color: ['steel', 0.8], smooth }],
+    }),
+    palette,
+    () => 0,
+  );
+
+test('smooth faces cover what plain ones do, but meet without a step in their shading', () => {
+  const empty = frame(open, []);
+  const [plain, smooth] = [false, true].map((s) => frame(open, [thing(fold(s), 5.5, 2.5)]));
+  const y = rowAt(0.8, 4);
+  const row = (fb) => Array.from({ length: view.W }, (_, x) => x).filter((x) => fb[at(x, y)] !== empty[at(x, y)]);
+  const xs = row(plain);
+  assert.ok(xs.length > 20, 'it is in view');
+  assert.ok(Math.abs(row(smooth).length - xs.length) <= 2, 'the same outline');
+  // (The colours of a grid of pixels beside the shared edge, each side.)
+  const bright = (fb, x0) => {
+    let sum = 0;
+    for (let x = x0; x < x0 + 4; x++) for (let dy = 0; dy < 8; dy++) sum += palette.rgb[fb[at(x, y + dy)] * 3];
+    return sum / 32;
+  };
+  const mid = at(0, 0) + Math.round((xs[0] + xs[xs.length - 1]) / 2);
+  const step = (fb) => Math.abs(bright(fb, mid - 5) - bright(fb, mid + 2));
+  assert.ok(step(plain) > 2 * step(smooth) + 1, `the step at the edge: plain ${step(plain)}, smooth ${step(smooth)}`);
+});
+
+test('the validator checks smooth faces and a model\'s own budget', () => {
+  const tri = { vertices: [[0, 0, 0], [1, 0, 0], [0, 0, 1]] };
+  const face = { v: [0, 1, 2], color: ['steel', 0.5] };
+  const bad = [
+    defineModel({ id: 'bad-smooth', ...tri, faces: [{ ...face, smooth: true, flat: true }] }),
+    defineModel({ id: 'bad-budget', ...tri, faces: [face], budget: 5000 }),
+    defineModel({ id: 'over-budget', ...tri, faces: [face, face, face], budget: 2 }),
+  ];
+  const { errors, warnings } = validateContent(new Registry({ ...content, models: [...content.models, ...bad] }));
+  assert.deepEqual(errors.filter((e) => e.includes('"bad-')), [
+    'model "bad-smooth": face 0 is "smooth", so it can\'t be flat, glow or mirror (they aren\'t shaded)',
+    'model "bad-budget": "budget" is a whole number of faces, 1000 at most',
+  ]);
+  assert.ok(warnings.includes('model "over-budget": 3 faces is over the budget of 2'));
+});

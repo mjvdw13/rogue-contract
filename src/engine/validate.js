@@ -13,8 +13,8 @@ const TRIGGER_EVENTS = ['start', 'enter', 'use', 'killed', 'pickup', 'hostile', 
 const TALK_FIELDS = ['if', 'unless', 'lines', 'set'];
 const LINES_FIELDS = ['if', 'unless', 'lines'];
 const TRACK_FIELDS = ['near', 'far', 'blink', 'facing', 'warm', 'route'];
-/** Faces per model before the validator warns (render cost). */
-const MODEL_BUDGET = 400;
+/** The most faces a model's `budget` may allow (render cost). */
+const MAX_BUDGET = 1000;
 
 /**
  * Check a content registry for mistakes: missing references, broken levels,
@@ -164,6 +164,8 @@ export function validateContent(reg) {
       if (!reg.textures.has(id)) err(`${owner}: unknown texture "${id}"`);
     }
     m.faces.forEach((f, k) => {
+      if (f.smooth !== undefined && typeof f.smooth !== 'boolean') err(`${owner}: face ${k}'s "smooth" must be true or false`);
+      else if (f.smooth && (f.flat || f.glow || f.mirror)) err(`${owner}: face ${k} is "smooth", so it can't be flat, glow or mirror (they aren't shaded)`);
       if (f.mirror === undefined) return;
       if (typeof f.mirror !== 'boolean') return err(`${owner}: face ${k}'s "mirror" must be true or false`);
       if (!f.mirror) return;
@@ -195,7 +197,8 @@ export function validateContent(reg) {
         });
       }
     }
-    if (m.faces.length > MODEL_BUDGET) warn(`${owner}: ${m.faces.length} faces is over the budget of ${MODEL_BUDGET}`);
+    if (!(Number.isInteger(m.budget) && m.budget > 0 && m.budget <= MAX_BUDGET)) err(`${owner}: "budget" is a whole number of faces, ${MAX_BUDGET} at most`);
+    else if (m.faces.length > m.budget) warn(`${owner}: ${m.faces.length} faces is over the budget of ${m.budget}`);
   }
 
   /** A thing's or weapon's `light: { radius, light }` (its glow lights the room). */

@@ -31,7 +31,8 @@ export class Model {
     this.radius = radius;
     this.zMin = zMin;
     this.zMax = zMax;
-    this.faces = def.faces.map((f) => {
+    const corners = smoothNormals(def);
+    this.faces = def.faces.map((f, k) => {
       const [nx, ny, nz] = newell(def.vertices, f.v);
       const slot = f.tex ? textureSlot(f.tex) : -1;
       let uv = null;
@@ -48,6 +49,7 @@ export class Model {
         glow: !!f.glow,
         twoSided: !!f.twoSided,
         flat: !!f.flat,
+        smooth: corners[k],
         grime: !!textures[slot]?.shade,
         mirror: !!f.mirror,
         nx,
@@ -104,8 +106,32 @@ export function colorIndex(palette, color, glow = false) {
   return palette.lookup(r | 0, g | 0, b | 0, !glow);
 }
 
-/** Unit normal of a polygon by Newell's method (robust for slightly non-planar quads). */
-function newell(vertices, idx) {
+/**
+ * For each `smooth` face, the way the surface faces at each of its corners
+ * (x, y, z each): the mean of the smooth faces that share the corner, the
+ * bigger ones counting for more. Null for the other faces.
+ */
+function smoothNormals(def) {
+  if (!def.faces.some((f) => f.smooth)) return def.faces.map(() => null);
+  const sum = new Float64Array(def.vertices.length * 3);
+  for (const f of def.faces) {
+    if (!f.smooth) continue;
+    const n = newell(def.vertices, f.v, false);
+    for (const i of f.v) for (let k = 0; k < 3; k++) sum[i * 3 + k] += n[k];
+  }
+  return def.faces.map((f) => {
+    if (!f.smooth) return null;
+    return Float64Array.from(
+      f.v.flatMap((i) => {
+        const len = Math.hypot(sum[i * 3], sum[i * 3 + 1], sum[i * 3 + 2]) || 1;
+        return [sum[i * 3] / len, sum[i * 3 + 1] / len, sum[i * 3 + 2] / len];
+      }),
+    );
+  });
+}
+
+/** Unit normal of a polygon by Newell's method (robust for slightly non-planar quads); not `unit`, as long as twice its area. */
+function newell(vertices, idx, unit = true) {
   let nx = 0;
   let ny = 0;
   let nz = 0;
@@ -116,6 +142,6 @@ function newell(vertices, idx) {
     ny += (z0 - z1) * (x0 + x1);
     nz += (x0 - x1) * (y0 + y1);
   }
-  const len = Math.hypot(nx, ny, nz) || 1;
+  const len = unit ? Math.hypot(nx, ny, nz) || 1 : 1;
   return [nx / len, ny / len, nz / len];
 }

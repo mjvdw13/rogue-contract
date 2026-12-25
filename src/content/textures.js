@@ -225,6 +225,9 @@ export default [
   // The 3D dewback's skins (models/dewback.js), cut from Mark's sheet by
   // assets/custom/dewback/skins.py.
   ...['side', 'front', 'back'].map((v) => defineTexture({ id: `dewback-${v}`, src: `assets/custom/dewback/skin-${v}.png`, fullbright: false })),
+  // The sculpted one's skin (models/dewback-sculpted.js), painted from the
+  // sheet by assets/custom/dewback/bake.py.
+  defineTexture({ id: 'dewback-sculpted', src: 'assets/custom/dewback/skin-sculpted.png', fullbright: false }),
   defineTexture({ id: 'sky-yavin', src: 'assets/custom/textures/sky-yavin.png', sky: true }),
   defineTexture({ id: 'sky-space', src: 'assets/custom/textures/sky-space.png', sky: true }),
   defineTexture({ id: 'sky-night', src: 'assets/textures/sky-night.png', sky: true }),

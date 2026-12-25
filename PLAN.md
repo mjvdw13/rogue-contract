@@ -1205,6 +1205,21 @@ These need Mark to try something, or to decide. Don't start them without him.
   street, and the cantina nook's at the trough, 13 degrees in toward it.
   To judge: the angles and spots, the shadow's size and darkness.
 
+- **The dewback in 3D, sculpted** (`?map=sandbox`, at (8.5, 28.5), beside
+  the first one at (8.5, 24.5); 2026-12-24): a second model
+  (`models/dewback-sculpted.js`), shaped from your sheet's side, front and
+  back views: a proper head (brow, eye hollows, cheeks, blunt muzzle),
+  shoulders and haunches, toed feet in mid-stride, a dished saddle, slung
+  pouches and a two-lobed horn. Its one skin is painted from all three
+  views by `assets/custom/dewback/bake.py`, at about 40 texels a tile (48
+  on the head), near the sprites' 38: at twice that it looked too detailed
+  for the game. Its rounded parts are shaded smoothly (models' new
+  `smooth`), and it idles as the first does. 853 faces (models' new
+  `budget`): about 1 ms a frame more than the first when it fills the view
+  at 640x400, on one thread. m1 still has the first one. To decide:
+  whether it takes over in m1 (then the first model and its skins go).
+  The palette still has no hide green, so it's greyer than the sheet.
+
 ## Next up
 
 In this order unless Mark says otherwise.

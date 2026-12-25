@@ -146,6 +146,7 @@ at the angle it's placed at and doesn't move.
 
 ```
 python assets/custom/dewback/cut.py [--preview preview.png]
+python assets/custom/dewback/bake.py   # the sculpted 3D dewback's skin (models/dewback-sculpted.js)
 ```
 
 ## The sandtrooper

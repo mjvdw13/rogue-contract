@@ -194,13 +194,18 @@ export function defineTexture(def) {
  * walls' 32 texels per unit whatever the texture's size. `glow` faces are
  * fullbright (an animated texture keeps animating); `flat` faces are lit as
  * the walls are, without the shading by the way they face (for a face flush
- * with a wall); `twoSided` faces are
+ * with a wall); `smooth` faces are shaded by the way the surface faces at
+ * each corner (the mean of the smooth faces sharing it), blended across, so
+ * the edges between them don't show; `twoSided` faces are
  * drawn from behind too. A `mirror` face (level, facing up, with a `tex`
  * for its shape: a puddle) shows what's over it upside down where the
  * texture has a texel, darker the steeper it's looked down at.
  *
  * `lines` ([x0, y0, x1, y1] in model space) are optional wall segments for
  * collision; without them a solid model collides as its thing's cylinder.
+ *
+ * `budget` (default 400) is how many faces it may have before the validator
+ * warns: more for one seen up close, a few to a level.
  *
  * `idle` (optional) gives it some life: a list of motions, each a slow sine
  * over `period` seconds (from `phase`, 0 to 1, of the way through it).
@@ -211,7 +216,7 @@ export function defineTexture(def) {
  * up. Drawn only: collision stays as built. Small swings: a weight below 1
  * moves a vertex part of the way along the full swing's straight line.
  * @param {{id:string, vertices:number[][], faces:{v:number[], color?:any[], tex?:string,
- *   uv?:number[][], uvw?:number[][], glow?:boolean, flat?:boolean, twoSided?:boolean, mirror?:boolean}[], lines?:number[][],
+ *   uv?:number[][], uvw?:number[][], glow?:boolean, flat?:boolean, smooth?:boolean, twoSided?:boolean, mirror?:boolean}[], lines?:number[][], budget?:number,
  *   idle?:{pivot:number[], axis?:number[], degrees?:number, swell?:number[], period:number, phase?:number, weights:number[]}[]}} def
  */
 export function defineModel(def) {
@@ -226,7 +231,7 @@ export function defineModel(def) {
     if (f.tex && (f.uv ?? f.uvw)?.length !== f.v.length) throw new Error(`Model "${def.id}": face ${i} needs one uv (or uvw) per vertex`);
     if (!f.tex && !f.color) throw new Error(`Model "${def.id}": face ${i} needs a color or a tex`);
   });
-  return { lines: [], ...def, type: 'model' };
+  return { lines: [], budget: 400, ...def, type: 'model' };
 }
 
 /** A sprite sheet shared by several things. @param {{id:string} & SheetSpec} def */
