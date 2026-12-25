@@ -13,8 +13,8 @@ import { ModelBuilder } from './lib/build.js';
 // 18.9 across and 8.2 tall at its fins, its hull floating 2 off the ground.
 const m = new ModelBuilder('moldy-crow');
 
-const METAL = { color: ['gray', 0.35] };
-const DARK = { color: ['gray', 0.16] };
+const METAL = { tex: 'ds-metal' };
+const DARK = { tex: 'ds-metal-dark' };
 
 /** The hull's bottom: how high it hovers (2 once drawn at 0.8, clear of you at 1.7). */
 export const G = 2.5;
@@ -69,9 +69,10 @@ for (let s = 0; s + 1 < STATIONS.length; s++) {
   for (let i = 0; i < 8; i++) {
     const j = (i + 1) % 8;
     const pts = [a[i], a[j], b[j], b[i]];
-    // The section's own heights (before the nose shrinks it), so a flank's
-    // texture runs from its top to its bottom all the way to the nose.
-    const z0 = [SECTION[i][1], SECTION[j][1], SECTION[j][1], SECTION[i][1]];
+    // Down a flank by its real height, so the red stripe runs level and the
+    // canopy keeps its shape as the nose gets shallower: the deck trims the
+    // texture instead of squeezing it.
+    const down = (z) => (2.9 - (z - G)) / 2.9;
     let uv;
     let tex;
     if (i === 0) {
@@ -84,12 +85,12 @@ for (let s = 0; s + 1 < STATIONS.length; s++) {
       uv = pts.map(([x, y]) => [0.5 + y / 4.2, (14 - x) / 28]);
     } else if (s === 0) {
       tex = 'crow-side';
-      uv = pts.map(([x], k) => [(x + 14) / 13, (2.9 - z0[k]) / 2.9]);
+      uv = pts.map(([x, , z]) => [(x + 14) / 13, down(z)]);
     } else {
       // The nose's flanks: the texture's nose (its left) at the nose, so
       // the starboard flank is its mirror image.
       tex = 'crow-hull-side';
-      uv = pts.map(([x], k) => [(14 - x) / (14 - NOSE), (2.9 - z0[k]) / 2.9]);
+      uv = pts.map(([x, , z]) => [(14 - x) / (14 - NOSE), down(z)]);
     }
     m.face(pts, { tex, uv }, inside);
   }
