@@ -28,17 +28,6 @@ MODDING.md, if content authors need it). Keep this file short.
 
 These need Mark to try something, or to decide. Don't start them without him.
 
-- **The villagers' new frames** (`?map=m1`, 2026-12-24). The drifter and
-  the hermit walk now (they slid on one frozen stride), on the boy's legs
-  recoloured; the boy's arms hang and swing; every view keeps one head and
-  one outfit; the hunch shows from every side; they breathe standing. A
-  step matches the ground they cover. To judge: the arm swing, the pace,
-  the breathing (one pixel, every 0.9 to 1.6 s), and the drifter's and
-  hermit's boot wraps, which are bolder walking than standing.
-  They're also finished alike now, to figures measured on Dark Forces' own
-  enemies: no outlines, rounder shading, darker, equally crisp. To judge:
-  whether they're too dark or too alike beside the troopers.
-
 - **Wading** (`?map=m0`, the river at the start; 2026-12-06). Water is
   a floor texture's `wade` now (MODDING.md, *Water to wade in*): you,
   troopers and villagers stand in it up to its depth, drawn lower and cut
