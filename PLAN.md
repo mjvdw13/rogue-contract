@@ -28,14 +28,10 @@ MODDING.md, if content authors need it). Keep this file short.
 
 These need Mark to try something, or to decide. Don't start them without him.
 
-- **Greedo, the Jawa and the sandtroopers** (`?map=sandbox&god`, the start
-  room, calm until you hurt one; 2026-12-25). Greedo is new, and only in the
-  sandbox: where he belongs, his voice (he has the villagers') and his
-  numbers (60 health, a blaster) are yours to say. All four now walk, stand,
-  breathe, flinch, aim and fire from every side, with one body per view. To
-  judge: the green of Greedo's head (mixed from olive, teal and green, as
-  the palette has no muted greens), the Jawa's waddle and his blue muzzle
-  flash, and the sandtroopers' rifles, which no longer sway as they walk.
+- **Greedo's place** (`?map=sandbox&god`, the start room; 2026-12-25). Mark
+  likes his look, but he's only in the sandbox. To decide: where he belongs,
+  his voice (he borrows the villagers') and his numbers (60 health, a
+  blaster that isn't very accurate).
 
 - **Wading** (`?map=m0`, the river at the start; 2026-12-06). Water is
   a floor texture's `wade` now (MODDING.md, *Water to wade in*): you,
