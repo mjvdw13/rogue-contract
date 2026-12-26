@@ -184,6 +184,14 @@ commander's, for the longer barrel. It needs Python 3 with Pillow and numpy:
 python assets/custom/sandtrooper/cut.py --preview preview.png --full sandtrooper-full.png
 ```
 
+The sheet holds the rifle at another angle in nearly every pose. So last,
+`steady.py` keeps one upper body and rifle per view, over every pose's legs,
+moved by whole pixels, and makes the frames the sheet lacks from the other
+views: breathing, pain, aiming with the rifle brought level, and firing. The
+commander goes through it too. Both have the Jawa's 59 frames. Their finish
+is their own (`DARK_FORCES` in `sheetcut.py`), measured on the Dark Forces
+stormtrooper, not the villagers'.
+
 ## The sandtrooper commander
 
 `sandtrooper-commander/sheet.jpg` is the sandtrooper's in-game grid
@@ -211,15 +219,39 @@ python assets/custom/sandtrooper-commander/cut.py --preview preview.png
 ## The Jawa
 
 `jawa/sheet.png` is a Jawa sprite sheet (painted pixel-art poses on a blue
-backdrop); `jawa/cut.py` cuts it the same way into
-`assets/sprites/monsters/jawa.png`. Every pose stands apart, so nothing
-needs splitting. Jawas are 1.25 units tall, up to a trooper's chest. The eyes
-and the muzzle flash snap to fullbright colours, so they glow in the dark.
-The walk from the other views is found on the sheet (it has the villagers'
-layout) and follows the front poses:
+backdrop) in the villagers' layout. `jawa/cut.py` builds 59 frames from it in
+`assets/sprites/monsters/jawa.png`: what every armed character below has,
+which is the walk, a stand, a breath, pain, aiming and firing, each from all
+five views, and a death. Jawas are 1.25 units tall, up to a trooper's chest.
+
+The sheet draws him a head taller standing than walking, and his standing
+three-quarter and side views are the front again. So each view has one upper
+body, over the robe of a walking pose or the standing one (`puppets()` in
+`figure.py`). The front three-quarter body is his aiming pose, turned over.
+Seen from the front or back he rocks a little as he walks. His eyes and the
+muzzle flash (blue, like his ion bolts) snap to fullbright colours, so they
+glow in the dark. The finish is the villagers', a little darker:
 
 ```
 python assets/custom/jawa/cut.py --preview preview.png
+```
+
+## Greedo
+
+`greedo/` holds three AI-generated sheets on blue: `pistol.png` and
+`hands.png` (painted pixel art, with his pistol out and without) and
+`walk.jpg` (a wide strip). The pixel sheets have a good body for every view
+but slide along on one frozen stride; the strip has the strides, but its
+bodies wear other vests. So `greedo/cut.py` stands the first's bodies on the
+strip's legs, recoloured to match, and writes the Jawa's 59 frames to
+`assets/sprites/monsters/greedo.png`.
+
+The palette has few muted greens, so his skin is mixed: neighbouring pixels
+take olive, teal and green by turns (`mixed()` in `figure.py`). His clothes
+are kept a dull olive, so the head stands out:
+
+```
+python assets/custom/greedo/cut.py --preview preview.png
 ```
 
 ## The villagers
@@ -245,7 +277,7 @@ and are used as they are. The outlines of the arms are measured by hand
 (`VILLAGERS` in `cut.py`, in units where a stand is 200 tall). All six walk
 frames keep one timing in every view, so turning doesn't change step.
 
-All five get one finish (`LOOK` and `finish()` in `cut.py`), brought to
+All five get one finish (`LOOK` and `finish()` in `figure.py`), brought to
 figures measured on the living Dark Forces enemies (the officer, the Gran,
 the Trandoshan, the Gamorrean, the commando), because some sheets were drawn
 with black outlines and others were soft. The drawn contour is painted over
@@ -260,10 +292,10 @@ python assets/custom/villagers/cut.py --preview preview.png
 python assets/custom/villagers/cut.py --only villager-boy
 ```
 
-The cutters share their steps (keying, scaling, the palette) through
-`sheetcut.py`. Re-cutting the sandtrooper or the Jawa today gives
-slightly different colours than the committed sheets, because the
-palette was refitted after they were cut (Phase 1d step 1).
+The cutters share their steps: keying, scaling and the palette are in
+`sheetcut.py`; building figures from parts, and the finish, in `figure.py`
+(the villagers, the Jawa and Greedo); grafting rifles in `graft.py` and
+steadying them in `steady.py` (the sandtroopers).
 
 Credits: game and art by LucasArts. The enemy sheets were ripped by Crazy
 Ivan, the weapons sheet by Dolphman.

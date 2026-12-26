@@ -35,21 +35,24 @@ def palette():
     return colours[1:start], colours[start:255], ramps
 
 
-def key(rgb, backdrop):
+def key(rgb, backdrop, green=False):
     """Soft alpha from how much a pixel looks like the backdrop (blue, or
     magenta when the backdrop is red as well as blue), and its colour with
-    the backdrop taken out."""
+    the backdrop taken out. `green` for a green figure on blue (Greedo):
+    his skin isn't taken for the backdrop's spill."""
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     if backdrop[0] > 100:
         magentaness = np.minimum(r, b) - g  # a magenta backdrop is 90 or more, the art below -15
         alpha = np.clip((98 - magentaness) / 115, 0, 1)
+    elif green:
+        alpha = np.clip((95 - b + np.maximum(r, g)) / 60, 0, 1)
     else:
         blueness = b - np.maximum(r, 0.7 * g)  # a blue backdrop is 140 or more, the art below 40
         alpha = np.clip((115 - blueness) / 70, 0, 1)
     a = np.maximum(alpha, 0.05)[..., None]
     fg = np.clip((rgb - (1 - a) * np.asarray(backdrop, float)) / a, 0, 255)
     # Remove the backdrop's spill: nothing on these characters is blue, teal or purple.
-    if backdrop[0] <= 100:
+    if backdrop[0] <= 100 and not green:
         fg[..., 1] = np.minimum(fg[..., 1], fg[..., 0] + 12)
     fg[..., 2] = np.minimum(fg[..., 2], fg[..., 1] + 8)
     return alpha, fg

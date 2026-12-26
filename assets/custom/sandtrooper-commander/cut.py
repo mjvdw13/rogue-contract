@@ -7,7 +7,7 @@ rifle) grafted on.
 
 Needs Python 3 with Pillow and numpy, and Node (to read the game's palette).
 Writes assets/sprites/monsters/sandtrooper-commander.png, in the
-sandtrooper's frame order (see sandtrooper/cut.py), in frames of 100x72 for
+sandtrooper's frame order (see sandtrooper/cut.py and ../steady.py), in frames of 100x72 for
 the longer rifle. `--preview` also writes the sheet 4x on grey, for checking.
 
 The body is the sandtrooper's before its own rifle was redone
@@ -34,6 +34,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from graft import FH, FW, graft, grid_image, is_flash  # noqa: E402
 from sheetcut import ROOT, palette, save, snap  # noqa: E402
+from steady import steady  # noqa: E402
 
 spec = importlib.util.spec_from_file_location('sandtrooper_cut', HERE.parent / 'sandtrooper/cut.py')
 trooper = importlib.util.module_from_spec(spec)
@@ -131,6 +132,7 @@ def main():
         frame[..., :3] = np.where(keep[..., None], np.clip(rgb, 0, 255), snap(rgb, lit)).astype(np.uint8)
         frame[..., 3] = np.where(opaque, 255, 0)
         frames.append(frame)
+    frames = steady(frames, trooper.muzzle_flash)
     save(np.concatenate(frames, 1), OUT, len(frames))
 
 

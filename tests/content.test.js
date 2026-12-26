@@ -85,8 +85,8 @@ test('every monster and friendly is placed in some level, so the minute of play 
   assert.deepEqual(missing, [], 'place these in the sandbox');
 });
 
-test('every villager, sandtrooper, commander and Jawa sheet holds all its frames and views, and a villager says a line when used', () => {
-  const cut = [...villagers.map((def) => [def, 51]), ...['sandtrooper', 'sandtrooper-commander', 'jawa'].map((id) => [registry.things.get(id), 42])];
+test('every villager, sandtrooper, commander, Jawa and Greedo sheet holds all its frames and views, and a villager says a line when used', () => {
+  const cut = [...villagers.map((def) => [def, 51]), ...['sandtrooper', 'sandtrooper-commander', 'jawa', 'greedo'].map((id) => [registry.things.get(id), 59])];
   for (const [def, count] of cut) {
     const id = def.id;
     const sheet = registry.sheets.get(def.sheet.ref);

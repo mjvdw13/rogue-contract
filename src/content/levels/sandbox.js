@@ -23,8 +23,8 @@ import { defineLevel } from '../../engine/defs.js';
 // can walk under down in the pit; a bunker dug under the west end of the
 // sniper ledge (an energy pack inside); and a walkway with railings running
 // north from the ledge out over the courtyard. Bossk and Boba Fett wait in
-// the courtyard, to try them out, and five villagers stroll about the start
-// room.
+// the courtyard, to try them out. Five villagers stroll about the start room,
+// with Greedo, a Jawa, a sandtrooper and his commander, calm until one is hurt.
 export default defineLevel({
   id: 'sandbox',
   mapLabel: 'M1',
@@ -156,6 +156,12 @@ export default defineLevel({
     },
   },
   thingLegend: { '9': { type: 'stormtrooper', angle: 'S' }, R: { type: 'concussion-rifle' }, '7': { type: 'mine-pack' }, '8': { type: 'mortar' }, '0': { type: 'assault-cannon' } }, // (here 9 is a trooper, not the rifle)
+  list: [
+    { type: 'greedo', x: 7.5, y: 5.5, calm: { wander: 2 } },
+    { type: 'jawa', x: 10.5, y: 5.5, calm: { wander: 2 } },
+    { type: 'sandtrooper', x: 13.5, y: 5.5, calm: { wander: 2 } },
+    { type: 'sandtrooper-commander', x: 14.5, y: 11.5, calm: { wander: 2 } },
+  ],
   tiles: [
     'OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO',
     'OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO',

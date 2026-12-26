@@ -110,13 +110,14 @@ test('a calm walk with a stride plays one walk cycle for each stride it covers',
     const trooper = w.things.find((t) => t.kind === 'monster');
     let walked = 0;
     let frames = 0;
-    let { x, y, animPos } = trooper;
+    let { x, y, animPos, animName } = trooper;
     run(w, mockInput(), 12, () => {
       if (trooper.animName === 'walk') {
         walked += Math.hypot(trooper.x - x, trooper.y - y);
-        frames += (trooper.animPos - animPos + 6) % 6;
+        // (Setting off isn't a step: standing has frames of its own.)
+        if (animName === 'walk') frames += (trooper.animPos - animPos + 6) % 6;
       }
-      ({ x, y, animPos } = trooper);
+      ({ x, y, animPos, animName } = trooper);
     });
     const cycles = frames / 6;
     assert.ok(walked > 8, `it walked (${walked.toFixed(1)} tiles)`);

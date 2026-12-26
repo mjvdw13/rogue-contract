@@ -8,8 +8,9 @@ defined rifle and a black pauldron).
 
 Needs Python 3 with Pillow and numpy, and Node (to read the game's palette).
 cut.py runs it after writing base.png. Writes
-assets/sprites/monsters/sandtrooper.png, in cut.py's frame order, in frames
-of 100x72 (the commander's) for the longer barrel.
+assets/sprites/monsters/sandtrooper.png, in cut.py's frame order and then
+../steady.py's (which keeps the rifle still in the walk), in frames of
+100x72 (the commander's) for the longer barrel.
 
 The graft is ../graft.py's: the body stays base.png's but for the rifle,
 which here also takes over the dark pixels it lies on (the stock and the
@@ -32,6 +33,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from graft import FH, FW, graft, grid_image, spread  # noqa: E402
 from sheetcut import LUMA, ROOT, palette, save, snap  # noqa: E402
+from steady import steady  # noqa: E402
 
 SOURCE = HERE / 'rifle-sheet.jpg'
 BASE = HERE / 'base.png'
@@ -94,6 +96,7 @@ def main():
         frame[..., :3] = np.where(fresh[..., None], snap(rgb, lit), np.clip(rgb, 0, 255)).astype(np.uint8)
         frame[..., 3] = np.where(opaque, 255, 0)
         frames.append(frame)
+    frames = steady(frames, cut.muzzle_flash)
     save(np.concatenate(frames, 1), OUT, len(frames))
 
 

@@ -5,7 +5,7 @@ sheets got wrong on the way.
     python assets/custom/villagers/cut.py [--only <id>] [--preview <png>]
 
 Needs Python 3 with Pillow and numpy, and Node (to read the game's palette).
-The shared steps are in ../sheetcut.py. Writes assets/sprites/npcs/<id>.png,
+The shared steps are in ../sheetcut.py and ../figure.py. Writes assets/sprites/npcs/<id>.png,
 in the frame order of src/content/npcs/villagers.js: 0-5 walk, 6 stand, 7-8
 flinch, 9 hunch (pain), 10-13 a fall-back death; then the walk from the
 other views, six frames each (14-19 front three-quarter, 20-25 side, 26-31
@@ -31,17 +31,12 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from sheetcut import LUMA, ROOT, blur3, find_poses, grow, inpaint, key, load, palette, resample, save, snap  # noqa: E402
-
-# Poses are worked on at one size: standing, a villager is 200 units tall on
-# a canvas of 240 x 216, feet at 212 and head over 120, drawn at K pixels a
-# unit. Every measurement below is in those units.
-K = 2
-TALL, WIDE, HIGH, BASE = 200, 240, 216, 212
+from figure import BASE, HIGH, K, LOOK, TALL, WIDE, finish, over, place, resize, shape, turned  # noqa: E402
+from sheetcut import ROOT, find_poses, key, load, save  # noqa: E402
 
 VIEWS = ['front', 'frontSide', 'side', 'backSide', 'back']
 STAND = dict(zip(VIEWS, [(3, 6), (3, 7), (3, 8), (3, 9), (3, 10)]))
@@ -173,70 +168,6 @@ VILLAGERS = {
         wipe=dict(side=[([(92, 103), (102, 103), (102, 122), (92, 122)], None)])),
 }
 
-# The Dark Forces look, measured on the living enemies' sheets (the officer,
-# the Gran, the Trandoshan, the Gamorrean, the commando): no drawn outline (a
-# contour pixel is 0.85 to 1 times as bright as the one two in from it, where
-# the hermit's sheet had 0.6), forms shaded round, dark overall (a mean
-# brightness of 37 to 70 of 255) with few bright pixels, strong colour, and
-# crisp to the pixel. Every villager is brought to the same figures, whatever
-# its sheet was like: some were drawn with black outlines, some are soft.
-LOOK = dict(
-    widen=1.15,  # stocky, as they are
-    contour=3.5,  # units of the drawn outline (and the backdrop's fringe) painted over from inside
-    lift=0.7,  # how far thin dark lines ease toward the colour round them
-    round=(0.86, 4),  # how dark the forms' edges fall, and over how many pixels
-    light=(0.03, 0.14),  # more light from the viewer's left, and from above
-    crisp=0.31,  # fine detail against the whole spread of brightness (theirs: 0.30 to 0.37)
-    tones=(12, 176),  # the 3rd and 97th percentiles of brightness
-    mean=70,
-    colour=0.44,  # mean saturation
-    skin=1.15,  # faces and hands this much brighter, as they stand out on theirs
-    cover=0.45,  # how covered a pixel must be to be drawn
-)
-
-
-def shape(points):
-    """A polygon (in canvas units) as a mask."""
-    im = Image.new('L', (WIDE * K, HIGH * K))
-    ImageDraw.Draw(im).polygon([(x * K, y * K) for x, y in points], fill=1)
-    return np.asarray(im).astype(bool)
-
-
-def resize(img, w, h):
-    """An RGBA float array scaled to w x h."""
-    f = Image.BOX if h < img.shape[0] or w < img.shape[1] else Image.BILINEAR
-    return np.stack([np.asarray(Image.fromarray(img[..., c].astype(np.float32)).resize((w, h), f)) for c in range(4)], -1)
-
-
-def turned(img, degrees, pivot, stretch=1.0, move=(0, 0)):
-    """A layer turned about a point (clockwise is positive, so a hanging
-    arm's hand goes to the viewer's left), stretched down from it and moved."""
-    a = np.radians(degrees)
-    c, s = np.cos(a), np.sin(a)
-    px, py = pivot[0] * K, pivot[1] * K
-    ox, oy = px + move[0] * K, py + move[1] * K
-    # Only the box it lands in is worked out.
-    out = np.zeros_like(img)
-    ys, xs = np.nonzero(img[..., 3].any(1))[0], np.nonzero(img[..., 3].any(0))[0]
-    if not len(ys):
-        return out
-    x = np.array([xs[0], xs[-1] + 1, xs[0], xs[-1] + 1]) - px
-    y = (np.array([ys[0], ys[0], ys[-1] + 1, ys[-1] + 1]) - py) * stretch
-    tx, ty = c * x - s * y + ox, s * x + c * y + oy
-    x0, x1 = max(0, int(tx.min()) - 2), min(WIDE * K, int(tx.max()) + 3)
-    y0, y1 = max(0, int(ty.min()) - 2), min(HIGH * K, int(ty.max()) + 3)
-    ox, oy = ox - x0, oy - y0
-    m = (c, s, px - c * ox - s * oy, -s / stretch, c / stretch, py + (s * ox - c * oy) / stretch)
-    for k in range(4):
-        out[y0:y1, x0:x1, k] = np.asarray(Image.fromarray(img[..., k]).transform((x1 - x0, y1 - y0), Image.AFFINE, m, Image.BILINEAR))
-    return out
-
-
-def over(under, top):
-    """Layers are premultiplied RGBA, alpha 0 to 1."""
-    return top + under * (1 - top[..., 3:])
-
-
 class Sheet:
     """A villager's sheet: its poses, each on a canvas of its own."""
 
@@ -254,36 +185,7 @@ class Sheet:
 
     @lru_cache(None)
     def _pose(self, r, i, mirror, solid):
-        mask = self.rows[r][i]
-        ys, xs = np.nonzero(mask)
-        box = np.s_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-        mask, rgb, alpha = mask[box], self.rgb[box], np.where(mask, self.alpha, 0)[box]
-        if solid:
-            # A dead pose: thin sticks (a stray line, a rifle's end) go.
-            core = ~grow(np.pad(~mask, 3, constant_values=True), 6)
-            keep = grow(core, 7)[3:-3, 3:-3]
-            alpha = alpha * keep
-        # The drawn outline, and any backdrop bled into it, takes the colour
-        # inside it. (Where a finger is all outline, it keeps its middle.)
-        deep = [mask]
-        for _ in range(self.contour):
-            deep.append(~grow(np.pad(~deep[-1], 1, constant_values=True), 1)[1:-1, 1:-1])
-        inner = deep[-1]
-        for d in reversed(deep[1:-1]):
-            inner = inner | (d & ~grow(inner, self.contour + 2))
-        if inner.any():
-            rgb = inpaint(rgb, inner, mask & ~inner)
-        img = np.concatenate([rgb * alpha[..., None], alpha[..., None]], -1)
-        if mirror:
-            img = img[:, ::-1]
-        img = resize(img, round(img.shape[1] * self.scale), round(img.shape[0] * self.scale))
-        head = img[:70 * K, :, 3].sum(0) if not solid else img[..., 3].sum(0)
-        cx = int((head * np.arange(len(head))).sum() / head.sum())
-        out = np.zeros((HIGH * K, WIDE * K, 4), np.float32)
-        x0, y0 = WIDE * K // 2 - cx, BASE * K - img.shape[0]
-        a, b = max(0, -x0), min(img.shape[1], WIDE * K - x0)
-        out[y0:y0 + img.shape[0], x0 + a:x0 + b] = img[:, a:b]
-        return out
+        return place(self.alpha, self.rgb, self.rows[r][i], self.scale, self.contour, mirror, solid)
 
 
 def paint_body(img, hole, body):
@@ -444,125 +346,6 @@ def build(id):
     side = VIEWS[1:]
     return (walk['front'] + [stand['front']] + acts + [f for v in side for f in walk[v]] + [stand[v] for v in side]
             + [hunch[v] for v in side] + [breath[v] for v in VIEWS])
-
-
-def finish(frames, height):
-    """The frames scaled down onto one strip, in the Dark Forces look (LOOK)."""
-    # Drawn at the Dark Forces sprites' density (about 37.6 px per unit; the
-    # NPC's `scale` is 0.85).
-    scale = height * 32 / 0.85 / (TALL * K)
-    sx = scale * LOOK['widen']
-    seen = np.max([f[..., 3] for f in frames], 0) > 0.3
-    xs, ys = np.nonzero(seen.any(0))[0], np.nonzero(seen.any(1))[0]
-    middle = WIDE * K / 2
-    fw = int(np.ceil(2 * max(middle - xs[0], xs[-1] + 1 - middle) * sx)) + 1 & ~1
-    fh = int(np.ceil((BASE * K - ys[0]) * scale))
-    box = (middle - fw / 2 / sx, BASE * K - fh / scale, middle + fw / 2 / sx, BASE * K)
-    cells = []
-    for f in frames:
-        small = np.stack([resample(f[..., c], box, (fw, fh), filter=Image.BOX) for c in range(4)], -1)
-        solid = small[..., 3] >= LOOK['cover']
-        rgb = small[..., :3] / np.maximum(small[..., 3:], 0.05)
-        r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-        skin = np.clip((r / np.maximum(g, 1) - 1.3) / 0.15, 0, 1) * np.clip((r - 90) / 40, 0, 1) * (b < g * 1.05)
-        cells.append((rgb, solid, form(solid) * (1 + (LOOK['skin'] - 1) * skin)))
-    # One brightness for every pixel first, then the sheet's own spread is
-    # brought to the target; the sharpening is found by trying.
-    def shaded(sharpen):
-        out = []
-        for rgb, solid, shade in cells:
-            lum = rgb @ LUMA
-            w = solid.astype(float)
-            mean = blur3(lum * w) / np.maximum(blur3(w), 1e-3)
-            lum = lum + LOOK['lift'] * np.clip(mean - lum - 10, 0, None)
-            mean = blur3(lum * w) / np.maximum(blur3(w), 1e-3)
-            out.append(np.maximum(0, (lum + sharpen * (lum - mean)) * shade))
-        return out
-    lo_s, hi_s = 0.0, 4.0
-    for _ in range(9):
-        sharpen = (lo_s + hi_s) / 2
-        lums = toned(shaded(sharpen), cells)
-        lo_s, hi_s = (sharpen, hi_s) if crispness(lums, cells) < LOOK['crisp'] else (lo_s, sharpen)
-    lit = palette()[0]
-    # The colour: each pixel's hue and saturation, the last raised to the target.
-    chroma = []
-    for (rgb, solid, _), lum in zip(cells, lums):
-        c = rgb / np.maximum(rgb @ LUMA, 1)[..., None]
-        # (Half smoothed: the JPEGs' colours are speckled.)
-        w = solid.astype(float)
-        near = np.stack([blur3(c[..., k] * w) for k in range(3)], -1) / np.maximum(blur3(w), 1e-3)[..., None]
-        chroma.append((c + near) / 2)
-    def coloured(c, gain):
-        # Dull cloth gains the most; skin is strong enough already, and
-        # would go yellow.
-        room = np.clip(1 - saturation(c) / 0.6, 0, 1)[..., None]
-        return np.clip(1 + (c - 1) * (1 + (gain - 1) * room), 0, None)
-
-    lo_c, hi_c = 1.0, 6.0
-    for _ in range(12):
-        gain = (lo_c + hi_c) / 2
-        sat = np.concatenate([saturation(coloured(c, gain))[solid] for c, (_, solid, _) in zip(chroma, cells)]).mean()
-        lo_c, hi_c = (gain, hi_c) if sat < LOOK['colour'] else (lo_c, gain)
-    sheet = np.zeros((fh, fw * len(frames), 4), np.uint8)
-    for i, ((_, solid, _), lum, c) in enumerate(zip(cells, lums, chroma)):
-        c = coloured(c, gain)
-        rgb = np.clip(c / np.maximum(c @ LUMA, 0.1)[..., None] * lum[..., None], 0, 255)
-        cell = sheet[:, i * fw:(i + 1) * fw]
-        cell[solid, :3] = snap(rgb[solid][None], lit)[0]
-        cell[solid, 3] = 255
-    return sheet
-
-
-def form(solid):
-    """How brightly each pixel of a frame is lit, as if its shapes were
-    round: full in the middle of a limb, falling off to its edges, with a
-    little more light from the left and above."""
-    dark, reach = LOOK['round']
-    depth, m = np.zeros(solid.shape), np.pad(solid, 1)
-    n = int(np.ceil(reach))
-    for k in range(n):
-        depth += m[1:-1, 1:-1]
-        cross = m[:-2, 1:-1] & m[2:, 1:-1] & m[1:-1, :-2] & m[1:-1, 2:]
-        both = cross & m[:-2, :-2] & m[2:, 2:] & m[:-2, 2:] & m[2:, :-2] if k % 2 else cross
-        m = np.pad(m[1:-1, 1:-1] & both, 1)
-    t = np.clip((depth - 0.5) / reach, 0, 1)
-    shade = dark + (1 - dark) * np.sqrt(1 - (1 - t) ** 2)
-    soft = np.pad(solid.astype(float), 6)
-    for _ in range(6):
-        soft = blur3(soft)
-    gy, gx = np.gradient(soft)
-    left, up = LOOK['light']
-    lit = (gx * left + gy * up)[6:-6, 6:-6] * 5
-    return shade * (1 + np.clip(lit, -0.3, 0.3))
-
-
-def toned(lums, cells):
-    """The sheet's brightness brought to LOOK's percentiles and mean."""
-    every = np.concatenate([l[solid] for l, (_, solid, _) in zip(lums, cells)])
-    a, b = np.percentile(every, [3, 97])
-    dark, light = LOOK['tones']
-    t = np.clip((every - a) / (b - a), 0, 1.15)
-    lo, hi = 0.4, 4.0
-    for _ in range(14):
-        g = (lo + hi) / 2
-        lo, hi = (g, hi) if (dark + (light - dark) * t ** g).mean() > LOOK['mean'] else (lo, g)
-    return [dark + (light - dark) * np.clip((l - a) / (b - a), 0, 1.15) ** g for l in lums]
-
-
-def crispness(lums, cells):
-    """The spread of the finest detail against the whole spread."""
-    fine, whole = [], []
-    for l, (_, solid, _) in zip(lums, cells):
-        m = np.pad(solid, 1)
-        inner = solid & m[:-2, 1:-1] & m[2:, 1:-1] & m[1:-1, :-2] & m[1:-1, 2:]
-        fine.append((l - blur3(l))[inner])
-        whole.append(l[inner])
-    return np.concatenate(fine).std() / np.concatenate(whole).std()
-
-
-def saturation(rgb):
-    high = rgb.max(-1)
-    return (high - rgb.min(-1)) / np.maximum(high, 1e-3)
 
 
 def cut(id):

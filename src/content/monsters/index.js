@@ -10,5 +10,6 @@ import probeDroid from './probe-droid.js';
 import interrogationDroid from './interrogation-droid.js';
 import bossk from './bossk.js';
 import bobaFett from './boba-fett.js';
+import greedo from './greedo.js';
 
-export default [stormtrooper, sandtrooper, sandtrooperCommander, jawa, officer, probeDroid, interrogationDroid, bossk, bobaFett];
+export default [stormtrooper, sandtrooper, sandtrooperCommander, jawa, officer, probeDroid, interrogationDroid, bossk, bobaFett, greedo];
